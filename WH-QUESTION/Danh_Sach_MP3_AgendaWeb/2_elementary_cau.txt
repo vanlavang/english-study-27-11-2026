@@ -1,0 +1,301 @@
+What's your name? Ben
+What's your name?
+How old are you? I'm ninety
+How old are you?
+Where are you from? I'm from India
+Where are you from?
+Have you got any brothers or sisters? Yes, I've got two brothers
+Have you got any brothers or sisters?
+Where do you live? I live in Cagliari
+Where do you live?
+Do you like English? Yes, I do
+Do you like English?
+Are you a student? No, I'm not
+Are you a student?
+Can you ride a horse? No, I can't
+Can you ride a horse?
+When's your birthday? In February
+When's your birthday?
+What's your favourite food? Pizza
+What's your favourite food?
+How many cherries are there? There are seven
+How many cherries are there?
+Does he study Chinese? Yes, he does
+Does he study Chinese?
+Has your father got a sailboat? No, he hasn't
+Has your father got a sailboat?
+Does Susan play chess? Yes, she does
+Does Susan play chess?
+Who's your best friend? Cindy
+Who's your best friend?
+Fine, thanks
+Sara
+I'm ten
+In April
+I'm from Italy
+I live in Pisa
+It's 77117711
+82 Main Street
+See you soon
+Hello! How are you?. I'm fine, thanks.
+What's your name?. My name's James.
+How old are you?. I'm twenty.
+When's your birthday?. My birthday is in November.
+Where are you from?. I'm from Italy.
+Where do you live?. I live in New York.
+What's your phone number?. It's 019 547 234 89.
+What's your address?. It's 77 Lake Street.
+What's your favourite hobby?. My favourite hobby is dancing.
+Who's your favourite singer?. My favourite singer is Rihanna.
+I'm studying
+Yes, I am
+It's ten to six
+Playing music
+Yes, I can
+Katy Perry
+No, I don't
+Yes, she does
+It's sunny
+What's your name?. My name's Peter.
+Where are you from?. I'm from Spain.
+Where do you live?. I live in Seville.
+How old are you?. I'm seven.
+Do you like English?. Yes, I do.
+Are you a student?. Yes, I am.
+Can you ride a bike?. Yes, I can.
+Have you got a dog?. No, I haven't.
+When's your birthday?. My birthday is in March.
+What's your favourite hobby?. My favourite hobby is swimming.
+What's the weather like?. It's sunny.
+What day is it today?. It's Saturday.
+What time is it?. It's half past six.
+Who is your best friend?. My best friend is Sarah.
+How much is it?. It's £10.
+How many birds are there?. There are five.
+Why are you sad?. I've lost my keys.
+What are you doing?. I'm studying English.
+What's your job?. I'm a teacher.
+How do you go to school?. I go to school by bus.
+Are you Spanish? Yes, I am
+Are you Spanish?
+Have you got a pet? Yes, I have
+Have you got a pet?
+Do you live in Manchester? Yes, I do
+Do you live in Manchester?
+Can you ride a bike? Yes, I can
+Can you ride a bike?
+Is your teacher English? Yes, she is
+Is your teacher English?
+Have your friends got a dog? Yes, they have
+Have your friends got a dog?
+Do Alan and Sue go to the cinema? Yes, they do
+Do Alan and Sue go to the cinema?
+Are they your parents? Yes, they are
+Are they your parents?
+Has your sister got a car? Yes, she has
+Has your sister got a car?
+Does Peter like ice cream? Yes, he does
+Does Peter like ice cream?
+Can your mother swim? Yes, she can
+Can your mother swim?
+Is this your book? Yes, it is
+Is this your book?
+Are you Helen?. No, I'm not.
+Have you got a scooter?. Yes, I have.
+Is your father a pilot?. No, he isn't.
+Can you play the guitar?. No, I can't.
+Does it eat meat?. Yes, it does.
+Are the birds singing?. Yes, they are.
+Has he got a moustache?. No, he hasn't.
+Can a parrot talk?. Yes, it can.
+Does Pam have blue eyes?. Yes, she does.
+Is it cold?. No, it isn't.
+When did you go? In summer
+When did you go?
+What is it? It's a crab
+What is it?
+Who lives in this house? A witch
+Who lives in this house?
+When was he born? In 1930
+When was he born?
+Where are they playing? In the water
+Where are they playing?
+Which bike is yours? The blue one
+Which bike is yours?
+Are there snakes in the jungle? Yes, there are
+Are there snakes in the jungle?
+Is it a bear? Yes, it is
+Is it a bear?
+What's the weather like? It's snowing
+What's the weather like?
+How far is it? 20 km
+How far is it?
+Is there a lake? No, there isn't
+Is there a lake?
+How often do you play tennis? Twice a week
+How often do you play tennis?
+Why are they drinking? Because they are thirsty
+Why are they drinking?
+How much is it? It's €12
+How much is it?
+How many elephants are there? There are five
+How many elephants are there?
+Are you ready? Yes, I am.
+Are you ready?
+Have they found the solution? No, they haven't.
+Have they found the solution?
+Is there a dog in the garden? No, there isn't.
+Is there a dog in the garden?
+Has your mother got a headache? Yes, she has.
+Has your mother got a headache?
+Do we need anything else? No, we don't.
+Do we need anything else?
+Can the cat climb onto the roof? Yes, it can.
+Can the cat climb onto the roof?
+Are they angry now? No, they aren't.
+Are they angry now?
+Has the train arrived yet? No, it hasn't.
+Has the train arrived yet?
+Does it rain a lot in this city? Yes, it does.
+Does it rain a lot in this city?
+Can you hear that noise? No, I can't.
+Can you hear that noise?
+Is the baby hungry? No, he isn't.
+Is the baby hungry?
+Has she got enough money? Yes, she has.
+Has she got enough money?
+Are there animals in the forest? Yes, there are.
+Are there animals in the forest?
+Do you have anything to eat? No, I don't.
+Do you have anything to eat?
+Is the weather nice today? Yes, it is.
+Is the weather nice today?
+Have you ever been to Japan? Yes, I have.
+Have you ever been to Japan?
+Does he have time to talk now? No, he doesn't.
+Does he have time to talk now?
+Can we start the lesson now? Yes, we can.
+Can we start the lesson now?
+Is there a bus stop near here? Yes, there is.
+Is there a bus stop near here?
+Are there a lot of people at the party? No, there aren't.
+Are there a lot of people at the party?
+Are you ready?. Yes, I am.
+Have they found the solution?. No, they haven't.
+Is there a dog in the garden?. No, there isn't.
+Has your mother got a headache?. Yes, she has.
+Do we need something else?. No, we don't.
+Can the cat climb onto the roof?. Yes, it can.
+Are they angry now?. No, they aren't.
+Has the train arrived yet?. No, it hasn't.
+Does it rain a lot in this city?. Yes, it does.
+Can you hear that noise?. No, I can't.
+Is the baby hungry?. No, he isn't.
+Has she got enough money?. Yes, she has.
+Are there animals in the forest?. Yes, there are.
+Do you have something to eat?. No, I don't.
+Is the weather nice today?. Yes, it is.
+Have you ever been to Japan?. Yes, I have.
+Does he have time to talk now?. No, he doesn't.
+Can we start the lesson now?. Yes, we can.
+Is there a bus stop near here?. Yes, there is.
+Are there a lot of people at the party?. No, there aren't.
+Is Pamela older than you?. No, she isn't.
+Have we got enough food?. Yes, we have.
+Do you speak English?. No, I don't.
+Can your father fix the car?. Yes, he can.
+Is the coffee too hot?. No, it isn't.
+Has Edith finished her homework?. Yes, she has.
+Does the jacket fit you?. Yes, it does.
+Can you do karate?. No, I can't.
+Are you feeling cold?. Yes, I am.
+Has the match started yet?. Yes, it has.
+Does Sandra play basketball?. No, she doesn't.
+Can we go hiking tomorrow?. Yes, we can.
+Are they interested in art?. No, they aren't.
+Have you seen my keys?. No, I haven't.
+Do they live in Spain?. Yes, they do.
+Has she got an umbrella?. No, she hasn't.
+Is Tom your friend?. Yes, he is.
+Is she your sister?. No, she isn't.
+Is this your bike?. Yes, it is.
+Are you Italian, Leo?. Yes, I am.
+Are they your parents?. Yes, they are.
+Have you got a rubber, Lia?. Yes, I have.
+Has she got a pen?. No, she hasn't.
+Can he play tennis?. Yes, he can.
+Can the children swim?. No, they can't.
+Do you live in Liverpool, Ted?. No, I don't.
+Do you like apples, Dad?. Yes, I do.
+Does John go to school?. Yes, he does.
+Does he drink wine?. No, he doesn't.
+Is Anna at home?. Yes, she is.
+Do you like tea?. Yes, I do.
+Can Mia swim?. Yes, she can.
+Are the boys tired?. No, they aren't.
+Has Tom got a dog?. Yes, he has.
+Does Leo walk to school?. No, he doesn't.
+Are we late?. Yes, we are.
+Have you got a bike?. No, I haven't.
+Is the soup hot?. No, it isn't.
+Do the cats sleep here?. Yes, they do.
+Can your parents drive?. Yes, they can.
+Does this bus stop here?. No, it doesn't.
+Was Eva ill yesterday?. No, she wasn't.
+Has the train arrived?. Yes, it has.
+Did Jack call you?. Yes, he did.
+Were the shops open?. Yes, they were.
+Did you see the film?. No, I didn't.
+Will Sara come tomorrow?. Yes, she will.
+Have they finished lunch?. No, they haven't.
+Are you ready, Max?. No, I'm not.
+what is your name?
+my name is Lucas.
+how old are you?
+I'm ten years old.
+where are you from?
+I'm from Spain.
+where do you live?
+I live in Madrid.
+have you got any sisters?
+I have got two sisters.
+do cats eat fish?
+yes, they do.
+can you speak French?
+no, I can't.
+is he your brother?
+No, he isn't.
+where is the bus stop?
+it is over there.
+are you tired?
+no, I am not.
+do you like pizza?
+can she play the guitar?
+what time is it?
+it's half past six.
+do you work on Sundays?
+does he play tennis?
+where did you go yesterday?
+I went to school.
+have you seen that film?
+yes, I have seen it?
+are they coming soon?
+can I borrow your pen?
+how do you go to school?
+where is your phone?
+who is your best friend?
+is it raining outside?
+do you know that girl?
+can I sit here?
+are you feeling better?
+what’s your favourite colour?
+what do you want to eat?
+where are my keys?
+have you finished your work?
+did you call him?
+is that their new car?
+will you join us tomorrow?
+is the library open now?
+do you understand the question?
+how do you spell that?
+will you help me?

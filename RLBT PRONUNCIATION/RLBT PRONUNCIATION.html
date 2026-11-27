@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DailyDictation Pronunciation – Luyện Nghe Cặp Âm &amp; Từ Điển Anh-Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+    .brand-tag {
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+    }
+    .controls-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select.lesson-select {
+      max-width: 320px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .score-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* SINGLE QUESTION STAGE */
+    .stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 20px;
+      overflow-y: auto;
+      position: relative;
+    }
+    .screen-card {
+      width: 100%;
+      max-width: 1080px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 32px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeUp 0.22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .q-lesson-badge {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .q-counter {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* TTS HERO PLAYER */
+    .tts-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #eef2ff, #f0fdfa);
+      border: 1px solid #c7d2fe;
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+    .play-main-btn {
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+      transition: transform 0.14s;
+      font-family: inherit;
+    }
+    .play-main-btn:hover { transform: translateY(-2px); }
+    .play-main-btn:active { transform: scale(0.97); }
+    .play-sub-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .play-sub-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* PAIR OPTIONS GRID */
+    .pair-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .opt-card {
+      position: relative;
+      background: var(--surface-alt);
+      border: 2.5px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .opt-card:hover {
+      border-color: var(--primary);
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.1);
+    }
+    .opt-card.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .opt-card.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+    .opt-key {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .opt-word {
+      font-size: clamp(2.3rem, 4.2vw, 3.2rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .opt-ipa {
+      font-family: 'Segoe UI', 'Lucida Sans Unicode', sans-serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 14px;
+      border-radius: 999px;
+      transition: filter 0.2s;
+    }
+    .opt-ipa.blurred {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .opt-mean {
+      font-size: 1.04rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+      min-height: 24px;
+    }
+    .opt-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .dict-trigger {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .dict-trigger:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-soft); }
+
+    /* CLICKABLE CONTEXT SENTENCE */
+    .context-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .context-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .sentence-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 1.04rem;
+    }
+    .w-click {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .w-click:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .w-click.active-dict {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* FEEDBACK BANNER */
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .feedback-bar.show { display: flex; }
+    .feedback-bar.ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; }
+    .feedback-bar.bad { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+
+    /* DICTIONARY FLOATING CARD */
+    .dict-card {
+      position: fixed;
+      right: 20px;
+      bottom: 76px;
+      width: min(360px, calc(100vw - 32px));
+      background: #ffffff;
+      border: 2px solid var(--teal);
+      border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+      padding: 16px 18px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeUp 0.18s ease;
+    }
+    .dict-card.open { display: flex; }
+    .dict-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .dict-word-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .dict-ipa-pill {
+      font-family: 'Segoe UI', 'Lucida Sans Unicode', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-top: 3px;
+    }
+    .dict-close {
+      border: none;
+      background: #f1f5f9;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dict-pos {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--teal);
+      font-style: italic;
+    }
+    .dict-meaning {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .dict-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* BOTTOM BAR */
+    .bottombar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dots-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 560px;
+    }
+    .q-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .q-dot.current { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .q-dot.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .q-dot.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nav-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    @media (max-width: 760px) {
+      .screen-card { padding: 18px; }
+      .pair-options { grid-template-columns: 1fr; }
+      .dots-strip { display: none; }
+      select.lesson-select { max-width: 100%; width: 100%; }
+    }
+  
+    /* === MOBILE & DESKTOP CROSS-DEVICE SUPPORT === */
+    .app { height: 100vh; height: 100dvh; width: 100%; max-width: 100vw; overflow: hidden; }
+    .stage {
+      min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      align-items: flex-start !important;
+    }
+    .q-card, .screen-card { margin: auto 0; }
+    button, select, input, .w-tok, .w-click, .opt-card, .reply-card, .order-chip, .wh-chip {
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .bottombar {
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      flex-shrink: 0;
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 8px 12px !important; gap: 6px !important; }
+      .controls, .controls-wrap { gap: 6px !important; width: 100% !important; }
+      select.ex-select, select.lesson-select {
+        max-width: 100% !important; width: 100% !important; font-size: 16px !important;
+      }
+      input.write-input { font-size: 16px !important; min-width: 0 !important; }
+      .stage { padding: 10px 10px !important; }
+      .q-card, .screen-card {
+        padding: 16px 14px !important; border-radius: 18px !important; gap: 14px !important;
+      }
+      .sentence-panel { padding: 14px 14px !important; gap: 10px !important; border-radius: 16px !important; }
+      .sentence-tokens { font-size: clamp(1.22rem, 4.8vw, 1.6rem) !important; gap: 5px !important; }
+      .opt-btn, .dpad-btn, .nav-btn, .tts-btn, .play-main-btn, .play-sub-btn { min-height: 44px; }
+      .options-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+      .dots, .dots-strip {
+        display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+        justify-content: flex-start !important; -webkit-overflow-scrolling: touch;
+        flex: 1 !important; min-width: 0 !important; max-width: none !important; padding: 2px !important;
+      }
+      .dot-btn, .q-dot { flex-shrink: 0 !important; min-width: 32px !important; height: 32px !important; }
+      .dict-card {
+        left: 10px !important; right: 10px !important; width: auto !important;
+        bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+        max-height: 46dvh; overflow-y: auto;
+      }
+      .nav-btn { padding: 8px 12px !important; font-size: 0.84rem !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="controls-wrap" style="width:100%; justify-content:space-between;">
+        <select id="lessonSelect" class="lesson-select" onchange="selectLesson(this.value)"></select>
+
+        <div class="seg" title="Chế độ">
+          <button class="seg-btn active" id="modeQuizBtn" onclick="setMode('quiz')">🎯 Trắc nghiệm</button>
+          <button class="seg-btn" id="modeStudyBtn" onclick="setMode('study')">🔍 Tự học</button>
+        </div>
+
+        <div class="seg" title="Giọng đọc">
+          <button class="seg-btn active" data-lang="en-US" onclick="setLang('en-US')">🇺🇸 US</button>
+          <button class="seg-btn" data-lang="en-GB" onclick="setLang('en-GB')">🇬🇧 UK</button>
+          <button class="seg-btn" data-lang="en-AU" onclick="setLang('en-AU')">🇦🇺 AU</button>
+        </div>
+
+        <div class="seg" title="Tốc độ">
+          <button class="seg-btn" data-rate="0.65" onclick="setRate(0.65)">0.65x</button>
+          <button class="seg-btn active" data-rate="0.9" onclick="setRate(0.9)">0.9x</button>
+          <button class="seg-btn" data-rate="1.05" onclick="setRate(1.05)">1.05x</button>
+        </div>
+
+        <span class="score-pill" id="scorePill">✓ 0 | ✕ 0</span>
+      </div>
+    </header>
+
+    <!-- SINGLE QUESTION STAGE -->
+    <main class="stage">
+      <section class="screen-card" id="questionCard"></section>
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="bottombar">
+      <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">← Câu trước</button>
+      <div class="dots-strip" id="dotsStrip"></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="seg-btn" id="autoPlayBtn" onclick="toggleAutoPlay()" style="border:1px solid var(--border); padding:7px 11px;">🔊 Tự đọc: Bật</button>
+        <button class="nav-btn primary" id="nextBtn" onclick="nextQuestion()">Câu tiếp →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ANH-VIỆT DICTIONARY POPUP CARD -->
+  <aside class="dict-card" id="dictCard">
+    <div class="dict-head">
+      <div>
+        <div class="dict-word-title" id="dictWord">word</div>
+        <span class="dict-ipa-pill" id="dictIpa">/wɜːrd/</span>
+      </div>
+      <button class="dict-close" onclick="closeDict()" aria-label="Đóng từ điển">✕</button>
+    </div>
+    <div class="dict-pos" id="dictPos">n.</div>
+    <div class="dict-meaning" id="dictMean">Nghĩa tiếng Việt</div>
+    <div class="dict-btns">
+      <button class="play-sub-btn" onclick="speakCurrentDict(currentRate)">🔊 Đọc chuẩn</button>
+      <button class="play-sub-btn" onclick="speakCurrentDict(0.62)">🐢 Đọc chậm</button>
+    </div>
+  </aside>
+
+  <script>
+    const APP_DATA = {"lessons": [{"id": 1, "title": "/ɪ/ vs /i:/ (it vs eat)", "url": "https://dailydictation.com/exercises/english-pronunciation/i-vs-ee-it-vs-eat.684/listen-and-select", "pairs": [[{"text": "it", "ipa": "ɪt"}, {"text": "eat", "ipa": "iːt"}], [{"text": "bin", "ipa": "bɪn"}, {"text": "bean", "ipa": "biːn"}], [{"text": "his", "ipa": "hɪz"}, {"text": "he's", "ipa": "hiːz"}], [{"text": "sit", "ipa": "sɪt"}, {"text": "seat", "ipa": "siːt"}], [{"text": "fill", "ipa": "fɪl"}, {"text": "feel", "ipa": "fiːl"}], [{"text": "sick", "ipa": "sɪk"}, {"text": "seek", "ipa": "siːk"}], [{"text": "sin", "ipa": "sɪn"}, {"text": "seen", "ipa": "siːn"}], [{"text": "tin", "ipa": "tɪn"}, {"text": "teen", "ipa": "tiːn"}], [{"text": "hip", "ipa": "hɪp"}, {"text": "heap", "ipa": "hiːp"}], [{"text": "dip", "ipa": "dɪp"}, {"text": "deep", "ipa": "diːp"}]]}, {"id": 2, "title": "/s/ - /ʃ/ (so vs show)", "url": "https://dailydictation.com/exercises/english-pronunciation/so-vs-show.725/listen-and-select", "pairs": [[{"text": "so", "ipa": "soʊ"}, {"text": "show", "ipa": "ʃoʊ"}], [{"text": "save", "ipa": "seɪv"}, {"text": "shave", "ipa": "ʃeɪv"}], [{"text": "same", "ipa": "seɪm"}, {"text": "shame", "ipa": "ʃeɪm"}], [{"text": "self", "ipa": "self"}, {"text": "shelf", "ipa": "ʃelf"}], [{"text": "sip", "ipa": "sɪp"}, {"text": "ship", "ipa": "ʃɪp"}], [{"text": "sock", "ipa": "sɑːk"}, {"text": "shock", "ipa": "ʃɑːk"}], [{"text": "mess", "ipa": "mes"}, {"text": "mesh", "ipa": "meʃ"}], [{"text": "parcel", "ipa": "pɑːrsəl"}, {"text": "partial", "ipa": "pɑːrʃəl"}], [{"text": "crust", "ipa": "krʌst"}, {"text": "crushed", "ipa": "krʌʃt"}], [{"text": "fist", "ipa": "fɪst"}, {"text": "fished", "ipa": "fɪʃt"}]]}, {"id": 3, "title": "/t/ - /θ/ (tank vs thank)", "url": "https://dailydictation.com/exercises/english-pronunciation/tank-vs-thank.712/listen-and-select", "pairs": [[{"text": "tank", "ipa": "tæŋk"}, {"text": "thank", "ipa": "θæŋk"}], [{"text": "team", "ipa": "tiːm"}, {"text": "theme", "ipa": "θiːm"}], [{"text": "tick", "ipa": "tɪk"}, {"text": "thick", "ipa": "θɪk"}], [{"text": "tin", "ipa": "tɪn"}, {"text": "thin", "ipa": "θɪn"}], [{"text": "tree", "ipa": "triː"}, {"text": "three", "ipa": "θriː"}], [{"text": "true", "ipa": "truː"}, {"text": "threw", "ipa": "θruː"}], [{"text": "trust", "ipa": "trʌst"}, {"text": "thrust", "ipa": "θrʌst"}], [{"text": "mat", "ipa": "mæt"}, {"text": "math", "ipa": "mæθ"}], [{"text": "fate", "ipa": "feɪt"}, {"text": "faith", "ipa": "feɪθ"}], [{"text": "oat", "ipa": "oʊt"}, {"text": "oath", "ipa": "oʊθ"}]]}, {"id": 4, "title": "/e/ - /ɪ/ (bet vs bit)", "url": "https://dailydictation.com/exercises/english-pronunciation/e-i-bet-vs-bit.685/listen-and-select", "pairs": [[{"text": "bet", "ipa": "bet"}, {"text": "bit", "ipa": "bɪt"}], [{"text": "bell", "ipa": "bel"}, {"text": "bill", "ipa": "bɪl"}], [{"text": "let", "ipa": "let"}, {"text": "lit", "ipa": "lɪt"}], [{"text": "gem", "ipa": "dʒem"}, {"text": "gym", "ipa": "dʒɪm"}], [{"text": "get", "ipa": "ɡet"}, {"text": "git", "ipa": "ɡɪt"}], [{"text": "led", "ipa": "led"}, {"text": "lid", "ipa": "lɪd"}], [{"text": "set", "ipa": "set"}, {"text": "sit", "ipa": "sɪt"}], [{"text": "peg", "ipa": "peɡ"}, {"text": "pig", "ipa": "pɪɡ"}], [{"text": "den", "ipa": "den"}, {"text": "din", "ipa": "dɪn"}], [{"text": "hell", "ipa": "hel"}, {"text": "hill", "ipa": "hɪl"}]]}, {"id": 5, "title": "/e/ - /eɪ/ (wet vs wait)", "url": "https://dailydictation.com/exercises/english-pronunciation/wet-vs-wait.686/listen-and-select", "pairs": [[{"text": "wet", "ipa": "wet"}, {"text": "wait", "ipa": "weɪt"}], [{"text": "pen", "ipa": "pen"}, {"text": "pain", "ipa": "peɪn"}], [{"text": "fell", "ipa": "fel"}, {"text": "fail", "ipa": "feɪl"}], [{"text": "test", "ipa": "test"}, {"text": "taste", "ipa": "teɪst"}], [{"text": "well", "ipa": "wel"}, {"text": "whale", "ipa": "weɪl"}], [{"text": "chess", "ipa": "tʃes"}, {"text": "chase", "ipa": "tʃeɪs"}], [{"text": "gel", "ipa": "dʒel"}, {"text": "jail", "ipa": "dʒeɪl"}], [{"text": "led", "ipa": "led"}, {"text": "laid", "ipa": "leɪd"}], [{"text": "men", "ipa": "men"}, {"text": "main", "ipa": "meɪn"}], [{"text": "bell", "ipa": "bel"}, {"text": "bail", "ipa": "beɪl"}]]}, {"id": 6, "title": "/æ/ - /ʌ/ (cat vs cut)", "url": "https://dailydictation.com/exercises/english-pronunciation/cat-vs-cut.687/listen-and-select", "pairs": [[{"text": "cat", "ipa": "kæt"}, {"text": "cut", "ipa": "kʌt"}], [{"text": "bad", "ipa": "bæd"}, {"text": "bud", "ipa": "bʌd"}], [{"text": "fan", "ipa": "fæn"}, {"text": "fun", "ipa": "fʌn"}], [{"text": "hat", "ipa": "hæt"}, {"text": "hut", "ipa": "hʌt"}], [{"text": "bat", "ipa": "bæt"}, {"text": "but", "ipa": "bət"}], [{"text": "ran", "ipa": "ræn"}, {"text": "run", "ipa": "rʌn"}], [{"text": "sang", "ipa": "sæŋ"}, {"text": "sung", "ipa": "sʌŋ"}], [{"text": "back", "ipa": "bæk"}, {"text": "buck", "ipa": "bʌk"}], [{"text": "hang", "ipa": "hæŋ"}, {"text": "hung", "ipa": "hʌŋ"}], [{"text": "mad", "ipa": "mæd"}, {"text": "mud", "ipa": "mʌd"}]]}, {"id": 7, "title": "/əʊ/ - /ɔ:/ - /ɑː/ (low vs law)", "url": "https://dailydictation.com/exercises/english-pronunciation/low-vs-law.688/listen-and-select", "pairs": [[{"text": "low", "ipa": "loʊ"}, {"text": "law", "ipa": "lɑː"}], [{"text": "bowl", "ipa": "boʊl"}, {"text": "ball", "ipa": "bɑːl"}], [{"text": "mow", "ipa": "moʊ"}, {"text": "more", "ipa": "mɔːr"}], [{"text": "chose", "ipa": "tʃoʊz"}, {"text": "chores", "ipa": "tʃɔːrz"}], [{"text": "close", "ipa": "kloʊz"}, {"text": "claws", "ipa": "klɑːz"}], [{"text": "snow", "ipa": "snoʊ"}, {"text": "snore", "ipa": "snɔːr"}], [{"text": "code", "ipa": "koʊd"}, {"text": "cord", "ipa": "kɔːrd"}], [{"text": "foam", "ipa": "foʊm"}, {"text": "form", "ipa": "fɔːrm"}], [{"text": "joe", "ipa": "dʒoʊ"}, {"text": "jaw", "ipa": "dʒɑː"}], [{"text": "go", "ipa": "ɡoʊ"}, {"text": "gore", "ipa": "ɡɔːr"}]]}, {"id": 8, "title": "/ɒ/ - /ɑː/ - /əʊ/ (want vs won't)", "url": "https://dailydictation.com/exercises/english-pronunciation/want-vs-wont.689/listen-and-select", "pairs": [[{"text": "want", "ipa": "wɑːnt"}, {"text": "won't", "ipa": "woʊnt"}], [{"text": "not", "ipa": "nɑːt"}, {"text": "note", "ipa": "noʊt"}], [{"text": "on", "ipa": "ɑːn"}, {"text": "own", "ipa": "oʊn"}], [{"text": "rod", "ipa": "rɑːd"}, {"text": "road", "ipa": "roʊd"}], [{"text": "bond", "ipa": "bɑːnd"}, {"text": "boned", "ipa": "boʊnd"}], [{"text": "cop", "ipa": "kɑːp"}, {"text": "cope", "ipa": "koʊp"}], [{"text": "pop", "ipa": "pɑːp"}, {"text": "pope", "ipa": "poʊp"}], [{"text": "sock", "ipa": "sɑːk"}, {"text": "soak", "ipa": "soʊk"}], [{"text": "mod", "ipa": "mɑːd"}, {"text": "mode", "ipa": "moʊd"}], [{"text": "con", "ipa": "kɑːn"}, {"text": "cone", "ipa": "koʊn"}]]}, {"id": 9, "title": "/æ/ - /e/ (bad vs bed)", "url": "https://dailydictation.com/exercises/english-pronunciation/bad-vs-bed.690/listen-and-select", "pairs": [[{"text": "bad", "ipa": "bæd"}, {"text": "bed", "ipa": "bed"}], [{"text": "and", "ipa": "ənd"}, {"text": "end", "ipa": "end"}], [{"text": "bag", "ipa": "bæɡ"}, {"text": "beg", "ipa": "beɡ"}], [{"text": "jam", "ipa": "dʒæm"}, {"text": "gem", "ipa": "dʒem"}], [{"text": "pan", "ipa": "pæn"}, {"text": "pen", "ipa": "pen"}], [{"text": "sad", "ipa": "sæd"}, {"text": "said", "ipa": "sed"}], [{"text": "land", "ipa": "lænd"}, {"text": "lend", "ipa": "lend"}], [{"text": "mat", "ipa": "mæt"}, {"text": "met", "ipa": "met"}], [{"text": "guess", "ipa": "ɡes"}, {"text": "gas", "ipa": "ɡæs"}], [{"text": "fad", "ipa": "fæd"}, {"text": "fed", "ipa": "fed"}]]}, {"id": 10, "title": "/ɑ:/ - /ɜ:/ (far vs fur)", "url": "https://dailydictation.com/exercises/english-pronunciation/far-vs-fur.691/listen-and-select", "pairs": [[{"text": "far", "ipa": "fɑːr"}, {"text": "fur", "ipa": "fɜ:"}], [{"text": "heart", "ipa": "hɑːrt"}, {"text": "hurt", "ipa": "hɜ:t"}], [{"text": "barn", "ipa": "bɑːrn"}, {"text": "burn", "ipa": "bɜ:n"}], [{"text": "dart", "ipa": "dɑːrt"}, {"text": "dirt", "ipa": "dɜ:t"}], [{"text": "par", "ipa": "pɑːr"}, {"text": "purr", "ipa": "pɜ:"}], [{"text": "star", "ipa": "stɑːr"}, {"text": "stir", "ipa": "stɜ:"}], [{"text": "farm", "ipa": "fɑːrm"}, {"text": "firm", "ipa": "fɜ:m"}], [{"text": "hard", "ipa": "hɑːrd"}, {"text": "herd", "ipa": "hɜ:d"}], [{"text": "car", "ipa": "kɑːr"}, {"text": "cur", "ipa": "kɜ:"}], [{"text": "guard", "ipa": "ɡɑːrd"}, {"text": "gird", "ipa": "ɡɜ:d"}]]}, {"id": 11, "title": "/æ/ - /ɑ:/ (had vs hard)", "url": "https://dailydictation.com/exercises/english-pronunciation/--had-vs-hard.692/listen-and-select", "pairs": [[{"text": "had", "ipa": "həd"}, {"text": "hard", "ipa": "hɑːrd"}], [{"text": "fat", "ipa": "fæt"}, {"text": "fart", "ipa": "fɑːrt"}], [{"text": "hat", "ipa": "hæt"}, {"text": "heart", "ipa": "hɑːrt"}], [{"text": "back", "ipa": "bæk"}, {"text": "bark", "ipa": "bɑːrk"}], [{"text": "bad", "ipa": "bæd"}, {"text": "bard", "ipa": "bɑːrd"}], [{"text": "ban", "ipa": "bæn"}, {"text": "barn", "ipa": "bɑːrn"}], [{"text": "ham", "ipa": "hæm"}, {"text": "harm", "ipa": "hɑːrm"}], [{"text": "pack", "ipa": "pæk"}, {"text": "park", "ipa": "pɑːrk"}], [{"text": "cat", "ipa": "kæt"}, {"text": "cart", "ipa": "kɑːrt"}], [{"text": "mat", "ipa": "mæt"}, {"text": "mart", "ipa": "mɑːrt"}]]}, {"id": 12, "title": "/ɒ/ - /ɑː/ - /ɔ:/ (swan vs sworn)", "url": "https://dailydictation.com/exercises/english-pronunciation/swan-vs-sworn.693/listen-and-select", "pairs": [[{"text": "swan", "ipa": "swɑːn"}, {"text": "sworn", "ipa": "swɔːrn"}], [{"text": "shot", "ipa": "ʃɑːt"}, {"text": "short", "ipa": "ʃɔːrt"}], [{"text": "spot", "ipa": "spɑːt"}, {"text": "sport", "ipa": "spɔːrt"}], [{"text": "snot", "ipa": ""}, {"text": "snort", "ipa": ""}], [{"text": "wand", "ipa": "wɑːnd"}, {"text": "warned", "ipa": "wɔːrnd"}], [{"text": "cock", "ipa": "kɑːk"}, {"text": "cork", "ipa": "kɔːrk"}], [{"text": "bog", "ipa": "bɑːɡ"}, {"text": "borg", "ipa": "bɔːrɡ"}], [{"text": "was", "ipa": "wɑːz"}, {"text": "wars", "ipa": "wɔːrz"}], [{"text": "cot", "ipa": "kɑːt"}, {"text": "court", "ipa": ""}], [{"text": "dock", "ipa": "dɑːk"}, {"text": "dork", "ipa": "dɔːrk"}]]}, {"id": 13, "title": "/əʊ/ - /oʊ/ - /aʊ/ (know vs now)", "url": "https://dailydictation.com/exercises/english-pronunciation/know-vs-now.694/listen-and-select", "pairs": [[{"text": "know", "ipa": "noʊ"}, {"text": "now", "ipa": "naʊ"}], [{"text": "tone", "ipa": "toʊn"}, {"text": "town", "ipa": "taʊn"}], [{"text": "load", "ipa": "loʊd"}, {"text": "loud", "ipa": "laʊd"}], [{"text": "bro", "ipa": "broʊ"}, {"text": "brow", "ipa": "braʊ"}], [{"text": "poach", "ipa": "poʊtʃ"}, {"text": "pouch", "ipa": "paʊtʃ"}], [{"text": "dote", "ipa": "doʊt"}, {"text": "doubt", "ipa": "daʊt"}], [{"text": "woe", "ipa": "woʊ"}, {"text": "wow", "ipa": "waʊ"}], [{"text": "known", "ipa": "noʊn"}, {"text": "noun", "ipa": "naʊn"}], [{"text": "blows", "ipa": "bloʊz"}, {"text": "blouse", "ipa": "blaʊs"}], [{"text": "gross", "ipa": "ɡroʊs"}, {"text": "grouse", "ipa": "ɡraʊs"}]]}, {"id": 14, "title": "/b/ - /v/ (ban vs van)", "url": "https://dailydictation.com/exercises/english-pronunciation/ban-vs-van.695/listen-and-select", "pairs": [[{"text": "ban", "ipa": "bæn"}, {"text": "van", "ipa": "væn"}], [{"text": "bet", "ipa": "bet"}, {"text": "vet", "ipa": "vet"}], [{"text": "berry", "ipa": "beri"}, {"text": "very", "ipa": ""}], [{"text": "bane", "ipa": "beɪn"}, {"text": "vein", "ipa": "veɪn"}], [{"text": "bile", "ipa": "baɪl"}, {"text": "vile", "ipa": "vaɪl"}], [{"text": "dribble", "ipa": "drɪbəl"}, {"text": "drivel", "ipa": "drɪvəl"}], [{"text": "rebel", "ipa": "rebəl"}, {"text": "revel", "ipa": "revəl"}], [{"text": "curb", "ipa": "kɜ:b"}, {"text": "curve", "ipa": "kɜ:v"}], [{"text": "fiber", "ipa": "faɪbər"}, {"text": "fiver", "ipa": "faɪvər"}], [{"text": "dub", "ipa": "dʌb"}, {"text": "dove", "ipa": "dʌv"}]]}, {"id": 15, "title": "/b/ - /p/ (big vs pig)", "url": "https://dailydictation.com/exercises/english-pronunciation/b-p-big-vs-pig.696/listen-and-select", "pairs": [[{"text": "big", "ipa": "bɪɡ"}, {"text": "pig", "ipa": "pɪɡ"}], [{"text": "buy", "ipa": "baɪ"}, {"text": "pie", "ipa": "paɪ"}], [{"text": "bar", "ipa": "bɑːr"}, {"text": "par", "ipa": "pɑːr"}], [{"text": "bill", "ipa": "bɪl"}, {"text": "pill", "ipa": "pɪl"}], [{"text": "bit", "ipa": "bɪt"}, {"text": "pit", "ipa": "pɪt"}], [{"text": "lib", "ipa": "lɪb"}, {"text": "lip", "ipa": "lɪp"}], [{"text": "cub", "ipa": "kʌb"}, {"text": "cup", "ipa": "kʌp"}], [{"text": "pub", "ipa": "pʌb"}, {"text": "pup", "ipa": "pʌp"}], [{"text": "robe", "ipa": "roʊb"}, {"text": "rope", "ipa": "roʊp"}], [{"text": "tab", "ipa": "tæb"}, {"text": "tap", "ipa": "tæp"}]]}, {"id": 16, "title": "/n/ - /ŋ/ (sin vs sing)", "url": "https://dailydictation.com/exercises/english-pronunciation/sin-vs-sing.697/listen-and-select", "pairs": [[{"text": "sin", "ipa": "sɪn"}, {"text": "sing", "ipa": "sɪŋ"}], [{"text": "sun", "ipa": "sʌn"}, {"text": "sung", "ipa": "sʌŋ"}], [{"text": "win", "ipa": "wɪn"}, {"text": "wing", "ipa": "wɪŋ"}], [{"text": "ran", "ipa": "ræn"}, {"text": "rang", "ipa": "ræŋ"}], [{"text": "stun", "ipa": "stʌn"}, {"text": "stung", "ipa": "stʌŋ"}], [{"text": "thin", "ipa": "θɪn"}, {"text": "thing", "ipa": "θɪŋ"}], [{"text": "done", "ipa": "dʌn"}, {"text": "dung", "ipa": "dʌŋ"}], [{"text": "gone", "ipa": "ɡɑːn"}, {"text": "gong", "ipa": "ɡɑːŋ"}], [{"text": "kin", "ipa": "kɪn"}, {"text": "king", "ipa": "kɪŋ"}], [{"text": "ton", "ipa": "tʌn"}, {"text": "tongue", "ipa": "tʌŋ"}]]}, {"id": 17, "title": "/l/ - /r/ (law vs raw)", "url": "https://dailydictation.com/exercises/english-pronunciation/l-r-law-vs-raw.698/listen-and-select", "pairs": [[{"text": "law", "ipa": "lɑː"}, {"text": "raw", "ipa": "rɑː"}], [{"text": "led", "ipa": "led"}, {"text": "red", "ipa": "red"}], [{"text": "lead", "ipa": "liːd"}, {"text": "read", "ipa": "riːd"}], [{"text": "lot", "ipa": "lɑːt"}, {"text": "rot", "ipa": "rɑːt"}], [{"text": "lock", "ipa": "lɑːk"}, {"text": "rock", "ipa": "rɑːk"}], [{"text": "lake", "ipa": "leɪk"}, {"text": "rake", "ipa": "reɪk"}], [{"text": "play", "ipa": "pleɪ"}, {"text": "pray", "ipa": "preɪ"}], [{"text": "belly", "ipa": "beli"}, {"text": "berry", "ipa": "beri"}], [{"text": "blue", "ipa": "bluː"}, {"text": "brew", "ipa": "bruː"}], [{"text": "glow", "ipa": "ɡloʊ"}, {"text": "grow", "ipa": "ɡroʊ"}]]}, {"id": 18, "title": "/ʧ/ - /t/ (chew vs two)", "url": "https://dailydictation.com/exercises/english-pronunciation/chew-vs-two.699/listen-and-select", "pairs": [[{"text": "chew", "ipa": "tʃuː"}, {"text": "two", "ipa": "tuː"}], [{"text": "chip", "ipa": "tʃɪp"}, {"text": "tip", "ipa": "tɪp"}], [{"text": "chill", "ipa": "tʃɪl"}, {"text": "till", "ipa": "tɪl"}], [{"text": "chin", "ipa": "tʃɪn"}, {"text": "tin", "ipa": "tɪn"}], [{"text": "chop", "ipa": "tʃɑːp"}, {"text": "top", "ipa": "tɑːp"}], [{"text": "each", "ipa": "iːtʃ"}, {"text": "eat", "ipa": "iːt"}], [{"text": "catch", "ipa": "kætʃ"}, {"text": "cat", "ipa": "kæt"}], [{"text": "watch", "ipa": "wɑːtʃ"}, {"text": "what", "ipa": "wɑːt"}], [{"text": "beach", "ipa": "biːtʃ"}, {"text": "beat", "ipa": "biːt"}], [{"text": "torch", "ipa": "tɔːrtʃ"}, {"text": "taught", "ipa": "tɑːt"}]]}, {"id": 19, "title": "/f/ - /v/ (fan vs van)", "url": "https://dailydictation.com/exercises/english-pronunciation/f-v-fan-vs-van.700/listen-and-select", "pairs": [[{"text": "fan", "ipa": "fæn"}, {"text": "van", "ipa": "væn"}], [{"text": "fast", "ipa": "fæst"}, {"text": "vast", "ipa": "væst"}], [{"text": "leaf", "ipa": "liːf"}, {"text": "leave", "ipa": "liːv"}], [{"text": "belief", "ipa": "bɪˈliːf"}, {"text": "believe", "ipa": "bɪˈliːv"}], [{"text": "fine", "ipa": "faɪn"}, {"text": "vine", "ipa": "vaɪn"}], [{"text": "off", "ipa": "ɑːf"}, {"text": "of", "ipa": "ɒv"}], [{"text": "life", "ipa": "laɪf"}, {"text": "live", "ipa": "laɪv"}], [{"text": "surf", "ipa": "sɜ:f"}, {"text": "serve", "ipa": "sɜ:v"}], [{"text": "safe", "ipa": "seɪf"}, {"text": "save", "ipa": "seɪv"}], [{"text": "leaf", "ipa": "liːf"}, {"text": "leave", "ipa": "liːv"}]]}, {"id": 20, "title": "/f/ - /h/ (fat vs hat)", "url": "https://dailydictation.com/exercises/english-pronunciation/f-h-fat-vs-hat.701/listen-and-select", "pairs": [[{"text": "fat", "ipa": "fæt"}, {"text": "hat", "ipa": "hæt"}], [{"text": "fair", "ipa": "fer"}, {"text": "hair", "ipa": "her"}], [{"text": "farm", "ipa": "fɑːrm"}, {"text": "harm", "ipa": "hɑːrm"}], [{"text": "phone", "ipa": "foʊn"}, {"text": "hone", "ipa": "hoʊn"}], [{"text": "fill", "ipa": "fɪl"}, {"text": "hill", "ipa": "hɪl"}], [{"text": "fate", "ipa": "feɪt"}, {"text": "hate", "ipa": "heɪt"}], [{"text": "fart", "ipa": "fɑːrt"}, {"text": "heart", "ipa": "hɑːrt"}], [{"text": "fog", "ipa": "fɑːɡ"}, {"text": "hog", "ipa": "hɑːɡ"}], [{"text": "fear", "ipa": "fɪr"}, {"text": "hear", "ipa": "hɪr"}], [{"text": "five", "ipa": "faɪv"}, {"text": "hive", "ipa": "haɪv"}]]}, {"id": 21, "title": "/f/ - /θ/ (fin vs thin)", "url": "https://dailydictation.com/exercises/english-pronunciation/fin-vs-thin.702/listen-and-select", "pairs": [[{"text": "fin", "ipa": "fɪn"}, {"text": "thin", "ipa": "θɪn"}], [{"text": "free", "ipa": "friː"}, {"text": "three", "ipa": "θriː"}], [{"text": "for", "ipa": "fər"}, {"text": "thaw", "ipa": "θɑː"}], [{"text": "first", "ipa": "fɜ:st"}, {"text": "thirst", "ipa": "θɜ:st"}], [{"text": "fought", "ipa": "fɑːt"}, {"text": "thought", "ipa": "θɑːt"}], [{"text": "deaf", "ipa": "def"}, {"text": "death", "ipa": "deθ"}], [{"text": "oaf", "ipa": "oʊf"}, {"text": "oath", "ipa": "oʊθ"}], [{"text": "fort", "ipa": "fɔːrt"}, {"text": "thought", "ipa": "θɑːt"}], [{"text": "fresh", "ipa": "freʃ"}, {"text": "thresh", "ipa": "θreʃ"}]]}, {"id": 22, "title": "/s/ - /θ/ (sing vs thing)", "url": "https://dailydictation.com/exercises/english-pronunciation/sing-vs-thing.703/listen-and-select", "pairs": [[{"text": "sing", "ipa": "sɪŋ"}, {"text": "thing", "ipa": "θɪŋ"}], [{"text": "sick", "ipa": "sɪk"}, {"text": "thick", "ipa": "θɪk"}], [{"text": "seem", "ipa": "siːm"}, {"text": "theme", "ipa": "θiːm"}], [{"text": "miss", "ipa": "mɪs"}, {"text": "myth", "ipa": "mɪθ"}], [{"text": "sin", "ipa": "sɪn"}, {"text": "thin", "ipa": "θɪn"}], [{"text": "tense", "ipa": "tens"}, {"text": "tenth", "ipa": "tenθ"}], [{"text": "mass", "ipa": "mæs"}, {"text": "math", "ipa": "mæθ"}], [{"text": "force", "ipa": "fɔːrs"}, {"text": "fourth", "ipa": "fɔːrθ"}], [{"text": "mouse", "ipa": "maʊs"}, {"text": "mouth", "ipa": "maʊθ"}], [{"text": "gross", "ipa": "ɡroʊs"}, {"text": "growth", "ipa": "ɡroʊθ"}]]}, {"id": 23, "title": "/ð/ - /z/ (clothe vs close)", "url": "https://dailydictation.com/exercises/english-pronunciation/clothe-vs-close.704/listen-and-select", "pairs": [[{"text": "clothe", "ipa": "kloʊð"}, {"text": "close", "ipa": "kloʊz"}], [{"text": "breathe", "ipa": "briːð"}, {"text": "breeze", "ipa": "briːz"}], [{"text": "with", "ipa": "wɪð"}, {"text": "whiz", "ipa": "wɪz"}], [{"text": "then", "ipa": "ðen"}, {"text": "Zen", "ipa": "zen"}], [{"text": "bathe", "ipa": "beɪð"}, {"text": "bays", "ipa": "beɪz"}]]}, {"id": 24, "title": "/ʤ/ - /z/ (page vs pays)", "url": "https://dailydictation.com/exercises/english-pronunciation/page-vs-pays.705/listen-and-select", "pairs": [[{"text": "page", "ipa": "peɪdʒ"}, {"text": "pays", "ipa": "peɪz"}], [{"text": "stage", "ipa": "steɪdʒ"}, {"text": "stays", "ipa": "steɪz"}], [{"text": "wage", "ipa": "weɪdʒ"}, {"text": "ways", "ipa": "weɪz"}], [{"text": "change", "ipa": "tʃeɪndʒ"}, {"text": "chains", "ipa": "tʃeɪnz"}], [{"text": "charge", "ipa": "tʃɑːrdʒ"}, {"text": "chars", "ipa": "tʃɑːrz"}], [{"text": "Jew", "ipa": "dʒuː"}, {"text": "zoo", "ipa": "zuː"}], [{"text": "binge", "ipa": "bɪndʒ"}, {"text": "bins", "ipa": "bɪnz"}], [{"text": "purge", "ipa": "pɜ:dʒ"}, {"text": "purrs", "ipa": "pɜ:z"}], [{"text": "strange", "ipa": "streɪndʒ"}, {"text": "strains", "ipa": "streɪnz"}], [{"text": "rage", "ipa": "reɪdʒ"}, {"text": "raise", "ipa": "reɪz"}]]}, {"id": 25, "title": "/d/ - /ʤ/ (dam vs jam)", "url": "https://dailydictation.com/exercises/english-pronunciation/dam-vs-jam.706/listen-and-select", "pairs": [[{"text": "dam", "ipa": "dæm"}, {"text": "jam", "ipa": "dʒæm"}], [{"text": "deep", "ipa": "diːp"}, {"text": "jeep", "ipa": "dʒiːp"}], [{"text": "dim", "ipa": "dɪm"}, {"text": "gym", "ipa": "dʒɪm"}], [{"text": "dog", "ipa": "dɑːɡ"}, {"text": "jog", "ipa": "dʒɑːɡ"}], [{"text": "dug", "ipa": "dʌɡ"}, {"text": "jug", "ipa": "dʒʌɡ"}], [{"text": "bad", "ipa": "bæd"}, {"text": "badge", "ipa": "bædʒ"}], [{"text": "head", "ipa": "hed"}, {"text": "hedge", "ipa": "hedʒ"}], [{"text": "bud", "ipa": "bʌd"}, {"text": "budge", "ipa": "bʌdʒ"}], [{"text": "sled", "ipa": "sled"}, {"text": "sledge", "ipa": "sledʒ"}], [{"text": "weighed", "ipa": "weɪd"}, {"text": "wage", "ipa": "weɪdʒ"}]]}, {"id": 26, "title": "/f/ - /p/ (fan vs pan)", "url": "https://dailydictation.com/exercises/english-pronunciation/f-p-fan-vs-pan.707/listen-and-select", "pairs": [[{"text": "fan", "ipa": "fæn"}, {"text": "pan", "ipa": "pæn"}], [{"text": "foot", "ipa": "fʊt"}, {"text": "put", "ipa": "pʊt"}], [{"text": "feel", "ipa": "fiːl"}, {"text": "peel", "ipa": "piːl"}], [{"text": "fool", "ipa": "fuːl"}, {"text": "pool", "ipa": "puːl"}], [{"text": "face", "ipa": "feɪs"}, {"text": "pace", "ipa": "peɪs"}], [{"text": "beef", "ipa": "biːf"}, {"text": "beep", "ipa": "biːp"}], [{"text": "coffee", "ipa": "kɑːfi"}, {"text": "copy", "ipa": "kɑːpi"}], [{"text": "cuff", "ipa": "kʌf"}, {"text": "cup", "ipa": "kʌp"}], [{"text": "cough", "ipa": "kɑːf"}, {"text": "cop", "ipa": "kɑːp"}], [{"text": "leaf", "ipa": "liːf"}, {"text": "leap", "ipa": "liːp"}]]}, {"id": 27, "title": "/kw/ - /k/ (quick vs kick)", "url": "https://dailydictation.com/exercises/english-pronunciation/kw-k-quick-vs-kick.708/listen-and-select", "pairs": [[{"text": "quick", "ipa": "kwɪk"}, {"text": "kick", "ipa": "kɪk"}], [{"text": "queen", "ipa": "kwiːn"}, {"text": "keen", "ipa": "kiːn"}], [{"text": "quite", "ipa": "kwaɪt"}, {"text": "kite", "ipa": "kaɪt"}], [{"text": "quote", "ipa": "kwoʊt"}, {"text": "coat", "ipa": "koʊt"}], [{"text": "quake", "ipa": "kweɪk"}, {"text": "cake", "ipa": "keɪk"}], [{"text": "squirt", "ipa": "skwɜ:t"}, {"text": "skirt", "ipa": "skɜ:t"}], [{"text": "square", "ipa": "skwer"}, {"text": "scare", "ipa": "sker"}], [{"text": "quid", "ipa": "kwɪd"}, {"text": "kid", "ipa": "kɪd"}], [{"text": "quilt", "ipa": "kwɪlt"}, {"text": "kilt", "ipa": "kɪlt"}], [{"text": "squid", "ipa": "skwɪd"}, {"text": "skid", "ipa": "skɪd"}]]}, {"id": 28, "title": "/tʃ/ - /dʒ/ (cheese vs jeez)", "url": "https://dailydictation.com/exercises/english-pronunciation/cheese-vs-jeez.709/listen-and-select", "pairs": [[{"text": "cheese", "ipa": "tʃiːz"}, {"text": "jeez", "ipa": "dʒiːz"}], [{"text": "choke", "ipa": "tʃoʊk"}, {"text": "joke", "ipa": "dʒoʊk"}], [{"text": "cheap", "ipa": "tʃiːp"}, {"text": "jeep", "ipa": "dʒiːp"}], [{"text": "chunk", "ipa": "tʃʌŋk"}, {"text": "junk", "ipa": "dʒʌŋk"}], [{"text": "cherry", "ipa": "tʃeri"}, {"text": "Jerry", "ipa": "dʒeri"}], [{"text": "batch", "ipa": "bætʃ"}, {"text": "badge", "ipa": "bædʒ"}], [{"text": "rich", "ipa": "rɪtʃ"}, {"text": "ridge", "ipa": "rɪdʒ"}], [{"text": "March", "ipa": "mɑːrtʃ"}, {"text": "marge", "ipa": "mɑːrdʒ"}], [{"text": "letch", "ipa": "letʃ"}, {"text": "ledge", "ipa": "ledʒ"}], [{"text": "perch", "ipa": "pɜ:tʃ"}, {"text": "purge", "ipa": "pɜ:dʒ"}]]}, {"id": 29, "title": "/tʃ/ - /ʃ/ (cheap vs sheep)", "url": "https://dailydictation.com/exercises/english-pronunciation/cheap-vs-sheep.710/listen-and-select", "pairs": [[{"text": "cheap", "ipa": "tʃiːp"}, {"text": "sheep", "ipa": "ʃiːp"}], [{"text": "chew", "ipa": "tʃuː"}, {"text": "shoe", "ipa": "ʃuː"}], [{"text": "chair", "ipa": "tʃer"}, {"text": "share", "ipa": "ʃer"}], [{"text": "chop", "ipa": "tʃɑːp"}, {"text": "shop", "ipa": "ʃɑːp"}], [{"text": "chip", "ipa": "tʃɪp"}, {"text": "ship", "ipa": "ʃɪp"}], [{"text": "witch", "ipa": "wɪtʃ"}, {"text": "wish", "ipa": "wɪʃ"}], [{"text": "batch", "ipa": "bætʃ"}, {"text": "bash", "ipa": "bæʃ"}], [{"text": "catch", "ipa": "kætʃ"}, {"text": "cash", "ipa": "kæʃ"}], [{"text": "which", "ipa": "wɪtʃ"}, {"text": "wish", "ipa": "wɪʃ"}], [{"text": "latch", "ipa": "lætʃ"}, {"text": "lash", "ipa": "læʃ"}]]}, {"id": 30, "title": "/d/ - /ð/ (day vs they)", "url": "https://dailydictation.com/exercises/english-pronunciation/day-vs-they.711/listen-and-select", "pairs": [[{"text": "day", "ipa": "deɪ"}, {"text": "they", "ipa": "ðeɪ"}], [{"text": "den", "ipa": "den"}, {"text": "then", "ipa": "ðen"}], [{"text": "Doe", "ipa": "doʊ"}, {"text": "though", "ipa": "ðoʊ"}], [{"text": "dare", "ipa": "der"}, {"text": "there", "ipa": "ðer"}], [{"text": "die", "ipa": "daɪ"}, {"text": "thy", "ipa": "ðaɪ"}], [{"text": "bade", "ipa": "beɪd"}, {"text": "bathe", "ipa": "beɪð"}], [{"text": "tide", "ipa": "taɪd"}, {"text": "tithe", "ipa": "taɪð"}], [{"text": "wordy", "ipa": "wɜ:di"}, {"text": "worthy", "ipa": "wɜ:ði"}], [{"text": "sued", "ipa": "suːd"}, {"text": "soothe", "ipa": "suːð"}], [{"text": "bladder", "ipa": "blædər"}, {"text": "blather", "ipa": "blæðər"}]]}, {"id": 31, "title": "/k/ - /g/ (cold vs gold)", "url": "https://dailydictation.com/exercises/english-pronunciation/k-g-cold-vs-gold.713/listen-and-select", "pairs": [[{"text": "cold", "ipa": "koʊld"}, {"text": "gold", "ipa": "ɡoʊld"}], [{"text": "cave", "ipa": "keɪv"}, {"text": "gave", "ipa": "ɡeɪv"}], [{"text": "cap", "ipa": "kæp"}, {"text": "gap", "ipa": "ɡæp"}], [{"text": "crow", "ipa": "kroʊ"}, {"text": "grow", "ipa": "ɡroʊ"}], [{"text": "crab", "ipa": "kræb"}, {"text": "grab", "ipa": "ɡræb"}], [{"text": "back", "ipa": "bæk"}, {"text": "bag", "ipa": "bæɡ"}], [{"text": "pick", "ipa": "pɪk"}, {"text": "pig", "ipa": "pɪɡ"}], [{"text": "duck", "ipa": "dʌk"}, {"text": "dug", "ipa": "dʌɡ"}], [{"text": "clock", "ipa": "klɑːk"}, {"text": "clog", "ipa": "klɑːɡ"}], [{"text": "lack", "ipa": "læk"}, {"text": "lag", "ipa": "læɡ"}]]}, {"id": 32, "title": "/t/ - /d/ (tie vs die)", "url": "https://dailydictation.com/exercises/english-pronunciation/t-d-tie-vs-die.714/listen-and-select", "pairs": [[{"text": "tie", "ipa": "taɪ"}, {"text": "die", "ipa": "daɪ"}], [{"text": "too", "ipa": "tuː"}, {"text": "do", "ipa": "du"}], [{"text": "touch", "ipa": "tʌtʃ"}, {"text": "Dutch", "ipa": "dʌtʃ"}], [{"text": "train", "ipa": "treɪn"}, {"text": "drain", "ipa": "dreɪn"}], [{"text": "try", "ipa": "traɪ"}, {"text": "dry", "ipa": "draɪ"}], [{"text": "bat", "ipa": "bæt"}, {"text": "bad", "ipa": "bæd"}], [{"text": "got", "ipa": "ɡɑːt"}, {"text": "god", "ipa": "ɡɑːd"}], [{"text": "hat", "ipa": "hæt"}, {"text": "had", "ipa": "həd"}], [{"text": "write", "ipa": "raɪt"}, {"text": "ride", "ipa": "raɪd"}], [{"text": "bet", "ipa": "bet"}, {"text": "bed", "ipa": "bed"}]]}, {"id": 33, "title": "/v/ - /w/ (vet vs wet)", "url": "https://dailydictation.com/exercises/english-pronunciation/v-w-vet-vs-wet.715/listen-and-select", "pairs": [[{"text": "vet", "ipa": "vet"}, {"text": "wet", "ipa": "wet"}], [{"text": "vine", "ipa": "vaɪn"}, {"text": "wine", "ipa": "waɪn"}], [{"text": "vow", "ipa": "vaʊ"}, {"text": "wow", "ipa": "waʊ"}], [{"text": "vent", "ipa": "vent"}, {"text": "went", "ipa": "went"}], [{"text": "vein", "ipa": "veɪn"}, {"text": "wane", "ipa": "weɪn"}], [{"text": "vest", "ipa": "vest"}, {"text": "west", "ipa": "west"}], [{"text": "V", "ipa": "viː"}, {"text": "we", "ipa": "wi"}], [{"text": "verse", "ipa": "vɜ:s"}, {"text": "worse", "ipa": "wɜ:s"}]]}, {"id": 34, "title": "/g/ - /w/ (get vs wet)", "url": "https://dailydictation.com/exercises/english-pronunciation/g-w-get-vs-wet.716/listen-and-select", "pairs": [[{"text": "get", "ipa": "ɡet"}, {"text": "wet", "ipa": "wet"}], [{"text": "good", "ipa": "ɡʊd"}, {"text": "would", "ipa": "wəd"}], [{"text": "geek", "ipa": "ɡiːk"}, {"text": "weak", "ipa": "wiːk"}], [{"text": "girl", "ipa": "ɡɜ:l"}, {"text": "whirl", "ipa": "wɜ:l"}], [{"text": "guy", "ipa": "ɡaɪ"}, {"text": "why", "ipa": "waɪ"}], [{"text": "gun", "ipa": "ɡʌn"}, {"text": "one", "ipa": "wʌn"}], [{"text": "got", "ipa": "ɡɑːt"}, {"text": "what", "ipa": "wɑːt"}], [{"text": "gate", "ipa": "ɡeɪt"}, {"text": "wait", "ipa": "weɪt"}]]}, {"id": 35, "title": "/h/ - /r/ (hat vs rat)", "url": "https://dailydictation.com/exercises/english-pronunciation/h-r-hat-vs-rat.717/listen-and-select", "pairs": [[{"text": "hat", "ipa": "hæt"}, {"text": "rat", "ipa": "ræt"}], [{"text": "head", "ipa": "hed"}, {"text": "red", "ipa": "red"}], [{"text": "him", "ipa": "ɪm"}, {"text": "rim", "ipa": "rɪm"}], [{"text": "hang", "ipa": "hæŋ"}, {"text": "rang", "ipa": "ræŋ"}], [{"text": "hate", "ipa": "heɪt"}, {"text": "rate", "ipa": "reɪt"}], [{"text": "hot", "ipa": "hɑːt"}, {"text": "rot", "ipa": "rɑːt"}], [{"text": "hair", "ipa": "her"}, {"text": "rare", "ipa": "rer"}], [{"text": "hip", "ipa": "hɪp"}, {"text": "rip", "ipa": "rɪp"}], [{"text": "hail", "ipa": "heɪl"}, {"text": "rail", "ipa": "reɪl"}], [{"text": "hose", "ipa": "hoʊz"}, {"text": "rose", "ipa": "roʊz"}]]}, {"id": 36, "title": "/r/ - /w/ (rare vs where)", "url": "https://dailydictation.com/exercises/english-pronunciation/r-w-rare-vs-where.718/listen-and-select", "pairs": [[{"text": "rare", "ipa": "rer"}, {"text": "where", "ipa": "wer"}], [{"text": "right", "ipa": "raɪt"}, {"text": "white", "ipa": "waɪt"}], [{"text": "run", "ipa": "rʌn"}, {"text": "one", "ipa": "wʌn"}], [{"text": "write", "ipa": "raɪt"}, {"text": "white", "ipa": "waɪt"}], [{"text": "ray", "ipa": "reɪ"}, {"text": "way", "ipa": "weɪ"}], [{"text": "rich", "ipa": "rɪtʃ"}, {"text": "which", "ipa": "wɪtʃ"}], [{"text": "ride", "ipa": "raɪd"}, {"text": "wide", "ipa": "waɪd"}], [{"text": "ripe", "ipa": "raɪp"}, {"text": "wipe", "ipa": "waɪp"}], [{"text": "rise", "ipa": "raɪz"}, {"text": "wise", "ipa": "waɪz"}], [{"text": "wrist", "ipa": "rɪst"}, {"text": "whist", "ipa": "wɪst"}]]}, {"id": 37, "title": "/ʤ/ - /j/ (jam vs yam)", "url": "https://dailydictation.com/exercises/english-pronunciation/jam-vs-yam.719/listen-and-select", "pairs": [[{"text": "jam", "ipa": "dʒæm"}, {"text": "yam", "ipa": "jæm"}], [{"text": "jet", "ipa": "dʒet"}, {"text": "yet", "ipa": "jet"}], [{"text": "juice", "ipa": "dʒuːs"}, {"text": "use", "ipa": "juːz"}], [{"text": "gel", "ipa": "dʒel"}, {"text": "yell", "ipa": "jel"}], [{"text": "joke", "ipa": "dʒoʊk"}, {"text": "yolk", "ipa": "joʊk"}], [{"text": "Jews", "ipa": "dʒuːz"}, {"text": "use", "ipa": "juːz"}], [{"text": "jaw", "ipa": "dʒɑː"}, {"text": "yaw", "ipa": "jɑː"}], [{"text": "jewel", "ipa": "ˈdʒuːə"}, {"text": "you'll", "ipa": "juːl"}]]}, {"id": 38, "title": "/w/ - no /w/ (wait vs eight)", "url": "https://dailydictation.com/exercises/english-pronunciation/w-no-w-wait-vs-eight.720/listen-and-select", "pairs": [[{"text": "wait", "ipa": "weɪt"}, {"text": "eight", "ipa": "eɪt"}], [{"text": "where", "ipa": "wer"}, {"text": "air", "ipa": "er"}], [{"text": "wake", "ipa": "weɪk"}, {"text": "ache", "ipa": "eɪk"}], [{"text": "way", "ipa": "weɪ"}, {"text": "A", "ipa": "eɪ"}], [{"text": "why", "ipa": "waɪ"}, {"text": "eye", "ipa": "aɪ"}], [{"text": "wore", "ipa": "wɔːr"}, {"text": "or", "ipa": "ɔːr"}], [{"text": "wit", "ipa": "wɪt"}, {"text": "it", "ipa": "ɪt"}], [{"text": "woke", "ipa": "woʊk"}, {"text": "oak", "ipa": "oʊk"}], [{"text": "wax", "ipa": "wæks"}, {"text": "axe", "ipa": "æks"}], [{"text": "wink", "ipa": "wɪŋk"}, {"text": "ink", "ipa": "ɪŋk"}]]}, {"id": 39, "title": "/h/ - no /h/ (hand vs and)", "url": "https://dailydictation.com/exercises/english-pronunciation/h-no-h-hand-vs-and.721/listen-and-select", "pairs": [[{"text": "hand", "ipa": "hænd"}, {"text": "and", "ipa": "ənd"}], [{"text": "has", "ipa": "hæz"}, {"text": "as", "ipa": "æz"}], [{"text": "heart", "ipa": "hɑːrt"}, {"text": "art", "ipa": "ɑːrt"}], [{"text": "high", "ipa": "haɪ"}, {"text": "eye", "ipa": "aɪ"}], [{"text": "hold", "ipa": "hoʊld"}, {"text": "old", "ipa": "oʊld"}], [{"text": "harm", "ipa": "hɑːrm"}, {"text": "arm", "ipa": "ɑːrm"}], [{"text": "heal", "ipa": "hiːl"}, {"text": "eel", "ipa": "iːl"}], [{"text": "hate", "ipa": "heɪt"}, {"text": "eight", "ipa": "eɪt"}], [{"text": "hear", "ipa": "hɪr"}, {"text": "ear", "ipa": "ɪr"}], [{"text": "heat", "ipa": "hiːt"}, {"text": "eat", "ipa": "iːt"}]]}, {"id": 40, "title": "/m/ - /n/ (mine vs nine)", "url": "https://dailydictation.com/exercises/english-pronunciation/m-n-mine-vs-nine.722/listen-and-select", "pairs": [[{"text": "mine", "ipa": "maɪn"}, {"text": "nine", "ipa": "naɪn"}], [{"text": "met", "ipa": "met"}, {"text": "net", "ipa": "net"}], [{"text": "meat", "ipa": "miːt"}, {"text": "neat", "ipa": "niːt"}], [{"text": "map", "ipa": "mæp"}, {"text": "nap", "ipa": "næp"}], [{"text": "mock", "ipa": "mɑːk"}, {"text": "knock", "ipa": "nɑːk"}], [{"text": "dime", "ipa": "daɪm"}, {"text": "dine", "ipa": "daɪn"}], [{"text": "home", "ipa": "hoʊm"}, {"text": "hone", "ipa": "hoʊn"}], [{"text": "gum", "ipa": "ɡʌm"}, {"text": "gun", "ipa": "ɡʌn"}], [{"text": "seem", "ipa": "siːm"}, {"text": "seen", "ipa": "siːn"}], [{"text": "sum", "ipa": "sʌm"}, {"text": "sun", "ipa": "sʌn"}]]}, {"id": 41, "title": "/s/ - /z/ (bus vs buzz)", "url": "https://dailydictation.com/exercises/english-pronunciation/s-z-bus-vs-buzz.723/listen-and-select", "pairs": [[{"text": "bus", "ipa": "bʌs"}, {"text": "buzz", "ipa": "bʌz"}], [{"text": "ice", "ipa": "aɪs"}, {"text": "eyes", "ipa": "aɪz"}], [{"text": "once", "ipa": "wʌns"}, {"text": "ones", "ipa": "wʌnz"}], [{"text": "pence", "ipa": "pens"}, {"text": "pens", "ipa": "penz"}], [{"text": "place", "ipa": "pleɪs"}, {"text": "plays", "ipa": "pleɪz"}], [{"text": "price", "ipa": "praɪs"}, {"text": "prize", "ipa": "praɪz"}], [{"text": "hiss", "ipa": "hɪs"}, {"text": "his", "ipa": "hɪz"}], [{"text": "rice", "ipa": "raɪs"}, {"text": "rise", "ipa": "raɪz"}], [{"text": "loose", "ipa": "luːs"}, {"text": "lose", "ipa": "luːz"}], [{"text": "gross", "ipa": "ɡroʊs"}, {"text": "grows", "ipa": "ɡroʊz"}]]}, {"id": 42, "title": "/ŋk/ - /ŋ/ (bank vs bang)", "url": "https://dailydictation.com/exercises/english-pronunciation/bank-vs-bang.724/listen-and-select", "pairs": [[{"text": "bank", "ipa": "bæŋk"}, {"text": "bang", "ipa": "bæŋ"}], [{"text": "brink", "ipa": "brɪŋk"}, {"text": "bring", "ipa": "brɪŋ"}], [{"text": "hank", "ipa": "hæŋk"}, {"text": "hang", "ipa": "hæŋ"}], [{"text": "pink", "ipa": "pɪŋk"}, {"text": "ping", "ipa": "pɪŋ"}], [{"text": "rink", "ipa": "rɪŋk"}, {"text": "ring", "ipa": "rɪŋ"}], [{"text": "think", "ipa": "θɪŋk"}, {"text": "thing", "ipa": "θɪŋ"}], [{"text": "sank", "ipa": "sæŋk"}, {"text": "sang", "ipa": "sæŋ"}], [{"text": "hunk", "ipa": "hʌŋk"}, {"text": "hung", "ipa": "hʌŋ"}], [{"text": "kink", "ipa": "kɪŋk"}, {"text": "king", "ipa": "kɪŋ"}]]}], "dict": {"it": {"ipa": "/ɪt/", "type": "pro.", "mean": "nó"}, "eat": {"ipa": "/iːt/", "type": "v.", "mean": "ăn"}, "bin": {"ipa": "/bɪn/", "type": "n.", "mean": "thùng rác"}, "bean": {"ipa": "/biːn/", "type": "n.", "mean": "hạt đậu"}, "his": {"ipa": "/hɪz/", "type": "det./pro.", "mean": "của anh ấy"}, "he's": {"ipa": "/hiːz/", "type": "contr.", "mean": "anh ấy là / anh ấy có"}, "sit": {"ipa": "/sɪt/", "type": "v.", "mean": "ngồi"}, "seat": {"ipa": "/siːt/", "type": "n./v.", "mean": "chỗ ngồi / sắp xếp chỗ"}, "fill": {"ipa": "/fɪl/", "type": "v.", "mean": "làm đầy, đổ đầy"}, "feel": {"ipa": "/fiːl/", "type": "v.", "mean": "cảm thấy"}, "sick": {"ipa": "/sɪk/", "type": "adj.", "mean": "ốm, bệnh"}, "seek": {"ipa": "/siːk/", "type": "v.", "mean": "tìm kiếm"}, "sin": {"ipa": "/sɪn/", "type": "n./v.", "mean": "tội lỗi / phạm tội"}, "seen": {"ipa": "/siːn/", "type": "v.", "mean": "đã thấy (phân từ 2 của see)"}, "tin": {"ipa": "/tɪn/", "type": "n.", "mean": "hộp thiếc, thiếc"}, "teen": {"ipa": "/tiːn/", "type": "n./adj.", "mean": "thiếu niên"}, "hip": {"ipa": "/hɪp/", "type": "n.", "mean": "cái hông"}, "heap": {"ipa": "/hiːp/", "type": "n./v.", "mean": "đống, chồng / chất đống"}, "dip": {"ipa": "/dɪp/", "type": "v./n.", "mean": "nhúng, chấm / nước sốt chấm"}, "deep": {"ipa": "/diːp/", "type": "adj.", "mean": "sâu, sâu sắc"}, "so": {"ipa": "/soʊ/", "type": "adv./conj.", "mean": "vì vậy, rất"}, "show": {"ipa": "/ʃoʊ/", "type": "v./n.", "mean": "cho xem, trình diễn / chương trình"}, "save": {"ipa": "/seɪv/", "type": "v.", "mean": "cứu, tiết kiệm, lưu"}, "shave": {"ipa": "/ʃeɪv/", "type": "v.", "mean": "cạo râu, cạo lông"}, "same": {"ipa": "/seɪm/", "type": "adj.", "mean": "giống nhau"}, "shame": {"ipa": "/ʃeɪm/", "type": "n.", "mean": "sự xấu hổ, đáng tiếc"}, "self": {"ipa": "/self/", "type": "n.", "mean": "bản thân"}, "shelf": {"ipa": "/ʃelf/", "type": "n.", "mean": "cái kệ, giá sách"}, "sip": {"ipa": "/sɪp/", "type": "v./n.", "mean": "nhấp từng ngụm nhỏ"}, "ship": {"ipa": "/ʃɪp/", "type": "n./v.", "mean": "con tàu thủy / gửi hàng"}, "sock": {"ipa": "/sɑːk/", "type": "n.", "mean": "chiếc tất, vớ"}, "shock": {"ipa": "/ʃɑːk/", "type": "n./v.", "mean": "cú sốc / gây sốc"}, "mess": {"ipa": "/mes/", "type": "n./v.", "mean": "mớ hỗn độn / làm bừa bộn"}, "mesh": {"ipa": "/meʃ/", "type": "n.", "mean": "lưới, mắt lưới"}, "parcel": {"ipa": "/pɑːrsəl/", "type": "n.", "mean": "bưu kiện, gói hàng"}, "partial": {"ipa": "/pɑːrʃəl/", "type": "adj.", "mean": "một phần / thiên vị"}, "crust": {"ipa": "/krʌst/", "type": "n.", "mean": "vỏ bánh, lớp vỏ cứng"}, "crushed": {"ipa": "/krʌʃt/", "type": "adj./v.", "mean": "bị nghiền nát / đã vắt"}, "fist": {"ipa": "/fɪst/", "type": "n.", "mean": "nắm đấm"}, "fished": {"ipa": "/fɪʃt/", "type": "v.", "mean": "đã câu cá (quá khứ của fish)"}, "tank": {"ipa": "/tæŋk/", "type": "n.", "mean": "bể chứa / xe tăng"}, "thank": {"ipa": "/θæŋk/", "type": "v.", "mean": "cảm ơn"}, "team": {"ipa": "/tiːm/", "type": "n.", "mean": "đội, nhóm"}, "theme": {"ipa": "/θiːm/", "type": "n.", "mean": "chủ đề"}, "tick": {"ipa": "/tɪk/", "type": "n./v.", "mean": "dấu tích / tiếng tích tắc / con ve"}, "thick": {"ipa": "/θɪk/", "type": "adj.", "mean": "dày, đặc"}, "thin": {"ipa": "/θɪn/", "type": "adj.", "mean": "mỏng, gầy"}, "tree": {"ipa": "/triː/", "type": "n.", "mean": "cái cây"}, "three": {"ipa": "/θriː/", "type": "num.", "mean": "số ba"}, "true": {"ipa": "/truː/", "type": "adj.", "mean": "đúng, thật"}, "threw": {"ipa": "/θruː/", "type": "v.", "mean": "đã ném (quá khứ của throw)"}, "trust": {"ipa": "/trʌst/", "type": "v./n.", "mean": "tin tưởng / lòng tin"}, "thrust": {"ipa": "/θrʌst/", "type": "v./n.", "mean": "đẩy mạnh, đâm tới"}, "mat": {"ipa": "/mæt/", "type": "n.", "mean": "tấm thảm chùi chân"}, "math": {"ipa": "/mæθ/", "type": "n.", "mean": "môn toán học"}, "fate": {"ipa": "/feɪt/", "type": "n.", "mean": "số phận, định mệnh"}, "faith": {"ipa": "/feɪθ/", "type": "n.", "mean": "đức tin, lòng tin"}, "oat": {"ipa": "/oʊt/", "type": "n.", "mean": "yến mạch"}, "oath": {"ipa": "/oʊθ/", "type": "n.", "mean": "lời thề"}, "bet": {"ipa": "/bet/", "type": "v./n.", "mean": "cá cược, đánh cuộc"}, "bit": {"ipa": "/bɪt/", "type": "n./v.", "mean": "một chút / đã cắn (quá khứ của bite)"}, "bell": {"ipa": "/bel/", "type": "n.", "mean": "cái chuông"}, "bill": {"ipa": "/bɪl/", "type": "n.", "mean": "hóa đơn / tờ tiền"}, "let": {"ipa": "/let/", "type": "v.", "mean": "để cho, cho phép"}, "lit": {"ipa": "/lɪt/", "type": "v./adj.", "mean": "đã thắp sáng (quá khứ của light)"}, "gem": {"ipa": "/dʒem/", "type": "n.", "mean": "viên ngọc quý"}, "gym": {"ipa": "/dʒɪm/", "type": "n.", "mean": "phòng tập thể dục"}, "get": {"ipa": "/ɡet/", "type": "v.", "mean": "nhận được, lấy"}, "git": {"ipa": "/ɡɪt/", "type": "n.", "mean": "đồ ngốc (tiếng lóng Anh)"}, "led": {"ipa": "/led/", "type": "v.", "mean": "đã dẫn dắt (quá khứ của lead)"}, "lid": {"ipa": "/lɪd/", "type": "n.", "mean": "cái nắp, vung"}, "set": {"ipa": "/set/", "type": "v./n.", "mean": "đặt, thiết lập / bộ"}, "peg": {"ipa": "/peɡ/", "type": "n.", "mean": "cái móc, cái chốt"}, "pig": {"ipa": "/pɪɡ/", "type": "n.", "mean": "con lợn, con heo"}, "den": {"ipa": "/den/", "type": "n.", "mean": "hang ổ (thú dữ) / phòng riêng"}, "din": {"ipa": "/dɪn/", "type": "n.", "mean": "tiếng ồn ào inh ỏi"}, "hell": {"ipa": "/hel/", "type": "n.", "mean": "địa ngục"}, "hill": {"ipa": "/hɪl/", "type": "n.", "mean": "ngọn đồi"}, "wet": {"ipa": "/wet/", "type": "adj.", "mean": "ẩm ướt"}, "wait": {"ipa": "/weɪt/", "type": "v.", "mean": "chờ đợi"}, "pen": {"ipa": "/pen/", "type": "n.", "mean": "cây bút mực"}, "pain": {"ipa": "/peɪn/", "type": "n.", "mean": "nỗi đau, cơn đau"}, "fell": {"ipa": "/fel/", "type": "v.", "mean": "đã ngã, rơi (quá khứ của fall)"}, "fail": {"ipa": "/feɪl/", "type": "v.", "mean": "thất bại, trượt"}, "test": {"ipa": "/test/", "type": "n./v.", "mean": "bài kiểm tra / thử nghiệm"}, "taste": {"ipa": "/teɪst/", "type": "v./n.", "mean": "nếm / hương vị"}, "well": {"ipa": "/wel/", "type": "adv./adj./n.", "mean": "tốt, giỏi / cái giếng"}, "whale": {"ipa": "/weɪl/", "type": "n.", "mean": "con cá voi"}, "chess": {"ipa": "/tʃes/", "type": "n.", "mean": "cờ vua"}, "chase": {"ipa": "/tʃeɪs/", "type": "v./n.", "mean": "đuổi theo / cuộc rượt đuổi"}, "gel": {"ipa": "/dʒel/", "type": "n.", "mean": "keo vuốt tóc, chất gel"}, "jail": {"ipa": "/dʒeɪl/", "type": "n./v.", "mean": "nhà tù / bỏ tù"}, "laid": {"ipa": "/leɪd/", "type": "v.", "mean": "đã đặt, đẻ trứng (quá khứ của lay)"}, "men": {"ipa": "/men/", "type": "n.", "mean": "những người đàn ông"}, "main": {"ipa": "/meɪn/", "type": "adj.", "mean": "chính, chủ yếu"}, "bail": {"ipa": "/beɪl/", "type": "n./v.", "mean": "tiền bảo lãnh / tát nước"}, "cat": {"ipa": "/kæt/", "type": "n.", "mean": "con mèo"}, "cut": {"ipa": "/kʌt/", "type": "v./n.", "mean": "cắt / vết cắt"}, "bad": {"ipa": "/bæd/", "type": "adj.", "mean": "xấu, tồi tệ"}, "bud": {"ipa": "/bʌd/", "type": "n.", "mean": "nụ hoa, chồi non"}, "fan": {"ipa": "/fæn/", "type": "n./v.", "mean": "cái quạt / người hâm mộ"}, "fun": {"ipa": "/fʌn/", "type": "n./adj.", "mean": "niềm vui / vui nhộn"}, "hat": {"ipa": "/hæt/", "type": "n.", "mean": "cái mũ, nón"}, "hut": {"ipa": "/hʌt/", "type": "n.", "mean": "túp lều"}, "bat": {"ipa": "/bæt/", "type": "n.", "mean": "con dơi / gậy bóng chày"}, "but": {"ipa": "/bət/", "type": "conj.", "mean": "nhưng"}, "ran": {"ipa": "/ræn/", "type": "v.", "mean": "đã chạy (quá khứ của run)"}, "run": {"ipa": "/rʌn/", "type": "v.", "mean": "chạy"}, "sang": {"ipa": "/sæŋ/", "type": "v.", "mean": "đã hát (quá khứ của sing)"}, "sung": {"ipa": "/sʌŋ/", "type": "v.", "mean": "đã hát (phân từ 2 của sing)"}, "back": {"ipa": "/bæk/", "type": "n./adv.", "mean": "cái lưng / phía sau"}, "buck": {"ipa": "/bʌk/", "type": "n.", "mean": "đồng đô la (lóng) / hươu đực"}, "hang": {"ipa": "/hæŋ/", "type": "v.", "mean": "treo lên"}, "hung": {"ipa": "/hʌŋ/", "type": "v.", "mean": "đã treo (quá khứ của hang)"}, "mad": {"ipa": "/mæd/", "type": "adj.", "mean": "tức giận, điên rồ"}, "mud": {"ipa": "/mʌd/", "type": "n.", "mean": "bùn đất"}, "low": {"ipa": "/loʊ/", "type": "adj./adv.", "mean": "thấp"}, "law": {"ipa": "/lɑː/", "type": "n.", "mean": "luật pháp"}, "bowl": {"ipa": "/boʊl/", "type": "n.", "mean": "cái bát, cái tô"}, "ball": {"ipa": "/bɑːl/", "type": "n.", "mean": "quả bóng"}, "mow": {"ipa": "/moʊ/", "type": "v.", "mean": "cắt cỏ"}, "more": {"ipa": "/mɔːr/", "type": "adv./det.", "mean": "nhiều hơn"}, "chose": {"ipa": "/tʃoʊz/", "type": "v.", "mean": "đã chọn (quá khứ của choose)"}, "chores": {"ipa": "/tʃɔːrz/", "type": "n.", "mean": "việc vặt trong nhà"}, "close": {"ipa": "/kloʊz/", "type": "v./adj.", "mean": "đóng lại / gần gũi"}, "claws": {"ipa": "/klɑːz/", "type": "n.", "mean": "móng vuốt (số nhiều của claw)"}, "snow": {"ipa": "/snoʊ/", "type": "n./v.", "mean": "tuyết / tuyết rơi"}, "snore": {"ipa": "/snɔːr/", "type": "v./n.", "mean": "ngáy ngủ"}, "code": {"ipa": "/koʊd/", "type": "n./v.", "mean": "mã, mật mã / viết mã"}, "cord": {"ipa": "/kɔːrd/", "type": "n.", "mean": "dây thừng, dây điện"}, "foam": {"ipa": "/foʊm/", "type": "n./v.", "mean": "bọt / sủi bọt"}, "form": {"ipa": "/fɔːrm/", "type": "n./v.", "mean": "hình thức, biểu mẫu / hình thành"}, "joe": {"ipa": "/dʒoʊ/", "type": "n.", "mean": "tên riêng Joe"}, "jaw": {"ipa": "/dʒɑː/", "type": "n.", "mean": "xương hàm"}, "go": {"ipa": "/ɡoʊ/", "type": "v.", "mean": "đi"}, "gore": {"ipa": "/ɡɔːr/", "type": "n./v.", "mean": "máu me / húc bằng sừng"}, "want": {"ipa": "/wɑːnt/", "type": "v.", "mean": "muốn"}, "won't": {"ipa": "/woʊnt/", "type": "contr.", "mean": "sẽ không (will not)"}, "not": {"ipa": "/nɑːt/", "type": "adv.", "mean": "không, chẳng"}, "note": {"ipa": "/noʊt/", "type": "n./v.", "mean": "ghi chú / nốt nhạc"}, "on": {"ipa": "/ɑːn/", "type": "prep./adv.", "mean": "ở trên / bật"}, "own": {"ipa": "/oʊn/", "type": "v./adj.", "mean": "sở hữu / của riêng"}, "rod": {"ipa": "/rɑːd/", "type": "n.", "mean": "cái cần, thanh sắt"}, "road": {"ipa": "/roʊd/", "type": "n.", "mean": "con đường"}, "bond": {"ipa": "/bɑːnd/", "type": "n./v.", "mean": "sự gắn kết / trái phiếu"}, "boned": {"ipa": "/boʊnd/", "type": "adj.", "mean": "đã lọc xương"}, "cop": {"ipa": "/kɑːp/", "type": "n.", "mean": "cảnh sát (thân mật)"}, "cope": {"ipa": "/koʊp/", "type": "v.", "mean": "đối phó, đương đầu"}, "pop": {"ipa": "/pɑːp/", "type": "v./n.", "mean": "nổ bốp / nhạc pop / nước ngọt"}, "pope": {"ipa": "/poʊp/", "type": "n.", "mean": "Giáo hoàng"}, "soak": {"ipa": "/soʊk/", "type": "v.", "mean": "ngâm nước, thấm ướt"}, "mod": {"ipa": "/mɑːd/", "type": "n.", "mean": "bản chỉnh sửa / người hiện đại"}, "mode": {"ipa": "/moʊd/", "type": "n.", "mean": "chế độ, phương thức"}, "con": {"ipa": "/kɑːn/", "type": "n./v.", "mean": "kẻ lừa đảo / lừa gạt"}, "cone": {"ipa": "/koʊn/", "type": "n.", "mean": "hình nón / ốc quế"}, "bed": {"ipa": "/bed/", "type": "n.", "mean": "cái giường"}, "and": {"ipa": "/ənd/", "type": "conj.", "mean": "và"}, "end": {"ipa": "/end/", "type": "n./v.", "mean": "kết thúc / điểm cuối"}, "bag": {"ipa": "/bæɡ/", "type": "n.", "mean": "cái túi, cặp"}, "beg": {"ipa": "/beɡ/", "type": "v.", "mean": "cầu xin, ăn xin"}, "jam": {"ipa": "/dʒæm/", "type": "n./v.", "mean": "mứt / kẹt xe, nhét chặt"}, "pan": {"ipa": "/pæn/", "type": "n.", "mean": "cái chảo"}, "sad": {"ipa": "/sæd/", "type": "adj.", "mean": "buồn bã"}, "said": {"ipa": "/sed/", "type": "v.", "mean": "đã nói (quá khứ của say)"}, "land": {"ipa": "/lænd/", "type": "n./v.", "mean": "đất liền / hạ cánh"}, "lend": {"ipa": "/lend/", "type": "v.", "mean": "cho mượn, cho vay"}, "met": {"ipa": "/met/", "type": "v.", "mean": "đã gặp (quá khứ của meet)"}, "guess": {"ipa": "/ɡes/", "type": "v./n.", "mean": "đoán / sự phỏng đoán"}, "gas": {"ipa": "/ɡæs/", "type": "n.", "mean": "khí ga / xăng"}, "fad": {"ipa": "/fæd/", "type": "n.", "mean": "mốt nhất thời, trào lưu ngắn hạn"}, "fed": {"ipa": "/fed/", "type": "v.", "mean": "đã cho ăn (quá khứ của feed)"}, "far": {"ipa": "/fɑːr/", "type": "adj./adv.", "mean": "xa, xa xôi"}, "fur": {"ipa": "/fɜ:/", "type": "n.", "mean": "lông thú"}, "heart": {"ipa": "/hɑːrt/", "type": "n.", "mean": "trái tim"}, "hurt": {"ipa": "/hɜ:t/", "type": "v./adj.", "mean": "làm đau / bị thương"}, "barn": {"ipa": "/bɑːrn/", "type": "n.", "mean": "chuồng trại, nhà kho"}, "burn": {"ipa": "/bɜ:n/", "type": "v./n.", "mean": "đốt cháy / vết bỏng"}, "dart": {"ipa": "/dɑːrt/", "type": "n./v.", "mean": "phi tiêu / lao nhanh"}, "dirt": {"ipa": "/dɜ:t/", "type": "n.", "mean": "bụi bẩn, đất cát"}, "par": {"ipa": "/pɑːr/", "type": "n.", "mean": "mức trung bình, tiêu chuẩn"}, "purr": {"ipa": "/pɜ:/", "type": "v./n.", "mean": "kêu gừ gừ (mèo)"}, "star": {"ipa": "/stɑːr/", "type": "n.", "mean": "ngôi sao"}, "stir": {"ipa": "/stɜ:/", "type": "v.", "mean": "khuấy, đảo"}, "farm": {"ipa": "/fɑːrm/", "type": "n.", "mean": "nông trại"}, "firm": {"ipa": "/fɜ:m/", "type": "adj./n.", "mean": "vững chắc / công ty"}, "hard": {"ipa": "/hɑːrd/", "type": "adj./adv.", "mean": "khó, cứng / chăm chỉ"}, "herd": {"ipa": "/hɜ:d/", "type": "n./v.", "mean": "bầy, đàn / chăn dắt"}, "car": {"ipa": "/kɑːr/", "type": "n.", "mean": "xe hơi, ô tô"}, "cur": {"ipa": "/kɜ:/", "type": "n.", "mean": "chó lai dữ, kẻ hèn hạ"}, "guard": {"ipa": "/ɡɑːrd/", "type": "v./n.", "mean": "canh gác / người bảo vệ"}, "gird": {"ipa": "/ɡɜ:d/", "type": "v.", "mean": "thắt lưng, chuẩn bị sẵn sàng"}, "had": {"ipa": "/həd/", "type": "v.", "mean": "đã có (quá khứ của have)"}, "fat": {"ipa": "/fæt/", "type": "adj./n.", "mean": "béo / chất béo"}, "fart": {"ipa": "/fɑːrt/", "type": "v./n.", "mean": "đánh rắm"}, "bark": {"ipa": "/bɑːrk/", "type": "v./n.", "mean": "sủa / vỏ cây"}, "bard": {"ipa": "/bɑːrd/", "type": "n.", "mean": "nhà thơ, thi sĩ"}, "ban": {"ipa": "/bæn/", "type": "v./n.", "mean": "cấm / lệnh cấm"}, "ham": {"ipa": "/hæm/", "type": "n.", "mean": "giăm bông, thịt đùi hun khói"}, "harm": {"ipa": "/hɑːrm/", "type": "n./v.", "mean": "tổn hại / gây hại"}, "pack": {"ipa": "/pæk/", "type": "v./n.", "mean": "đóng gói / gói hàng"}, "park": {"ipa": "/pɑːrk/", "type": "n./v.", "mean": "công viên / đỗ xe"}, "cart": {"ipa": "/kɑːrt/", "type": "n.", "mean": "xe đẩy, xe kéo"}, "mart": {"ipa": "/mɑːrt/", "type": "n.", "mean": "chợ, siêu thị"}, "swan": {"ipa": "/swɑːn/", "type": "n.", "mean": "con thiên nga"}, "sworn": {"ipa": "/swɔːrn/", "type": "v./adj.", "mean": "đã thề (phân từ 2 của swear)"}, "shot": {"ipa": "/ʃɑːt/", "type": "n./v.", "mean": "phát bắn / mũi tiêm / đã bắn"}, "short": {"ipa": "/ʃɔːrt/", "type": "adj.", "mean": "ngắn, thấp"}, "spot": {"ipa": "/spɑːt/", "type": "n./v.", "mean": "đốm / địa điểm / phát hiện ra"}, "sport": {"ipa": "/spɔːrt/", "type": "n.", "mean": "thể thao"}, "snot": {"ipa": "//", "type": "n.", "mean": "nước mũi"}, "snort": {"ipa": "//", "type": "v.", "mean": "khịt mũi"}, "wand": {"ipa": "/wɑːnd/", "type": "n.", "mean": "đũa thần, cây gậy phép"}, "warned": {"ipa": "/wɔːrnd/", "type": "v.", "mean": "đã cảnh báo (quá khứ của warn)"}, "cock": {"ipa": "/kɑːk/", "type": "n.", "mean": "gà trống"}, "cork": {"ipa": "/kɔːrk/", "type": "n.", "mean": "nút chai bần"}, "bog": {"ipa": "/bɑːɡ/", "type": "n.", "mean": "đầm lầy"}, "borg": {"ipa": "/bɔːrɡ/", "type": "n.", "mean": "sinh vật nửa người nửa máy (tên riêng)"}, "was": {"ipa": "/wɑːz/", "type": "v.", "mean": "đã là, đã ở (quá khứ của is/am)"}, "wars": {"ipa": "/wɔːrz/", "type": "n.", "mean": "những cuộc chiến tranh"}, "cot": {"ipa": "/kɑːt/", "type": "n.", "mean": "giường cũi trẻ em, giường xếp"}, "court": {"ipa": "//", "type": "n.", "mean": "tòa án / sân bóng"}, "dock": {"ipa": "/dɑːk/", "type": "n./v.", "mean": "bến tàu / cập bến"}, "dork": {"ipa": "/dɔːrk/", "type": "n.", "mean": "người ngốc nghếch, lập dị"}, "know": {"ipa": "/noʊ/", "type": "v.", "mean": "biết"}, "now": {"ipa": "/naʊ/", "type": "adv.", "mean": "bây giờ"}, "tone": {"ipa": "/toʊn/", "type": "n.", "mean": "giọng điệu, âm sắc"}, "town": {"ipa": "/taʊn/", "type": "n.", "mean": "thị trấn"}, "load": {"ipa": "/loʊd/", "type": "n./v.", "mean": "tải trọng / chất hàng, tải"}, "loud": {"ipa": "/laʊd/", "type": "adj./adv.", "mean": "to, ồn ào"}, "bro": {"ipa": "/broʊ/", "type": "n.", "mean": "anh em, bạn thân (thân mật)"}, "brow": {"ipa": "/braʊ/", "type": "n.", "mean": "lông mày, trán"}, "poach": {"ipa": "/poʊtʃ/", "type": "v.", "mean": "chần (trứng) / săn trộm"}, "pouch": {"ipa": "/paʊtʃ/", "type": "n.", "mean": "túi nhỏ, túi đựng"}, "dote": {"ipa": "/doʊt/", "type": "v.", "mean": "cưng chiều quá mức"}, "doubt": {"ipa": "/daʊt/", "type": "v./n.", "mean": "nghi ngờ / sự nghi ngờ"}, "woe": {"ipa": "/woʊ/", "type": "n.", "mean": "nỗi buồn, tai họa"}, "wow": {"ipa": "/waʊ/", "type": "interj.", "mean": "chà, ồ (ngạc nhiên)"}, "known": {"ipa": "/noʊn/", "type": "v./adj.", "mean": "được biết đến (phân từ 2 của know)"}, "noun": {"ipa": "/naʊn/", "type": "n.", "mean": "danh từ"}, "blows": {"ipa": "/bloʊz/", "type": "v./n.", "mean": "thổi (ngôi 3 số ít) / những cú đánh"}, "blouse": {"ipa": "/blaʊs/", "type": "n.", "mean": "áo kiểu nữ"}, "gross": {"ipa": "/ɡroʊs/", "type": "adj.", "mean": "ghê tởm / tổng (chưa trừ)"}, "grouse": {"ipa": "/ɡraʊs/", "type": "n./v.", "mean": "gà gô / cằn nhằn"}, "van": {"ipa": "/væn/", "type": "n.", "mean": "xe tải nhỏ"}, "vet": {"ipa": "/vet/", "type": "n.", "mean": "bác sĩ thú y"}, "berry": {"ipa": "/beri/", "type": "n.", "mean": "quả mọng"}, "very": {"ipa": "//", "type": "adv.", "mean": "rất"}, "bane": {"ipa": "/beɪn/", "type": "n.", "mean": "mối tai họa, nguyên nhân gây hại"}, "vein": {"ipa": "/veɪn/", "type": "n.", "mean": "tĩnh mạch"}, "bile": {"ipa": "/baɪl/", "type": "n.", "mean": "dịch mật / sự cáu kỉnh"}, "vile": {"ipa": "/vaɪl/", "type": "adj.", "mean": "đê tiện, kinh tởm"}, "dribble": {"ipa": "/drɪbəl/", "type": "v./n.", "mean": "nhỏ giọt / dẫn bóng"}, "drivel": {"ipa": "/drɪvəl/", "type": "n./v.", "mean": "lời nói nhảm nhí"}, "rebel": {"ipa": "/rebəl/", "type": "n./v.", "mean": "kẻ nổi loạn / nổi dậy"}, "revel": {"ipa": "/revəl/", "type": "v./n.", "mean": "ăn mừng tưng bừng"}, "curb": {"ipa": "/kɜ:b/", "type": "n./v.", "mean": "lề đường / kiềm chế"}, "curve": {"ipa": "/kɜ:v/", "type": "n./v.", "mean": "đường cong / uốn cong"}, "fiber": {"ipa": "/faɪbər/", "type": "n.", "mean": "chất xơ, sợi"}, "fiver": {"ipa": "/faɪvər/", "type": "n.", "mean": "tờ 5 bảng hoặc 5 đô la"}, "dub": {"ipa": "/dʌb/", "type": "v.", "mean": "lồng tiếng / đặt biệt danh"}, "dove": {"ipa": "/dʌv/", "type": "n./v.", "mean": "chim bồ câu / đã lặn (quá khứ của dive)"}, "big": {"ipa": "/bɪɡ/", "type": "adj.", "mean": "to lớn"}, "buy": {"ipa": "/baɪ/", "type": "v.", "mean": "mua"}, "pie": {"ipa": "/paɪ/", "type": "n.", "mean": "bánh nướng nhân"}, "bar": {"ipa": "/bɑːr/", "type": "n.", "mean": "quán bar / thanh, thỏi"}, "pill": {"ipa": "/pɪl/", "type": "n.", "mean": "viên thuốc"}, "pit": {"ipa": "/pɪt/", "type": "n.", "mean": "cái hố / hạt quả"}, "lib": {"ipa": "/lɪb/", "type": "n.", "mean": "sự giải phóng (viết tắt của liberation)"}, "lip": {"ipa": "/lɪp/", "type": "n.", "mean": "đôi môi"}, "cub": {"ipa": "/kʌb/", "type": "n.", "mean": "thú con (sư tử, gấu, cáo...)"}, "cup": {"ipa": "/kʌp/", "type": "n.", "mean": "cái cốc, tách"}, "pub": {"ipa": "/pʌb/", "type": "n.", "mean": "quán rượu, quán bia"}, "pup": {"ipa": "/pʌp/", "type": "n.", "mean": "chó con"}, "robe": {"ipa": "/roʊb/", "type": "n.", "mean": "áo choàng"}, "rope": {"ipa": "/roʊp/", "type": "n.", "mean": "dây thừng"}, "tab": {"ipa": "/tæb/", "type": "n.", "mean": "thẻ, nhãn / hóa đơn quán"}, "tap": {"ipa": "/tæp/", "type": "v./n.", "mean": "gõ nhẹ / vòi nước"}, "sing": {"ipa": "/sɪŋ/", "type": "v.", "mean": "hát"}, "sun": {"ipa": "/sʌn/", "type": "n.", "mean": "mặt trời"}, "win": {"ipa": "/wɪn/", "type": "v.", "mean": "chiến thắng"}, "wing": {"ipa": "/wɪŋ/", "type": "n.", "mean": "đôi cánh"}, "rang": {"ipa": "/ræŋ/", "type": "v.", "mean": "đã reo chuông (quá khứ của ring)"}, "stun": {"ipa": "/stʌn/", "type": "v.", "mean": "làm choáng váng, sững sờ"}, "stung": {"ipa": "/stʌŋ/", "type": "v.", "mean": "đã chích, đốt (quá khứ của sting)"}, "thing": {"ipa": "/θɪŋ/", "type": "n.", "mean": "đồ vật, sự việc"}, "done": {"ipa": "/dʌn/", "type": "v./adj.", "mean": "đã làm xong, hoàn thành"}, "dung": {"ipa": "/dʌŋ/", "type": "n.", "mean": "phân gia súc"}, "gone": {"ipa": "/ɡɑːn/", "type": "adj./v.", "mean": "đã đi mất (phân từ 2 của go)"}, "gong": {"ipa": "/ɡɑːŋ/", "type": "n.", "mean": "cái chiêng, cồng"}, "kin": {"ipa": "/kɪn/", "type": "n.", "mean": "họ hàng, người thân"}, "king": {"ipa": "/kɪŋ/", "type": "n.", "mean": "nhà vua"}, "ton": {"ipa": "/tʌn/", "type": "n.", "mean": "tấn (trọng lượng)"}, "tongue": {"ipa": "/tʌŋ/", "type": "n.", "mean": "cái lưỡi / ngôn ngữ"}, "raw": {"ipa": "/rɑː/", "type": "adj.", "mean": "sống (chưa nấu), thô"}, "red": {"ipa": "/red/", "type": "adj./n.", "mean": "màu đỏ"}, "lead": {"ipa": "/liːd/", "type": "v./n.", "mean": "dẫn dắt / kim loại chì"}, "read": {"ipa": "/riːd/", "type": "v.", "mean": "đọc"}, "lot": {"ipa": "/lɑːt/", "type": "n.", "mean": "nhiều / lô đất"}, "rot": {"ipa": "/rɑːt/", "type": "v./n.", "mean": "thối rữa, mục nát"}, "lock": {"ipa": "/lɑːk/", "type": "v./n.", "mean": "khóa / ổ khóa"}, "rock": {"ipa": "/rɑːk/", "type": "n./v.", "mean": "tảng đá / nhạc rock / rung lắc"}, "lake": {"ipa": "/leɪk/", "type": "n.", "mean": "cái hồ"}, "rake": {"ipa": "/reɪk/", "type": "n./v.", "mean": "cái cào / cào đất"}, "play": {"ipa": "/pleɪ/", "type": "v./n.", "mean": "chơi / vở kịch"}, "pray": {"ipa": "/preɪ/", "type": "v.", "mean": "cầu nguyện"}, "belly": {"ipa": "/beli/", "type": "n.", "mean": "cái bụng"}, "blue": {"ipa": "/bluː/", "type": "adj./n.", "mean": "màu xanh dương"}, "brew": {"ipa": "/bruː/", "type": "v./n.", "mean": "pha trà/cà phê, ủ bia"}, "glow": {"ipa": "/ɡloʊ/", "type": "v./n.", "mean": "phát sáng, rực rỡ"}, "grow": {"ipa": "/ɡroʊ/", "type": "v.", "mean": "lớn lên, mọc, trồng"}, "chew": {"ipa": "/tʃuː/", "type": "v.", "mean": "nhai"}, "two": {"ipa": "/tuː/", "type": "num.", "mean": "số hai"}, "chip": {"ipa": "/tʃɪp/", "type": "n.", "mean": "khoai tây chiên lát / con chip / mảnh vỡ"}, "tip": {"ipa": "/tɪp/", "type": "n./v.", "mean": "đầu mũi / tiền boa / mẹo vặt"}, "chill": {"ipa": "/tʃɪl/", "type": "v./adj.", "mean": "thư giãn / lạnh nhẹ"}, "till": {"ipa": "/tɪl/", "type": "prep./conj.", "mean": "cho đến khi / ngăn kéo tiền"}, "chin": {"ipa": "/tʃɪn/", "type": "n.", "mean": "cái cằm"}, "chop": {"ipa": "/tʃɑːp/", "type": "v./n.", "mean": "chặt, thái nhỏ / miếng sườn"}, "top": {"ipa": "/tɑːp/", "type": "n./adj.", "mean": "đỉnh, phần trên / hàng đầu"}, "each": {"ipa": "/iːtʃ/", "type": "det./pro.", "mean": "mỗi, từng"}, "catch": {"ipa": "/kætʃ/", "type": "v.", "mean": "bắt lấy, đuổi kịp"}, "watch": {"ipa": "/wɑːtʃ/", "type": "v./n.", "mean": "xem, theo dõi / đồng hồ đeo tay"}, "what": {"ipa": "/wɑːt/", "type": "pro./det.", "mean": "cái gì"}, "beach": {"ipa": "/biːtʃ/", "type": "n.", "mean": "bãi biển"}, "beat": {"ipa": "/biːt/", "type": "v./n.", "mean": "đánh, đánh bại / nhịp"}, "torch": {"ipa": "/tɔːrtʃ/", "type": "n.", "mean": "ngọn đuốc / đèn pin"}, "taught": {"ipa": "/tɑːt/", "type": "v.", "mean": "đã dạy (quá khứ của teach)"}, "fast": {"ipa": "/fæst/", "type": "adj./adv.", "mean": "nhanh, nhanh chóng"}, "vast": {"ipa": "/væst/", "type": "adj.", "mean": "rộng lớn, bao la"}, "leaf": {"ipa": "/liːf/", "type": "n.", "mean": "chiếc lá"}, "leave": {"ipa": "/liːv/", "type": "v.", "mean": "rời đi, bỏ lại"}, "belief": {"ipa": "/bɪˈliːf/", "type": "n.", "mean": "niềm tin"}, "believe": {"ipa": "/bɪˈliːv/", "type": "v.", "mean": "tin tưởng"}, "fine": {"ipa": "/faɪn/", "type": "adj./n.", "mean": "tốt, khỏe / tiền phạt"}, "vine": {"ipa": "/vaɪn/", "type": "n.", "mean": "cây nho, dây leo"}, "off": {"ipa": "/ɑːf/", "type": "prep./adv.", "mean": "tắt, rời khỏi"}, "of": {"ipa": "/ɒv/", "type": "prep.", "mean": "của"}, "life": {"ipa": "/laɪf/", "type": "n.", "mean": "cuộc sống, sự sống"}, "live": {"ipa": "/laɪv/", "type": "v./adj.", "mean": "sống / trực tiếp"}, "surf": {"ipa": "/sɜ:f/", "type": "v./n.", "mean": "lướt sóng / lướt mạng"}, "serve": {"ipa": "/sɜ:v/", "type": "v.", "mean": "phục vụ, giao bóng"}, "safe": {"ipa": "/seɪf/", "type": "adj./n.", "mean": "an toàn / két sắt"}, "fair": {"ipa": "/fer/", "type": "adj./n.", "mean": "công bằng / hội chợ"}, "hair": {"ipa": "/her/", "type": "n.", "mean": "tóc"}, "phone": {"ipa": "/foʊn/", "type": "n./v.", "mean": "điện thoại / gọi điện"}, "hone": {"ipa": "/hoʊn/", "type": "v.", "mean": "mài giũa, rèn luyện"}, "hate": {"ipa": "/heɪt/", "type": "v.", "mean": "ghét"}, "fog": {"ipa": "/fɑːɡ/", "type": "n.", "mean": "sương mù"}, "hog": {"ipa": "/hɑːɡ/", "type": "n./v.", "mean": "con lợn / chiếm hết"}, "fear": {"ipa": "/fɪr/", "type": "n./v.", "mean": "nỗi sợ / sợ hãi"}, "hear": {"ipa": "/hɪr/", "type": "v.", "mean": "nghe thấy"}, "five": {"ipa": "/faɪv/", "type": "num.", "mean": "số năm"}, "hive": {"ipa": "/haɪv/", "type": "n.", "mean": "tổ ong"}, "fin": {"ipa": "/fɪn/", "type": "n.", "mean": "vây cá"}, "free": {"ipa": "/friː/", "type": "adj./v.", "mean": "tự do, miễn phí / giải phóng"}, "for": {"ipa": "/fər/", "type": "prep.", "mean": "cho, dành cho, vì"}, "thaw": {"ipa": "/θɑː/", "type": "v.", "mean": "rã đông, tan băng"}, "first": {"ipa": "/fɜ:st/", "type": "adj./adv.", "mean": "đầu tiên, thứ nhất"}, "thirst": {"ipa": "/θɜ:st/", "type": "n.", "mean": "cơn khát"}, "fought": {"ipa": "/fɑːt/", "type": "v.", "mean": "đã chiến đấu (quá khứ của fight)"}, "thought": {"ipa": "/θɑːt/", "type": "n./v.", "mean": "suy nghĩ / đã nghĩ (quá khứ của think)"}, "deaf": {"ipa": "/def/", "type": "adj.", "mean": "điếc, không nghe thấy"}, "death": {"ipa": "/deθ/", "type": "n.", "mean": "cái chết"}, "oaf": {"ipa": "/oʊf/", "type": "n.", "mean": "kẻ thô kệch, vụng về"}, "fort": {"ipa": "/fɔːrt/", "type": "n.", "mean": "pháo đài"}, "fresh": {"ipa": "/freʃ/", "type": "adj.", "mean": "tươi mới, trong lành"}, "thresh": {"ipa": "/θreʃ/", "type": "v.", "mean": "đập lúa"}, "seem": {"ipa": "/siːm/", "type": "v.", "mean": "dường như, có vẻ"}, "miss": {"ipa": "/mɪs/", "type": "v./n.", "mean": "nhớ nhung / bỏ lỡ / cô"}, "myth": {"ipa": "/mɪθ/", "type": "n.", "mean": "thần thoại, chuyện hoang đường"}, "tense": {"ipa": "/tens/", "type": "adj./n.", "mean": "căng thẳng / thì ngữ pháp"}, "tenth": {"ipa": "/tenθ/", "type": "adj./n.", "mean": "thứ mười"}, "mass": {"ipa": "/mæs/", "type": "n.", "mean": "khối lượng / đám đông"}, "force": {"ipa": "/fɔːrs/", "type": "n./v.", "mean": "lực lượng / ép buộc"}, "fourth": {"ipa": "/fɔːrθ/", "type": "adj./n.", "mean": "thứ tư"}, "mouse": {"ipa": "/maʊs/", "type": "n.", "mean": "con chuột"}, "mouth": {"ipa": "/maʊθ/", "type": "n.", "mean": "cái miệng"}, "growth": {"ipa": "/ɡroʊθ/", "type": "n.", "mean": "sự tăng trưởng, phát triển"}, "clothe": {"ipa": "/kloʊð/", "type": "v.", "mean": "mặc quần áo cho"}, "breathe": {"ipa": "/briːð/", "type": "v.", "mean": "hít thở"}, "breeze": {"ipa": "/briːz/", "type": "n.", "mean": "làn gió nhẹ"}, "with": {"ipa": "/wɪð/", "type": "prep.", "mean": "với, cùng với"}, "whiz": {"ipa": "/wɪz/", "type": "v./n.", "mean": "vút qua / người cực giỏi"}, "then": {"ipa": "/ðen/", "type": "adv.", "mean": "sau đó, lúc đó"}, "zen": {"ipa": "/zen/", "type": "n.", "mean": "thiền (Thiền tông)"}, "bathe": {"ipa": "/beɪð/", "type": "v.", "mean": "tắm, ngâm mình"}, "bays": {"ipa": "/beɪz/", "type": "n.", "mean": "những vịnh biển (số nhiều của bay)"}, "page": {"ipa": "/peɪdʒ/", "type": "n.", "mean": "trang giấy"}, "pays": {"ipa": "/peɪz/", "type": "v.", "mean": "trả tiền (ngôi 3 số ít của pay)"}, "stage": {"ipa": "/steɪdʒ/", "type": "n.", "mean": "sân khấu / giai đoạn"}, "stays": {"ipa": "/steɪz/", "type": "v./n.", "mean": "ở lại (ngôi 3 số ít) / kỳ lưu trú"}, "wage": {"ipa": "/weɪdʒ/", "type": "n.", "mean": "tiền công, tiền lương"}, "ways": {"ipa": "/weɪz/", "type": "n.", "mean": "những cách thức / con đường"}, "change": {"ipa": "/tʃeɪndʒ/", "type": "v./n.", "mean": "thay đổi / tiền lẻ"}, "chains": {"ipa": "/tʃeɪnz/", "type": "n.", "mean": "những sợi dây xích"}, "charge": {"ipa": "/tʃɑːrdʒ/", "type": "v./n.", "mean": "sạc pin / tính phí / buộc tội"}, "chars": {"ipa": "/tʃɑːrz/", "type": "v./n.", "mean": "làm cháy xém (ngôi 3 số ít) / than"}, "jew": {"ipa": "/dʒuː/", "type": "n.", "mean": "người Do Thái"}, "zoo": {"ipa": "/zuː/", "type": "n.", "mean": "sở thú"}, "binge": {"ipa": "/bɪndʒ/", "type": "v./n.", "mean": "ăn uống hoặc xem liên tục quá độ"}, "bins": {"ipa": "/bɪnz/", "type": "n.", "mean": "những thùng rác (số nhiều của bin)"}, "purge": {"ipa": "/pɜ:dʒ/", "type": "v./n.", "mean": "thanh lọc, tẩy sạch"}, "purrs": {"ipa": "/pɜ:z/", "type": "v.", "mean": "kêu gừ gừ (ngôi 3 số ít)"}, "strange": {"ipa": "/streɪndʒ/", "type": "adj.", "mean": "kỳ lạ, xa lạ"}, "strains": {"ipa": "/streɪnz/", "type": "v./n.", "mean": "làm căng, lọc / chủng loại, căng thẳng"}, "rage": {"ipa": "/reɪdʒ/", "type": "n./v.", "mean": "cơn thịnh nộ / nổi giận"}, "raise": {"ipa": "/reɪz/", "type": "v.", "mean": "nâng lên, giơ lên, nuôi"}, "dam": {"ipa": "/dæm/", "type": "n./v.", "mean": "con đập / ngăn đập"}, "jeep": {"ipa": "/dʒiːp/", "type": "n.", "mean": "xe jeep"}, "dim": {"ipa": "/dɪm/", "type": "adj./v.", "mean": "mờ tối / làm mờ đi"}, "dog": {"ipa": "/dɑːɡ/", "type": "n.", "mean": "con chó"}, "jog": {"ipa": "/dʒɑːɡ/", "type": "v.", "mean": "chạy bộ chậm"}, "dug": {"ipa": "/dʌɡ/", "type": "v.", "mean": "đã đào (quá khứ của dig)"}, "jug": {"ipa": "/dʒʌɡ/", "type": "n.", "mean": "cái bình, ca đựng nước"}, "badge": {"ipa": "/bædʒ/", "type": "n.", "mean": "huy hiệu, phù hiệu"}, "head": {"ipa": "/hed/", "type": "n.", "mean": "cái đầu"}, "hedge": {"ipa": "/hedʒ/", "type": "n.", "mean": "hàng rào cây"}, "budge": {"ipa": "/bʌdʒ/", "type": "v.", "mean": "nhúc nhích, lay chuyển"}, "sled": {"ipa": "/sled/", "type": "n.", "mean": "xe trượt tuyết"}, "sledge": {"ipa": "/sledʒ/", "type": "n.", "mean": "xe trượt tuyết / búa tạ"}, "weighed": {"ipa": "/weɪd/", "type": "v.", "mean": "đã cân nặng (quá khứ của weigh)"}, "foot": {"ipa": "/fʊt/", "type": "n.", "mean": "bàn chân"}, "put": {"ipa": "/pʊt/", "type": "v.", "mean": "đặt, để"}, "peel": {"ipa": "/piːl/", "type": "v./n.", "mean": "gọt vỏ / vỏ trái cây"}, "fool": {"ipa": "/fuːl/", "type": "n./v.", "mean": "kẻ ngốc / đánh lừa"}, "pool": {"ipa": "/puːl/", "type": "n.", "mean": "hồ bơi, vũng nước"}, "face": {"ipa": "/feɪs/", "type": "n./v.", "mean": "khuôn mặt / đối mặt"}, "pace": {"ipa": "/peɪs/", "type": "n./v.", "mean": "nhịp độ, bước chân"}, "beef": {"ipa": "/biːf/", "type": "n.", "mean": "thịt bò"}, "beep": {"ipa": "/biːp/", "type": "n./v.", "mean": "tiếng bíp / bấm còi"}, "coffee": {"ipa": "/kɑːfi/", "type": "n.", "mean": "cà phê"}, "copy": {"ipa": "/kɑːpi/", "type": "v./n.", "mean": "sao chép / bản sao"}, "cuff": {"ipa": "/kʌf/", "type": "n.", "mean": "cổ tay áo / còng tay"}, "cough": {"ipa": "/kɑːf/", "type": "v./n.", "mean": "ho / cơn ho"}, "leap": {"ipa": "/liːp/", "type": "v./n.", "mean": "nhảy vọt / bước nhảy"}, "quick": {"ipa": "/kwɪk/", "type": "adj.", "mean": "nhanh, mau lẹ"}, "kick": {"ipa": "/kɪk/", "type": "v./n.", "mean": "đá / cú đá"}, "queen": {"ipa": "/kwiːn/", "type": "n.", "mean": "nữ hoàng, hoàng hậu"}, "keen": {"ipa": "/kiːn/", "type": "adj.", "mean": "say mê, sắc bén, hăng hái"}, "quite": {"ipa": "/kwaɪt/", "type": "adv.", "mean": "khá, tương đối"}, "kite": {"ipa": "/kaɪt/", "type": "n.", "mean": "con diều"}, "quote": {"ipa": "/kwoʊt/", "type": "v./n.", "mean": "trích dẫn / lời trích dẫn"}, "coat": {"ipa": "/koʊt/", "type": "n.", "mean": "áo khoác"}, "quake": {"ipa": "/kweɪk/", "type": "v./n.", "mean": "rung chuyển / động đất"}, "cake": {"ipa": "/keɪk/", "type": "n.", "mean": "bánh ngọt"}, "squirt": {"ipa": "/skwɜ:t/", "type": "v.", "mean": "phun ra, xịt ra"}, "skirt": {"ipa": "/skɜ:t/", "type": "n.", "mean": "chân váy"}, "square": {"ipa": "/skwer/", "type": "n./adj.", "mean": "hình vuông / quảng trường"}, "scare": {"ipa": "/sker/", "type": "v./n.", "mean": "làm sợ hãi / nỗi sợ"}, "quid": {"ipa": "/kwɪd/", "type": "n.", "mean": "một bảng Anh (tiếng lóng)"}, "kid": {"ipa": "/kɪd/", "type": "n./v.", "mean": "đứa trẻ / nói đùa"}, "quilt": {"ipa": "/kwɪlt/", "type": "n.", "mean": "chăn bông chần"}, "kilt": {"ipa": "/kɪlt/", "type": "n.", "mean": "váy xếp ly truyền thống Scotland"}, "squid": {"ipa": "/skwɪd/", "type": "n.", "mean": "con mực"}, "skid": {"ipa": "/skɪd/", "type": "v./n.", "mean": "trượt bánh xe"}, "cheese": {"ipa": "/tʃiːz/", "type": "n.", "mean": "phô mai"}, "jeez": {"ipa": "/dʒiːz/", "type": "interj.", "mean": "trời ơi! (thán từ)"}, "choke": {"ipa": "/tʃoʊk/", "type": "v.", "mean": "nghẹn, sặc"}, "joke": {"ipa": "/dʒoʊk/", "type": "n./v.", "mean": "trò đùa / nói đùa"}, "cheap": {"ipa": "/tʃiːp/", "type": "adj.", "mean": "rẻ tiền"}, "chunk": {"ipa": "/tʃʌŋk/", "type": "n.", "mean": "khúc, mẩu lớn"}, "junk": {"ipa": "/dʒʌŋk/", "type": "n.", "mean": "đồ bỏ đi, rác rưởi"}, "cherry": {"ipa": "/tʃeri/", "type": "n.", "mean": "quả anh đào"}, "jerry": {"ipa": "/dʒeri/", "type": "n.", "mean": "tên riêng Jerry"}, "batch": {"ipa": "/bætʃ/", "type": "n.", "mean": "mẻ, lô, đợt"}, "rich": {"ipa": "/rɪtʃ/", "type": "adj.", "mean": "giàu có / đậm đà"}, "ridge": {"ipa": "/rɪdʒ/", "type": "n.", "mean": "sống núi, chóp"}, "march": {"ipa": "/mɑːrtʃ/", "type": "v./n.", "mean": "hành quân / tháng Ba"}, "marge": {"ipa": "/mɑːrdʒ/", "type": "n.", "mean": "bơ thực vật (viết tắt của margarine)"}, "letch": {"ipa": "/letʃ/", "type": "n.", "mean": "kẻ dê xồm (từ lóng)"}, "ledge": {"ipa": "/ledʒ/", "type": "n.", "mean": "gờ tường, gờ đá"}, "perch": {"ipa": "/pɜ:tʃ/", "type": "v./n.", "mean": "đậu trên cành / cá vược"}, "sheep": {"ipa": "/ʃiːp/", "type": "n.", "mean": "con cừu"}, "shoe": {"ipa": "/ʃuː/", "type": "n.", "mean": "chiếc giày"}, "chair": {"ipa": "/tʃer/", "type": "n.", "mean": "cái ghế"}, "share": {"ipa": "/ʃer/", "type": "v./n.", "mean": "chia sẻ / cổ phần"}, "shop": {"ipa": "/ʃɑːp/", "type": "n./v.", "mean": "cửa hàng / đi mua sắm"}, "witch": {"ipa": "/wɪtʃ/", "type": "n.", "mean": "phù thủy"}, "wish": {"ipa": "/wɪʃ/", "type": "v./n.", "mean": "ước muốn / điều ước"}, "bash": {"ipa": "/bæʃ/", "type": "v./n.", "mean": "đập mạnh / cú đánh"}, "cash": {"ipa": "/kæʃ/", "type": "n.", "mean": "tiền mặt"}, "which": {"ipa": "/wɪtʃ/", "type": "pro./det.", "mean": "cái nào, cái mà"}, "latch": {"ipa": "/lætʃ/", "type": "n./v.", "mean": "then cửa, chốt cửa"}, "lash": {"ipa": "/læʃ/", "type": "n./v.", "mean": "lông mi / quất roi"}, "day": {"ipa": "/deɪ/", "type": "n.", "mean": "ngày"}, "they": {"ipa": "/ðeɪ/", "type": "pro.", "mean": "họ, chúng nó"}, "doe": {"ipa": "/doʊ/", "type": "n.", "mean": "hươu cái, thỏ cái"}, "though": {"ipa": "/ðoʊ/", "type": "conj./adv.", "mean": "mặc dù / tuy nhiên"}, "dare": {"ipa": "/der/", "type": "v.", "mean": "dám, thách thức"}, "there": {"ipa": "/ðer/", "type": "adv.", "mean": "ở đó, tại đó"}, "die": {"ipa": "/daɪ/", "type": "v.", "mean": "chết, qua đời"}, "thy": {"ipa": "/ðaɪ/", "type": "det.", "mean": "của bạn (tiếng Anh cổ)"}, "bade": {"ipa": "/beɪd/", "type": "v.", "mean": "đã ra lệnh / chào (quá khứ của bid)"}, "tide": {"ipa": "/taɪd/", "type": "n.", "mean": "thủy triều"}, "tithe": {"ipa": "/taɪð/", "type": "n.", "mean": "thuế một phần mười"}, "wordy": {"ipa": "/wɜ:di/", "type": "adj.", "mean": "dài dòng, lắm lời"}, "worthy": {"ipa": "/wɜ:ði/", "type": "adj.", "mean": "xứng đáng, đáng giá"}, "sued": {"ipa": "/suːd/", "type": "v.", "mean": "đã kiện ra tòa (quá khứ của sue)"}, "soothe": {"ipa": "/suːð/", "type": "v.", "mean": "làm dịu, xoa dịu"}, "bladder": {"ipa": "/blædər/", "type": "n.", "mean": "bàng quang"}, "blather": {"ipa": "/blæðər/", "type": "v./n.", "mean": "nói nhảm, ba hoa"}, "cold": {"ipa": "/koʊld/", "type": "adj./n.", "mean": "lạnh lẽo / cảm lạnh"}, "gold": {"ipa": "/ɡoʊld/", "type": "n./adj.", "mean": "vàng / bằng vàng"}, "cave": {"ipa": "/keɪv/", "type": "n.", "mean": "hang động"}, "gave": {"ipa": "/ɡeɪv/", "type": "v.", "mean": "đã cho, tặng (quá khứ của give)"}, "cap": {"ipa": "/kæp/", "type": "n.", "mean": "mũ lưỡi trai / nắp chai"}, "gap": {"ipa": "/ɡæp/", "type": "n.", "mean": "khoảng trống, kẽ hở"}, "crow": {"ipa": "/kroʊ/", "type": "n./v.", "mean": "con quạ / gáy"}, "crab": {"ipa": "/kræb/", "type": "n.", "mean": "con cua"}, "grab": {"ipa": "/ɡræb/", "type": "v.", "mean": "chộp lấy, vồ lấy"}, "pick": {"ipa": "/pɪk/", "type": "v.", "mean": "chọn, nhặt, hái"}, "duck": {"ipa": "/dʌk/", "type": "n./v.", "mean": "con vịt / cúi né"}, "clock": {"ipa": "/klɑːk/", "type": "n.", "mean": "đồng hồ treo tường"}, "clog": {"ipa": "/klɑːɡ/", "type": "v./n.", "mean": "làm tắc nghẽn / guốc gỗ"}, "lack": {"ipa": "/læk/", "type": "n./v.", "mean": "sự thiếu hụt / thiếu"}, "lag": {"ipa": "/læɡ/", "type": "v./n.", "mean": "tụt lại phía sau / độ trễ"}, "tie": {"ipa": "/taɪ/", "type": "n./v.", "mean": "cà vạt / buộc dây / hòa điểm"}, "too": {"ipa": "/tuː/", "type": "adv.", "mean": "cũng vậy / quá mức"}, "do": {"ipa": "/du/", "type": "v.", "mean": "làm"}, "touch": {"ipa": "/tʌtʃ/", "type": "v./n.", "mean": "chạm vào / xúc giác"}, "dutch": {"ipa": "/dʌtʃ/", "type": "adj./n.", "mean": "thuộc Hà Lan / tiếng Hà Lan"}, "train": {"ipa": "/treɪn/", "type": "n./v.", "mean": "tàu hỏa / huấn luyện"}, "drain": {"ipa": "/dreɪn/", "type": "v./n.", "mean": "thoát nước / ống cống"}, "try": {"ipa": "/traɪ/", "type": "v./n.", "mean": "cố gắng, thử"}, "dry": {"ipa": "/draɪ/", "type": "adj./v.", "mean": "khô ráo / làm khô"}, "got": {"ipa": "/ɡɑːt/", "type": "v.", "mean": "đã có, nhận được (quá khứ của get)"}, "god": {"ipa": "/ɡɑːd/", "type": "n.", "mean": "chúa trời, vị thần"}, "write": {"ipa": "/raɪt/", "type": "v.", "mean": "viết"}, "ride": {"ipa": "/raɪd/", "type": "v./n.", "mean": "cưỡi, đi xe / chuyến đi"}, "wine": {"ipa": "/waɪn/", "type": "n.", "mean": "rượu vang"}, "vow": {"ipa": "/vaʊ/", "type": "n./v.", "mean": "lời thề / thề nguyền"}, "vent": {"ipa": "/vent/", "type": "n./v.", "mean": "lỗ thông hơi / trút giận"}, "went": {"ipa": "/went/", "type": "v.", "mean": "đã đi (quá khứ của go)"}, "wane": {"ipa": "/weɪn/", "type": "v.", "mean": "suy yếu dần, tàn (trăng khuyết)"}, "vest": {"ipa": "/vest/", "type": "n.", "mean": "áo ghi-lê / áo ba lỗ"}, "west": {"ipa": "/west/", "type": "n./adj.", "mean": "hướng tây"}, "v": {"ipa": "/viː/", "type": "n.", "mean": "chữ cái V / hình chữ V"}, "we": {"ipa": "/wi/", "type": "pro.", "mean": "chúng tôi, chúng ta"}, "verse": {"ipa": "/vɜ:s/", "type": "n.", "mean": "câu thơ, khổ thơ"}, "worse": {"ipa": "/wɜ:s/", "type": "adj./adv.", "mean": "tệ hơn, xấu hơn"}, "good": {"ipa": "/ɡʊd/", "type": "adj.", "mean": "tốt, hay"}, "would": {"ipa": "/wəd/", "type": "modal v.", "mean": "sẽ, đã từng"}, "geek": {"ipa": "/ɡiːk/", "type": "n.", "mean": "người say mê công nghệ, mọt sách"}, "weak": {"ipa": "/wiːk/", "type": "adj.", "mean": "yếu ớt"}, "girl": {"ipa": "/ɡɜ:l/", "type": "n.", "mean": "cô gái"}, "whirl": {"ipa": "/wɜ:l/", "type": "v./n.", "mean": "xoay tròn, quay cuồng"}, "guy": {"ipa": "/ɡaɪ/", "type": "n.", "mean": "chàng trai, anh chàng"}, "why": {"ipa": "/waɪ/", "type": "adv.", "mean": "tại sao"}, "gun": {"ipa": "/ɡʌn/", "type": "n.", "mean": "khẩu súng"}, "one": {"ipa": "/wʌn/", "type": "num./pro.", "mean": "số một / một cái"}, "gate": {"ipa": "/ɡeɪt/", "type": "n.", "mean": "cái cổng"}, "rat": {"ipa": "/ræt/", "type": "n.", "mean": "con chuột cống"}, "him": {"ipa": "/ɪm/", "type": "pro.", "mean": "anh ấy, ông ấy (tân ngữ)"}, "rim": {"ipa": "/rɪm/", "type": "n.", "mean": "vành, mép (cốc, bánh xe)"}, "rate": {"ipa": "/reɪt/", "type": "n./v.", "mean": "tỷ lệ, mức giá / đánh giá"}, "hot": {"ipa": "/hɑːt/", "type": "adj.", "mean": "nóng"}, "rare": {"ipa": "/rer/", "type": "adj.", "mean": "hiếm có"}, "rip": {"ipa": "/rɪp/", "type": "v./n.", "mean": "xé toạc / vết rách"}, "hail": {"ipa": "/heɪl/", "type": "n./v.", "mean": "mưa đá / ca ngợi, gọi"}, "rail": {"ipa": "/reɪl/", "type": "n.", "mean": "đường ray, lan can"}, "hose": {"ipa": "/hoʊz/", "type": "n.", "mean": "ống dẫn nước / vòi tưới"}, "rose": {"ipa": "/roʊz/", "type": "n./v.", "mean": "hoa hồng / đã tăng (quá khứ của rise)"}, "where": {"ipa": "/wer/", "type": "adv.", "mean": "ở đâu"}, "right": {"ipa": "/raɪt/", "type": "adj./adv.", "mean": "đúng / bên phải"}, "white": {"ipa": "/waɪt/", "type": "adj./n.", "mean": "màu trắng"}, "ray": {"ipa": "/reɪ/", "type": "n.", "mean": "tia sáng"}, "way": {"ipa": "/weɪ/", "type": "n.", "mean": "con đường / cách thức"}, "wide": {"ipa": "/waɪd/", "type": "adj.", "mean": "rộng, rộng lớn"}, "ripe": {"ipa": "/raɪp/", "type": "adj.", "mean": "chín muồi (trái cây)"}, "wipe": {"ipa": "/waɪp/", "type": "v.", "mean": "lau chùi"}, "rise": {"ipa": "/raɪz/", "type": "v./n.", "mean": "mọc lên, tăng lên"}, "wise": {"ipa": "/waɪz/", "type": "adj.", "mean": "khôn ngoan, thông thái"}, "wrist": {"ipa": "/rɪst/", "type": "n.", "mean": "cổ tay"}, "whist": {"ipa": "/wɪst/", "type": "n.", "mean": "trò chơi bài whist"}, "yam": {"ipa": "/jæm/", "type": "n.", "mean": "khoai mỡ, củ từ"}, "jet": {"ipa": "/dʒet/", "type": "n.", "mean": "máy bay phản lực / tia nước"}, "yet": {"ipa": "/jet/", "type": "adv./conj.", "mean": "vẫn chưa / tuy nhiên"}, "juice": {"ipa": "/dʒuːs/", "type": "n.", "mean": "nước ép trái cây"}, "use": {"ipa": "/juːz/", "type": "v./n.", "mean": "sử dụng / công dụng"}, "yell": {"ipa": "/jel/", "type": "v./n.", "mean": "hét lên, la hét"}, "yolk": {"ipa": "/joʊk/", "type": "n.", "mean": "lòng đỏ trứng"}, "jews": {"ipa": "/dʒuːz/", "type": "n.", "mean": "những người Do Thái"}, "yaw": {"ipa": "/jɑː/", "type": "v./n.", "mean": "chao đảo (tàu/máy bay)"}, "jewel": {"ipa": "/ˈdʒuːə/", "type": "n.", "mean": "viên đá quý, trang sức"}, "you'll": {"ipa": "/juːl/", "type": "contr.", "mean": "bạn sẽ (you will)"}, "eight": {"ipa": "/eɪt/", "type": "num.", "mean": "số tám"}, "air": {"ipa": "/er/", "type": "n.", "mean": "không khí"}, "wake": {"ipa": "/weɪk/", "type": "v.", "mean": "thức dậy, đánh thức"}, "ache": {"ipa": "/eɪk/", "type": "v./n.", "mean": "đau nhức"}, "a": {"ipa": "/eɪ/", "type": "mạo từ", "mean": "một (trước phụ âm)"}, "eye": {"ipa": "/aɪ/", "type": "n.", "mean": "con mắt"}, "wore": {"ipa": "/wɔːr/", "type": "v.", "mean": "đã mặc, đeo (quá khứ của wear)"}, "or": {"ipa": "/ɔːr/", "type": "conj.", "mean": "hoặc, hay là"}, "wit": {"ipa": "/wɪt/", "type": "n.", "mean": "sự dí dỏm, trí thông minh"}, "woke": {"ipa": "/woʊk/", "type": "v.", "mean": "đã thức dậy (quá khứ của wake)"}, "oak": {"ipa": "/oʊk/", "type": "n.", "mean": "cây sồi"}, "wax": {"ipa": "/wæks/", "type": "n./v.", "mean": "sáp / đánh sáp"}, "axe": {"ipa": "/æks/", "type": "n.", "mean": "cái rìu"}, "wink": {"ipa": "/wɪŋk/", "type": "v./n.", "mean": "nháy mắt"}, "ink": {"ipa": "/ɪŋk/", "type": "n.", "mean": "mực viết"}, "hand": {"ipa": "/hænd/", "type": "n./v.", "mean": "bàn tay / đưa cho"}, "has": {"ipa": "/hæz/", "type": "v.", "mean": "có (ngôi 3 số ít của have)"}, "as": {"ipa": "/æz/", "type": "prep./conj.", "mean": "như là, bằng"}, "art": {"ipa": "/ɑːrt/", "type": "n.", "mean": "nghệ thuật"}, "high": {"ipa": "/haɪ/", "type": "adj./adv.", "mean": "cao"}, "hold": {"ipa": "/hoʊld/", "type": "v.", "mean": "cầm, nắm, giữ"}, "old": {"ipa": "/oʊld/", "type": "adj.", "mean": "cũ, già"}, "arm": {"ipa": "/ɑːrm/", "type": "n.", "mean": "cánh tay"}, "heal": {"ipa": "/hiːl/", "type": "v.", "mean": "chữa lành, hồi phục"}, "eel": {"ipa": "/iːl/", "type": "n.", "mean": "con lươn"}, "ear": {"ipa": "/ɪr/", "type": "n.", "mean": "cái tai"}, "heat": {"ipa": "/hiːt/", "type": "n./v.", "mean": "nhiệt, sức nóng / làm nóng"}, "mine": {"ipa": "/maɪn/", "type": "pro./n.", "mean": "của tôi / hầm mỏ"}, "nine": {"ipa": "/naɪn/", "type": "num.", "mean": "số chín"}, "net": {"ipa": "/net/", "type": "n.", "mean": "cái lưới / mạng"}, "meat": {"ipa": "/miːt/", "type": "n.", "mean": "thịt"}, "neat": {"ipa": "/niːt/", "type": "adj.", "mean": "gọn gàng, ngăn nắp"}, "map": {"ipa": "/mæp/", "type": "n.", "mean": "bản đồ"}, "nap": {"ipa": "/næp/", "type": "n./v.", "mean": "giấc ngủ trưa ngắn"}, "mock": {"ipa": "/mɑːk/", "type": "v./adj.", "mean": "chế giễu / giả định"}, "knock": {"ipa": "/nɑːk/", "type": "v./n.", "mean": "gõ cửa / cú va chạm"}, "dime": {"ipa": "/daɪm/", "type": "n.", "mean": "đồng 10 xu (Mỹ)"}, "dine": {"ipa": "/daɪn/", "type": "v.", "mean": "ăn tối, dùng bữa"}, "home": {"ipa": "/hoʊm/", "type": "n./adv.", "mean": "nhà, gia đình / về nhà"}, "gum": {"ipa": "/ɡʌm/", "type": "n.", "mean": "kẹo cao su / nướu răng"}, "sum": {"ipa": "/sʌm/", "type": "n./v.", "mean": "tổng số / tính tổng"}, "bus": {"ipa": "/bʌs/", "type": "n.", "mean": "xe buýt"}, "buzz": {"ipa": "/bʌz/", "type": "v./n.", "mean": "kêu vo vo / tiếng ồn ào"}, "ice": {"ipa": "/aɪs/", "type": "n.", "mean": "nước đá, băng"}, "eyes": {"ipa": "/aɪz/", "type": "n.", "mean": "đôi mắt (số nhiều của eye)"}, "once": {"ipa": "/wʌns/", "type": "adv.", "mean": "một lần / trước đây"}, "ones": {"ipa": "/wʌnz/", "type": "pro.", "mean": "những cái (số nhiều của one)"}, "pence": {"ipa": "/pens/", "type": "n.", "mean": "đồng xu (số nhiều của penny, Anh)"}, "pens": {"ipa": "/penz/", "type": "n.", "mean": "những cây bút (số nhiều của pen)"}, "place": {"ipa": "/pleɪs/", "type": "n./v.", "mean": "nơi chốn / đặt để"}, "plays": {"ipa": "/pleɪz/", "type": "v./n.", "mean": "chơi (ngôi 3 số ít) / những vở kịch"}, "price": {"ipa": "/praɪs/", "type": "n.", "mean": "giá cả"}, "prize": {"ipa": "/praɪz/", "type": "n.", "mean": "giải thưởng"}, "hiss": {"ipa": "/hɪs/", "type": "v./n.", "mean": "rít lên (như rắn) / la ó"}, "rice": {"ipa": "/raɪs/", "type": "n.", "mean": "gạo, cơm"}, "loose": {"ipa": "/luːs/", "type": "adj.", "mean": "lỏng lẻo, rộng"}, "lose": {"ipa": "/luːz/", "type": "v.", "mean": "đánh mất, thua cuộc"}, "grows": {"ipa": "/ɡroʊz/", "type": "v.", "mean": "phát triển, lớn lên (ngôi 3 số ít)"}, "bank": {"ipa": "/bæŋk/", "type": "n.", "mean": "ngân hàng / bờ sông"}, "bang": {"ipa": "/bæŋ/", "type": "n./v.", "mean": "tiếng nổ lớn / đập mạnh"}, "brink": {"ipa": "/brɪŋk/", "type": "n.", "mean": "bờ vực, mép"}, "bring": {"ipa": "/brɪŋ/", "type": "v.", "mean": "mang lại, đem theo"}, "hank": {"ipa": "/hæŋk/", "type": "n.", "mean": "cuộn dây/len"}, "pink": {"ipa": "/pɪŋk/", "type": "adj./n.", "mean": "màu hồng"}, "ping": {"ipa": "/pɪŋ/", "type": "n./v.", "mean": "tiếng ping, kiểm tra kết nối"}, "rink": {"ipa": "/rɪŋk/", "type": "n.", "mean": "sân trượt băng"}, "ring": {"ipa": "/rɪŋ/", "type": "n./v.", "mean": "chiếc nhẫn / reo chuông"}, "think": {"ipa": "/θɪŋk/", "type": "v.", "mean": "suy nghĩ"}, "sank": {"ipa": "/sæŋk/", "type": "v.", "mean": "đã chìm (quá khứ của sink)"}, "hunk": {"ipa": "/hʌŋk/", "type": "n.", "mean": "mảnh lớn / chàng trai vạm vỡ"}, "kink": {"ipa": "/kɪŋk/", "type": "n.", "mean": "nút xoắn / điểm kỳ quặc"}, "ill": {"ipa": "/.../", "type": "adj.", "mean": "ốm, bệnh"}, "in": {"ipa": "/.../", "type": "prep./adv.", "mean": "ở trong"}, "is": {"ipa": "/.../", "type": "v.", "mean": "là, thì, ở (ngôi 3 số ít)"}, "it's": {"ipa": "/.../", "type": "contr.", "mean": "nó là / nó đang"}, "job": {"ipa": "/.../", "type": "n.", "mean": "công việc, nghề nghiệp"}, "join": {"ipa": "/.../", "type": "v.", "mean": "tham gia"}, "joy": {"ipa": "/.../", "type": "n.", "mean": "niềm vui sướng"}, "key": {"ipa": "/.../", "type": "n.", "mean": "chìa khóa"}, "kiss": {"ipa": "/.../", "type": "v./n.", "mean": "hôn / nụ hôn"}, "knew": {"ipa": "/.../", "type": "v.", "mean": "đã biết (quá khứ của know)"}, "late": {"ipa": "/.../", "type": "adj./adv.", "mean": "muộn, trễ"}, "lay": {"ipa": "/.../", "type": "v.", "mean": "đặt xuống, đẻ trứng"}, "left": {"ipa": "/.../", "type": "adj./v.", "mean": "bên trái / đã rời đi"}, "leg": {"ipa": "/.../", "type": "n.", "mean": "cái chân"}, "lie": {"ipa": "/.../", "type": "v./n.", "mean": "nói dối / nằm xuống"}, "light": {"ipa": "/.../", "type": "n./adj.", "mean": "ánh sáng / nhẹ / sáng"}, "like": {"ipa": "/.../", "type": "v./prep.", "mean": "thích / giống như"}, "look": {"ipa": "/.../", "type": "v./n.", "mean": "nhìn / cái nhìn"}, "loss": {"ipa": "/.../", "type": "n.", "mean": "sự mất mát, thua lỗ"}, "love": {"ipa": "/.../", "type": "v./n.", "mean": "yêu / tình yêu"}, "luck": {"ipa": "/.../", "type": "n.", "mean": "sự may mắn"}, "made": {"ipa": "/.../", "type": "v.", "mean": "đã làm, chế tạo (quá khứ của make)"}, "mail": {"ipa": "/.../", "type": "n./v.", "mean": "thư từ / gửi thư"}, "make": {"ipa": "/.../", "type": "v.", "mean": "làm, tạo ra"}, "man": {"ipa": "/.../", "type": "n.", "mean": "người đàn ông"}, "may": {"ipa": "/.../", "type": "modal v./n.", "mean": "có thể / tháng Năm"}, "me": {"ipa": "/.../", "type": "pro.", "mean": "tôi (tân ngữ)"}, "might": {"ipa": "/.../", "type": "modal v./n.", "mean": "có lẽ / sức mạnh"}, "mile": {"ipa": "/.../", "type": "n.", "mean": "dặm (đơn vị đo độ dài)"}, "mind": {"ipa": "/.../", "type": "n./v.", "mean": "tâm trí / bận tâm"}, "my": {"ipa": "/maɪ/", "type": "det.", "mean": "của tôi"}, "name": {"ipa": "/.../", "type": "n./v.", "mean": "tên / đặt tên"}, "near": {"ipa": "/nɪər/", "type": "prep.", "mean": "gần"}, "neck": {"ipa": "/.../", "type": "n.", "mean": "cái cổ"}, "need": {"ipa": "/niːd/", "type": "v.", "mean": "cần"}, "new": {"ipa": "/.../", "type": "adj.", "mean": "mới"}, "nice": {"ipa": "/.../", "type": "adj.", "mean": "tốt, đẹp, dễ thương"}, "night": {"ipa": "/.../", "type": "n.", "mean": "ban đêm"}, "no": {"ipa": "/.../", "type": "adv./det.", "mean": "không"}, "nose": {"ipa": "/.../", "type": "n.", "mean": "cái mũi"}, "the": {"ipa": "/ðə/", "type": "mạo từ", "mean": "cái, con, người (xác định)"}, "to": {"ipa": "/tuː/", "type": "prep.", "mean": "đến, tới, để"}, "you": {"ipa": "/juː/", "type": "pro.", "mean": "bạn, các bạn"}, "can": {"ipa": "/kæn/", "type": "modal v.", "mean": "có thể"}, "see": {"ipa": "/siː/", "type": "v.", "mean": "nhìn thấy"}, "she": {"ipa": "/ʃiː/", "type": "pro.", "mean": "cô ấy"}, "he": {"ipa": "/hiː/", "type": "pro.", "mean": "anh ấy"}, "they're": {"ipa": "/ðeər/", "type": "contr.", "mean": "họ là / họ đang"}, "this": {"ipa": "/ðɪs/", "type": "det./pro.", "mean": "cái này, điều này"}, "that": {"ipa": "/ðæt/", "type": "det./pro.", "mean": "cái đó, rằng"}, "these": {"ipa": "/ðiːz/", "type": "det./pro.", "mean": "những cái này"}, "those": {"ipa": "/ðəʊz/", "type": "det./pro.", "mean": "những cái đó"}, "i": {"ipa": "/aɪ/", "type": "pro.", "mean": "tôi"}, "we're": {"ipa": "/wɪər/", "type": "contr.", "mean": "chúng tôi là / đang"}, "please": {"ipa": "/pliːz/", "type": "adv./v.", "mean": "làm ơn, xin vui lòng"}, "don't": {"ipa": "/dəʊnt/", "type": "contr.", "mean": "đừng, không"}, "didn't": {"ipa": "/ˈdɪdnt/", "type": "contr.", "mean": "đã không"}, "much": {"ipa": "/mʌtʃ/", "type": "adv./det.", "mean": "nhiều"}, "many": {"ipa": "/ˈmeni/", "type": "det./adj.", "mean": "nhiều"}, "small": {"ipa": "/smɔːl/", "type": "adj.", "mean": "nhỏ bé"}, "house": {"ipa": "/haʊs/", "type": "n.", "mean": "ngôi nhà"}, "room": {"ipa": "/ruːm/", "type": "n.", "mean": "căn phòng"}, "table": {"ipa": "/ˈteɪbl/", "type": "n.", "mean": "cái bàn"}, "book": {"ipa": "/bʊk/", "type": "n.", "mean": "quyển sách"}, "water": {"ipa": "/ˈwɔːtər/", "type": "n.", "mean": "nước"}, "word": {"ipa": "/wɜːrd/", "type": "n.", "mean": "từ vựng"}, "words": {"ipa": "/wɜːrdz/", "type": "n.", "mean": "những từ"}, "sound": {"ipa": "/saʊnd/", "type": "n./v.", "mean": "âm thanh / nghe có vẻ"}, "between": {"ipa": "/bɪˈtwiːn/", "type": "prep.", "mean": "ở giữa hai"}, "compare": {"ipa": "/kəmˈpeər/", "type": "v.", "mean": "so sánh"}, "listen": {"ipa": "/ˈlɪsn/", "type": "v.", "mean": "lắng nghe"}, "carefully": {"ipa": "/ˈkeərfəli/", "type": "adv.", "mean": "một cách cẩn thận"}, "speak": {"ipa": "/spiːk/", "type": "v.", "mean": "nói, phát âm"}, "say": {"ipa": "/seɪ/", "type": "v.", "mean": "nói, đọc"}, "clear": {"ipa": "/klɪər/", "type": "adj.", "mean": "rõ ràng"}, "clearly": {"ipa": "/ˈklɪərli/", "type": "adv.", "mean": "một cách rõ ràng"}, "different": {"ipa": "/ˈdɪfrənt/", "type": "adj.", "mean": "khác nhau"}, "before": {"ipa": "/bɪˈfɔːr/", "type": "prep./conj.", "mean": "trước khi"}, "after": {"ipa": "/ˈɑːftər/", "type": "prep./conj.", "mean": "sau khi"}, "today": {"ipa": "/təˈdeɪ/", "type": "adv./n.", "mean": "hôm nay"}, "always": {"ipa": "/ˈɔːlweɪz/", "type": "adv.", "mean": "luôn luôn"}, "never": {"ipa": "/ˈnevər/", "type": "adv.", "mean": "không bao giờ"}, "here": {"ipa": "/hɪər/", "type": "adv.", "mean": "ở đây"}, "your": {"ipa": "/jɔːr/", "type": "det.", "mean": "của bạn"}, "our": {"ipa": "/aʊər/", "type": "det.", "mean": "của chúng tôi"}, "their": {"ipa": "/ðeər/", "type": "det.", "mean": "của họ"}, "her": {"ipa": "/hɜːr/", "type": "det./pro.", "mean": "của cô ấy / cô ấy"}, "from": {"ipa": "/frɒm/", "type": "prep.", "mean": "từ"}, "into": {"ipa": "/ˈɪntuː/", "type": "prep.", "mean": "vào trong"}, "about": {"ipa": "/əˈbaʊt/", "type": "prep.", "mean": "về"}, "under": {"ipa": "/ˈʌndər/", "type": "prep.", "mean": "ở dưới"}, "over": {"ipa": "/ˈəʊvər/", "type": "prep.", "mean": "ở trên, qua"}, "next": {"ipa": "/nekst/", "type": "adj./adv.", "mean": "tiếp theo"}, "great": {"ipa": "/ɡreɪt/", "type": "adj.", "mean": "tuyệt vời"}, "happy": {"ipa": "/ˈhæpi/", "type": "adj.", "mean": "vui vẻ"}, "little": {"ipa": "/ˈlɪtl/", "type": "adj.", "mean": "nhỏ bé, một chút"}, "green": {"ipa": "/ɡriːn/", "type": "adj.", "mean": "màu xanh lá"}, "black": {"ipa": "/blæk/", "type": "adj.", "mean": "màu đen"}, "morning": {"ipa": "/ˈmɔːrnɪŋ/", "type": "n.", "mean": "buổi sáng"}, "evening": {"ipa": "/ˈiːvnɪŋ/", "type": "n.", "mean": "buổi tối"}, "friend": {"ipa": "/frend/", "type": "n.", "mean": "người bạn"}, "people": {"ipa": "/ˈpiːpl/", "type": "n.", "mean": "mọi người"}, "dogs": {"ipa": "/dɒɡz/", "type": "n.", "mean": "những con chó"}, "time": {"ipa": "/taɪm/", "type": "n.", "mean": "thời gian, lần"}, "keep": {"ipa": "/kiːp/", "type": "v.", "mean": "giữ"}, "take": {"ipa": "/teɪk/", "type": "v.", "mean": "cầm, lấy"}, "give": {"ipa": "/ɡɪv/", "type": "v.", "mean": "cho, tặng"}, "find": {"ipa": "/faɪnd/", "type": "v.", "mean": "tìm thấy"}, "tell": {"ipa": "/tel/", "type": "v.", "mean": "kể, bảo"}, "ask": {"ipa": "/ɑːsk/", "type": "v.", "mean": "hỏi"}, "help": {"ipa": "/help/", "type": "v./n.", "mean": "giúp đỡ"}}};
+
+    let currentLessonIdx = 0; // 0..41 or 'all'
+    let currentQIdx = 0;
+    let currentMode = 'quiz'; // 'quiz' | 'study'
+    let currentLang = 'en-US';
+    let currentRate = 0.9;
+    let autoPlay = true;
+    let revealIpaInQuiz = false;
+    let currentDictWord = '';
+
+    // Question list & state for active lesson
+    let activeQuestions = [];
+
+    function buildQuestionsForLesson(val) {
+      if (val === 'all') {
+        const pool = [];
+        APP_DATA.lessons.forEach((les) => {
+          les.pairs.forEach((pair, pi) => {
+            pool.push({
+              lessonTitle: les.title,
+              pair: pair,
+              targetIdx: Math.random() < 0.5 ? 0 : 1,
+              pickedIdx: null,
+            });
+          });
+        });
+        // Shuffle lightly for practice variety
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, 30);
+      }
+      const les = APP_DATA.lessons[Number(val)];
+      return les.pairs.map((pair) => ({
+        lessonTitle: les.title,
+        pair: pair,
+        targetIdx: Math.random() < 0.5 ? 0 : 1,
+        pickedIdx: null,
+      }));
+    }
+
+    function initLessonSelect() {
+      const sel = document.getElementById('lessonSelect');
+      sel.innerHTML = APP_DATA.lessons.map((l, i) =>
+        `<option value="${i}">Bài ${i + 1}: ${esc(l.title)} (${l.pairs.length} câu)</option>`
+      ).join('') + `<option value="all">🎲 Tổng hợp ngẫu nhiên (30 câu)</option>`;
+      selectLesson(0);
+    }
+
+    function selectLesson(val) {
+      currentLessonIdx = val;
+      activeQuestions = buildQuestionsForLesson(val);
+      currentQIdx = 0;
+      renderQuestion(true);
+    }
+
+    // ---------- TTS ENGINE (Web Speech API) ----------
+    function speakText(text, customRate = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = currentLang;
+      u.rate = customRate || currentRate;
+      const voices = window.speechSynthesis.getVoices();
+      const exact = voices.filter(v => v.lang.replace('_', '-').startsWith(currentLang));
+      const preferred = exact.find(v => /Natural|Online|Google|Sonia|Ryan|Aria|Jenny/i.test(v.name)) || exact[0] || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) u.voice = preferred;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakPairComparison() {
+      const q = activeQuestions[currentQIdx];
+      if (!q) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u1 = new SpeechSynthesisUtterance(q.pair[0].text);
+      const u2 = new SpeechSynthesisUtterance(q.pair[1].text);
+      [u1, u2].forEach(u => {
+        u.lang = currentLang;
+        u.rate = currentRate;
+        const voices = window.speechSynthesis.getVoices();
+        const exact = voices.filter(v => v.lang.replace('_', '-').startsWith(currentLang));
+        const preferred = exact.find(v => /Natural|Online|Google|Sonia|Ryan|Aria|Jenny/i.test(v.name)) || exact[0];
+        if (preferred) u.voice = preferred;
+      });
+      window.speechSynthesis.speak(u1);
+      window.speechSynthesis.speak(u2);
+    }
+
+    // ---------- ANH-VIỆT DICTIONARY ----------
+    function lookupWord(rawWord, el = null) {
+      const clean = String(rawWord || '').trim().replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, '');
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      currentDictWord = clean;
+
+      document.querySelectorAll('.w-click.active-dict').forEach(x => x.classList.remove('active-dict'));
+      if (el) el.classList.add('active-dict');
+
+      const entry = APP_DATA.dict[key];
+      document.getElementById('dictWord').textContent = clean;
+      document.getElementById('dictIpa').textContent = entry ? entry.ipa : '/.../';
+      document.getElementById('dictPos').textContent = entry ? entry.type : 'từ vựng';
+      document.getElementById('dictMean').textContent = entry ? entry.mean : 'Chưa có trong từ điển offline (đã phát âm TTS).';
+      document.getElementById('dictCard').classList.add('open');
+
+      speakText(clean);
+    }
+
+    function speakCurrentDict(rate) {
+      if (currentDictWord) speakText(currentDictWord, rate);
+    }
+
+    function closeDict() {
+      document.getElementById('dictCard').classList.remove('open');
+      document.querySelectorAll('.w-click.active-dict').forEach(x => x.classList.remove('active-dict'));
+    }
+
+    // ---------- RENDER SINGLE-SCREEN QUESTION ----------
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function makeContextWords(q, answeredOrStudy) {
+      const w1 = q.pair[0].text;
+      const w2 = q.pair[1].text;
+      const targetWord = q.pair[q.targetIdx].text;
+      const tokens = answeredOrStudy
+        ? ['Compare', w1, 'and', w2, '—', 'listen', 'carefully', 'to', 'say', targetWord, 'clearly.']
+        : ['Listen', 'carefully', 'and', 'compare', w1, 'and', w2, 'to', 'find', 'the', 'right', 'word.'];
+      return tokens.map(t => {
+        const pure = t.replace(/[^a-zA-Z']/g, '');
+        if (!pure) return `<span>${esc(t)}</span>`;
+        return `<span class="w-click" onclick="lookupWord('${pure.replace(/'/g, "\\'")}', this)" title="Click để nghe &amp; tra từ điển Anh-Việt">${esc(t)}</span>`;
+      }).join('');
+    }
+
+    function updateScoreUI() {
+      const ok = activeQuestions.filter(q => q.pickedIdx !== null && q.pickedIdx === q.targetIdx).length;
+      const bad = activeQuestions.filter(q => q.pickedIdx !== null && q.pickedIdx !== q.targetIdx).length;
+      document.getElementById('scorePill').textContent = `✓ ${ok} | ✕ ${bad}`;
+    }
+
+    function renderDots() {
+      const strip = document.getElementById('dotsStrip');
+      strip.innerHTML = activeQuestions.map((q, i) => {
+        let cls = '';
+        if (q.pickedIdx !== null) cls = q.pickedIdx === q.targetIdx ? 'ok' : 'bad';
+        else if (i === currentQIdx) cls = 'current';
+        return `<button class="q-dot ${cls}" onclick="jumpTo(${i})">${i + 1}</button>`;
+      }).join('');
+    }
+
+    function renderQuestion(shouldAutoPlay = false) {
+      const q = activeQuestions[currentQIdx];
+      if (!q) return;
+      const card = document.getElementById('questionCard');
+      const isQuiz = currentMode === 'quiz';
+      const answered = q.pickedIdx !== null;
+      const showInfo = !isQuiz || answered;
+      const target = q.pair[q.targetIdx];
+
+      card.innerHTML = `
+        <div class="q-meta">
+          <span class="q-lesson-badge">${esc(q.lessonTitle)}</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            ${isQuiz ? `<button class="play-sub-btn" style="padding:4px 10px; font-size:0.78rem;" onclick="revealIpaInQuiz = !revealIpaInQuiz; renderQuestion(false);">${revealIpaInQuiz ? '🙈 Ẩn IPA' : '👁️ Hiện IPA'}</button>` : ''}
+            <span class="q-counter">${currentQIdx + 1} / ${activeQuestions.length}</span>
+          </div>
+        </div>
+
+        <div class="tts-hero">
+          <button class="play-main-btn" onclick="speakText('${target.text.replace(/'/g, "\\'")}')">
+            🔊 Nghe
+          </button>
+          <button class="play-sub-btn" onclick="speakText('${target.text.replace(/'/g, "\\'")}', 0.62)">🐢 Chậm</button>
+          <button class="play-sub-btn" onclick="speakPairComparison()">🎧 Nghe A – B</button>
+        </div>
+
+        <div class="pair-options">
+          ${q.pair.map((item, oi) => {
+            let cls = '';
+            if (isQuiz && answered) {
+              if (oi === q.targetIdx) cls = 'correct';
+              else if (oi === q.pickedIdx) cls = 'wrong';
+            }
+            const info = APP_DATA.dict[item.text.toLowerCase()] || { ipa: '/' + item.ipa + '/', type: '', mean: '' };
+            const hideIpa = isQuiz && !answered && !revealIpaInQuiz;
+            return `
+              <div class="opt-card ${cls}" onclick="handleCardClick(${oi})">
+                <div class="opt-word">${esc(item.text)}</div>
+                <div class="opt-ipa ${hideIpa ? 'blurred' : ''}">${esc(info.ipa)}</div>
+                ${showInfo ? `<div class="opt-mean"><i>${esc(info.type)}</i> ${esc(info.mean)}</div>` : ''}
+                <div class="opt-actions">
+                  <button type="button" class="dict-trigger" onclick="event.stopPropagation(); lookupWord('${item.text.replace(/'/g, "\\'")}', this)">📖 Từ điển</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="feedback-bar ${isQuiz && answered ? (q.pickedIdx === q.targetIdx ? 'show ok' : 'show bad') : ''}">
+          <span>${answered ? (q.pickedIdx === q.targetIdx ? `✅ Chính xác! "${esc(target.text)}" /${esc(target.ipa)}/` : `❌ Chưa đúng — đáp án "${esc(target.text)}" /${esc(target.ipa)}/`) : ''}</span>
+          <button class="nav-btn primary" style="padding:5px 12px; font-size:0.8rem;" onclick="nextQuestion()">Câu tiếp →</button>
+        </div>
+
+        <div class="context-box">
+          <div class="sentence-words">
+            ${makeContextWords(q, showInfo)}
+          </div>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" class="dict-trigger" style="padding:3px 10px; font-size:0.78rem;" onclick="speakText('Compare ${q.pair[0].text.replace(/'/g, "\\'")} and ${q.pair[1].text.replace(/'/g, "\\'")}')">🔊 Đọc cả câu</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('prevBtn').disabled = currentQIdx === 0;
+      document.getElementById('nextBtn').disabled = currentQIdx === activeQuestions.length - 1;
+      updateScoreUI();
+      renderDots();
+
+      if (shouldAutoPlay && autoPlay) {
+        speakText(target.text);
+      }
+    }
+
+    function handleCardClick(oi) {
+      const q = activeQuestions[currentQIdx];
+      if (currentMode === 'study') {
+        lookupWord(q.pair[oi].text);
+        return;
+      }
+      if (q.pickedIdx !== null) {
+        lookupWord(q.pair[oi].text);
+        return;
+      }
+      q.pickedIdx = oi;
+      renderQuestion(false);
+    }
+
+    function nextQuestion() {
+      if (currentQIdx < activeQuestions.length - 1) {
+        currentQIdx++;
+        renderQuestion(true);
+      }
+    }
+    function prevQuestion() {
+      if (currentQIdx > 0) {
+        currentQIdx--;
+        renderQuestion(true);
+      }
+    }
+    function jumpTo(idx) {
+      currentQIdx = idx;
+      renderQuestion(true);
+    }
+
+    function setMode(m) {
+      currentMode = m;
+      document.getElementById('modeQuizBtn').classList.toggle('active', m === 'quiz');
+      document.getElementById('modeStudyBtn').classList.toggle('active', m === 'study');
+      renderQuestion(false);
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.seg-btn[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      const q = activeQuestions[currentQIdx];
+      if (q) speakText(q.pair[q.targetIdx].text);
+    }
+
+    function setRate(r) {
+      currentRate = r;
+      document.querySelectorAll('.seg-btn[data-rate]').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.rate) === r));
+    }
+
+    function toggleAutoPlay() {
+      autoPlay = !autoPlay;
+      document.getElementById('autoPlayBtn').textContent = autoPlay ? '🔊 Tự đọc: Bật' : '🔇 Tự đọc: Tắt';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') nextQuestion();
+      else if (e.key === 'ArrowLeft') prevQuestion();
+      else if (e.key === ' ') {
+        e.preventDefault();
+        const q = activeQuestions[currentQIdx];
+        if (q) speakText(q.pair[q.targetIdx].text);
+      } else if (e.key === '1') handleCardClick(0);
+      else if (e.key === '2') handleCardClick(1);
+      else if (e.key === 'Escape') closeDict();
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    initLessonSelect();
+  </script>
+
+  <script>
+    (function() {
+      // Prime mobile speechSynthesis voices
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+          }
+        } catch (_) {}
+      }
+      // Hide fullscreen button cleanly on iOS/browsers lacking Fullscreen API
+      if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
+        document.querySelectorAll('button[onclick*="toggleFullscreen"]').forEach(b => { b.style.display = 'none'; });
+      }
+      // Synchronous mobile speechSynthesis fallback once local MP3 folder is detected absent
+      let mp3Unavailable = false;
+      let fallbackAudio = null;
+      if (typeof window.stopAllAudio === 'function') {
+        const origStopAll = window.stopAllAudio;
+        window.stopAllAudio = function() {
+          if (fallbackAudio) { try { fallbackAudio.pause(); } catch (_) {} fallbackAudio = null; }
+          origStopAll();
+        };
+      }
+      if (typeof window.playMp3 === 'function') {
+        window.playMp3 = function(relPath, rate, fallbackText) {
+          if (mp3Unavailable) {
+            if (typeof stopAllAudio === 'function') stopAllAudio();
+            if (typeof speakBrowser === 'function') speakBrowser(fallbackText, rate);
+            return;
+          }
+          if (typeof stopAllAudio === 'function') stopAllAudio();
+          const a = new Audio(relPath);
+          a.playbackRate = rate;
+          fallbackAudio = a;
+          a.onended = () => { if (fallbackAudio === a) fallbackAudio = null; };
+          a.onerror = () => {
+            mp3Unavailable = true;
+            if (fallbackAudio === a) fallbackAudio = null;
+            if (typeof speakBrowser === 'function') speakBrowser(fallbackText, rate);
+          };
+          a.play().catch(() => {
+            if (fallbackAudio === a) fallbackAudio = null;
+            if (typeof speakBrowser === 'function') speakBrowser(fallbackText, rate);
+          });
+        };
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GIVING DIRECTIONS - 1 SCREEN PRACTICE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & 1-SCREEN VIEWPORT LOCK
+       ========================================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --secondary: #4f46e5;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --bg-body: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* KHÓA CHẶT MÀN HÌNH - KHÔNG CUỘN TRANG */
+    html, body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* MAIN CONTAINER: 100% HEIGHT FLEX */
+    .app-screen {
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px 10px;
+      gap: 8px;
+      box-sizing: border-box;
+    }
+
+    /* ==========================================================================
+       1. COMPACT TOP HEADER
+       ========================================================================== */
+    .screen-header {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      min-height: 48px;
+      gap: 10px;
+      position: relative;
+      z-index: 99990; /* Luôn nổi trên canvas để bấm tắt bút bất cứ lúc nào */
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Question Stepper Buttons in Header */
+    .stepper-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .step-pill {
+      background: #0f172a;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .step-pill:hover {
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .step-pill.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+    }
+
+    .step-pill.done-correct {
+      border-color: var(--success);
+      color: #34d399;
+    }
+
+    .step-pill.done-wrong {
+      border-color: var(--danger);
+      color: #f87171;
+    }
+
+    /* Header Tools & Stats */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-chip {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #facc15;
+      white-space: nowrap;
+    }
+
+    .tool-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #0f172a;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover { background: #334155; }
+    .tool-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ==========================================================================
+       2. COMPACT AUDIO CONTROLLER BAR
+       ========================================================================== */
+    .audio-bar {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      min-height: 44px;
+      position: relative;
+      z-index: 99985;
+    }
+
+    .play-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      border: none;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(6, 182, 212, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .play-circle-btn:hover { transform: scale(1.08); }
+
+    .audio-info-label {
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audio-info-label span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeline-range {
+      flex: 1;
+      height: 5px;
+      border-radius: 3px;
+      background: #0f172a;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .timeline-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .time-text {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 70px;
+      text-align: right;
+    }
+
+    .replay-btn {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .replay-btn:hover { background: #334155; }
+
+    /* ==========================================================================
+       3. MAP STAGE: MAXIMIZED CENTER VIEW (FLEX: 1 - NO SCROLL)
+       ========================================================================== */
+    .map-viewport-wrapper {
+      flex: 1;
+      min-height: 0; /* Crucial for flex child not to overflow screen */
+      width: 100%;
+      background: #000000;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .map-scalable-box {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       ANIMATED MOTORBIKE ACTOR ON MAP
+       ========================================================================== */
+    .motorbike-actor {
+      position: absolute;
+      width: 44px;
+      height: 60px;
+      margin-left: -22px;
+      margin-top: -30px;
+      pointer-events: none;
+      z-index: 80;
+      display: none;
+      transition: left 0.9s cubic-bezier(0.25, 1, 0.5, 1), top 0.9s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s ease;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
+    }
+
+    .motorbike-actor.active {
+      display: block;
+    }
+
+    .motorbike-bubble {
+      position: absolute;
+      bottom: 105%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #facc15;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      border: 1px solid #ca8a04;
+      display: none;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .motorbike-bubble.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { transform: translateX(-50%) scale(0.6); opacity: 0; }
+      to { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    .map-scalable-box img {
+      max-height: 100%;
+      max-width: 100%;
+      width: auto;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Half Touch/Click Zones over Left and Right */
+    .map-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 12px;
+      transition: background 0.2s ease;
+      z-index: 10;
+    }
+
+    .map-zone.left {
+      left: 0;
+    }
+
+    .map-zone.right {
+      right: 0;
+    }
+
+    .map-zone:hover {
+      background: rgba(37, 99, 235, 0.15);
+    }
+
+    .zone-indicator-pill {
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      pointer-events: none;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .map-zone:hover .zone-indicator-pill {
+      transform: scale(1.06);
+      background: var(--primary);
+      border-color: #fff;
+    }
+
+    /* Selection Highlight Borders */
+    .map-zone.is-correct {
+      background: rgba(16, 185, 129, 0.28) !important;
+      border: 4px solid var(--success) !important;
+    }
+
+    .map-zone.is-wrong {
+      background: rgba(239, 68, 68, 0.28) !important;
+      border: 4px solid var(--danger) !important;
+    }
+
+    /* ==========================================================================
+       4. BOTTOM ACTIONS & FEEDBACK (COMPACT 50PX BAR)
+       ========================================================================== */
+    .screen-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+      min-height: 48px;
+    }
+
+    .action-choice-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .action-choice-btn:hover {
+      border-color: var(--primary);
+      background: #27354a;
+      transform: translateY(-1px);
+    }
+
+    .action-choice-btn.selected-correct {
+      border-color: var(--success);
+      background: #064e3b;
+      color: #34d399;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+    }
+
+    .action-choice-btn.selected-wrong {
+      border-color: var(--danger);
+      background: #7f1d1d;
+      color: #fca5a5;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+    }
+
+    /* In-place Feedback Bar when answered */
+    .feedback-banner {
+      display: none;
+      grid-column: span 2;
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-banner.correct {
+      display: flex;
+      background: #064e3b;
+      color: #34d399;
+      border: 1.5px solid #059669;
+    }
+
+    .feedback-banner.wrong {
+      display: flex;
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1.5px solid #dc2626;
+    }
+
+    .btn-next-inline {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-next-inline:hover { background: var(--primary-dark); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       SCRIPT MODAL POPUP (FULL DIALOGUE OVERLAY)
+       ========================================================================== */
+    .script-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 99998;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .script-modal-overlay.active { display: flex; }
+
+    .script-modal-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      border: 2px solid #3b82f6;
+      width: 100%;
+      max-width: 600px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .script-modal-header {
+      background: #0f172a;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .script-modal-title {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .script-modal-close {
+      background: #334155;
+      color: #fff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      transition: background 0.2s;
+    }
+
+    .script-modal-close:hover { background: #ef4444; }
+
+    .script-modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(82vh - 60px);
+    }
+
+    .script-modal-body::-webkit-scrollbar { width: 6px; }
+    .script-modal-body::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+
+    .script-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #0f172a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: 3px solid #64748b;
+    }
+
+    .script-line.man { border-left-color: #3b82f6; }
+    .script-line.woman { border-left-color: #ec4899; }
+    .script-line.intro { border-left-color: #a855f7; opacity: 0.85; font-size: 0.85rem; }
+    .script-line.highlight {
+      background: #172554;
+      border-left-color: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.15);
+    }
+
+    .script-speaker-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .script-speaker-badge.man { background: #1e3a8a; color: #93c5fd; }
+    .script-speaker-badge.woman { background: #831843; color: #fbcfe8; }
+    .script-speaker-badge.intro { background: #581c87; color: #e9d5ff; }
+
+    .script-text-content {
+      flex: 1;
+    }
+
+    .script-en {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+
+    .script-vi {
+      font-size: 0.84rem;
+      color: #94a3b8;
+      margin-top: 3px;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       CONGRATULATIONS MODAL (1-SCREEN POPUP)
+       ========================================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 28px 36px;
+      text-align: center;
+      border: 2px solid var(--border-color);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      max-width: 460px;
+      width: 100%;
+    }
+
+    /* Drawing Canvas */
+    #drawingCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 88888;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    #drawingCanvas.pen-active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    .drawing-toolbar {
+      display: none;
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      padding: 6px 14px;
+      border-radius: 30px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      z-index: 88889;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #334155;
+    }
+
+    .drawing-toolbar.active { display: flex; }
+
+    .color-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .color-dot.active { transform: scale(1.2); border-color: #fff; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DRAWING OVERLAY -->
+  <canvas id="drawingCanvas"></canvas>
+  <div class="drawing-toolbar" id="drawToolbar">
+    <span style="color:#e2e8f0; font-size: 0.8rem; font-weight:700;">✏️ Bút:</span>
+    <div class="color-dot active" style="background:#ef4444;" onclick="setPenColor('#ef4444', this)"></div>
+    <div class="color-dot" style="background:#3b82f6;" onclick="setPenColor('#3b82f6', this)"></div>
+    <div class="color-dot" style="background:#10b981;" onclick="setPenColor('#10b981', this)"></div>
+    <div class="color-dot" style="background:#facc15;" onclick="setPenColor('#facc15', this)"></div>
+    <button class="tool-btn" style="height:26px; font-size:0.75rem;" onclick="clearDrawCanvas()">🗑️ Xoá</button>
+    <button class="tool-btn" style="height:26px; font-size:0.75rem; background:#ef4444; color:#fff;" onclick="togglePenMode()">✖ Đóng</button>
+  </div>
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- MASTER AUDIO -->
+  <audio id="masterAudio" preload="auto"></audio>
+
+  <!-- APP SINGLE SCREEN VIEWPORT -->
+  <div class="app-screen">
+
+    <!-- 1. COMPACT SCREEN HEADER -->
+    <header class="screen-header">
+      <div class="brand-group">
+        <div class="brand-badge">🧭</div>
+        <div class="brand-text">
+          <h1>GIVING DIRECTIONS</h1>
+          <p>Listen and check the correct map (Map A or Map B)</p>
+        </div>
+      </div>
+
+      <!-- 4 QUESTION STEPPERS -->
+      <nav class="stepper-nav">
+        <button class="step-pill active" id="pill1" onclick="switchQuestion(1)">
+          <span>1. Post Office</span>
+          <span id="icon1">⚪</span>
+        </button>
+        <button class="step-pill" id="pill2" onclick="switchQuestion(2)">
+          <span>2. Bank</span>
+          <span id="icon2">⚪</span>
+        </button>
+        <button class="step-pill" id="pill3" onclick="switchQuestion(3)">
+          <span>3. Hotel</span>
+          <span id="icon3">⚪</span>
+        </button>
+        <button class="step-pill" id="pill4" onclick="switchQuestion(4)">
+          <span>4. Bookstore</span>
+          <span id="icon4">⚪</span>
+        </button>
+      </nav>
+
+      <!-- TOOLS & STATS -->
+      <div class="header-right">
+        <div class="score-chip">⭐ <span id="lblScore">0</span> điểm</div>
+        <button class="tool-btn" id="btnAudioMute" onclick="toggleAudioMute()" title="Bật/Tắt âm thanh">
+          <span id="muteIcon">🔊</span>
+        </button>
+        <button class="tool-btn" id="btnSpeed" onclick="cycleSpeed()" title="Tốc độ nghe">
+          ⚡ <span id="lblSpeed">1.0x</span>
+        </button>
+        <button class="tool-btn" id="btnScriptHeader" onclick="toggleScriptModal()" title="Xem toàn bộ Script lời thoại (Phím S)" style="color:#38bdf8; border-color:#0284c7;">
+          📜 Script
+        </button>
+        <button class="tool-btn" id="btnPen" onclick="togglePenMode()" title="Bút vẽ ghi chú giảng dạy">
+          ✏️ Vẽ
+        </button>
+        <button class="tool-btn" onclick="toggleFullscreen()" title="Toàn màn hình">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. AUDIO PLAYER BAR -->
+    <div class="audio-bar">
+      <button class="play-circle-btn" id="btnPlayPause" onclick="togglePlayPause()" title="Play / Pause (Space)">
+        ▶
+      </button>
+
+      <div class="audio-info-label">
+        <span id="audioTrackLabel">01.mp3</span>
+        <b id="audioTrackTitle">1. Post Office</b>
+      </div>
+
+      <div class="slider-wrap">
+        <input type="range" class="timeline-range" id="audioTimeline" value="0" min="0" max="100" step="0.1" oninput="seekAudio(this.value)">
+        <span class="time-text" id="lblTime">00:00 / 00:00</span>
+      </div>
+
+      <button class="replay-btn" id="btnScriptAudio" onclick="toggleScriptModal()" title="Xem toàn bộ Script lời thoại (Phím S)" style="background:#0284c7; color:#fff; border-color:#38bdf8;">
+        📜 Script
+      </button>
+      <button class="replay-btn" onclick="replayAudio()" title="Nghe lại từ đầu (Phím R)">
+        🔄 Nghe lại
+      </button>
+    </div>
+
+    <!-- 3. MAXIMIZED MAP VIEWPORT (NO SCROLL, FILLS REMAINING SPACE) -->
+    <div class="map-viewport-wrapper">
+      <div class="map-scalable-box">
+        <img id="mapImage" src="./images/1.png" alt="Direction Map">
+
+        <!-- LEFT HALF CLICK ZONE: MAP A -->
+        <div class="map-zone left" id="zoneA" onclick="handleChoose('A')" title="Chọn Map A (Bên Trái) - Phím A, 1 hoặc ←">
+          <span class="zone-indicator-pill">👈 MAP A (Bên Trái)</span>
+        </div>
+
+        <!-- RIGHT HALF CLICK ZONE: MAP B -->
+        <div class="map-zone right" id="zoneB" onclick="handleChoose('B')" title="Chọn Map B (Bên Phải) - Phím B, 2 hoặc →">
+          <span class="zone-indicator-pill">👉 MAP B (Bên Phải)</span>
+        </div>
+
+        <!-- ANIMATED MOTORBIKE ACTOR -->
+        <div class="motorbike-actor" id="motorbikeActor">
+          <div class="motorbike-bubble" id="motorbikeBubble">📍Destination reached!</div>
+          <svg viewBox="0 0 40 60" width="40" height="60">
+            <!-- Shadow -->
+            <ellipse cx="20" cy="30" rx="14" ry="26" fill="rgba(0,0,0,0.35)" />
+            <!-- Rear Wheel -->
+            <rect x="17" y="44" width="6" height="14" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+            <!-- Front Wheel -->
+            <rect x="17" y="2" width="6" height="14" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+            <!-- Front Fender / Fork -->
+            <path d="M15 12 L20 8 L25 12 L20 18 Z" fill="#0284c7" />
+            <!-- Headlight Beam -->
+            <polygon points="20,2 8,-22 32,-22" fill="rgba(254, 240, 138, 0.45)" />
+            <!-- Handlebars -->
+            <line x1="6" y1="16" x2="34" y2="16" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+            <circle cx="6" cy="16" r="2.5" fill="#f43f5e" />
+            <circle cx="34" cy="16" r="2.5" fill="#f43f5e" />
+            <!-- Mirrors -->
+            <ellipse cx="4" cy="12" rx="2" ry="3" fill="#94a3b8" />
+            <ellipse cx="36" cy="12" rx="2" ry="3" fill="#94a3b8" />
+            <!-- Motorbike Body Chassis -->
+            <path d="M14 18 C14 18, 11 26, 12 42 C12 46, 28 46, 28 42 C29 26, 26 18, 26 18 Z" fill="#2563eb" />
+            <path d="M16 22 L24 22 L22 36 L18 36 Z" fill="#0f172a" />
+            <!-- Rider's Shoulders / Jacket -->
+            <path d="M12 28 C12 24, 28 24, 28 28 L27 38 C27 40, 13 40, 13 38 Z" fill="#e11d48" />
+            <!-- Helmet (Top View) -->
+            <circle cx="20" cy="30" r="7.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" />
+            <!-- Helmet Visor -->
+            <path d="M16 26 Q20 23 24 26" stroke="#0f172a" stroke-width="3" stroke-linecap="round" fill="none" />
+            <!-- Exhaust pipe -->
+            <rect x="25" y="38" width="3" height="12" rx="1.5" fill="#94a3b8" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BOTTOM ACTION & FEEDBACK BUTTONS -->
+    <footer class="screen-footer" id="screenFooter">
+      <button class="action-choice-btn" id="btnChoiceA" onclick="handleChoose('A')">
+        <span>👈</span>
+        <span>Chọn MAP A (Bên Trái)</span>
+      </button>
+      <button class="action-choice-btn" id="btnChoiceB" onclick="handleChoose('B')">
+        <span>Chọn MAP B (Bên Phải)</span>
+        <span>👉</span>
+      </button>
+
+      <!-- FEEDBACK NOTIFICATION BANNER (REPLACES CHOICE BUTTONS TEMPORARILY OR SPANS FOOTER) -->
+      <div class="feedback-banner" id="feedbackBanner">
+        <span id="feedbackText">🎉 Chính xác! Đáp án đúng là MAP B!</span>
+        <button class="btn-next-inline" id="btnNext" onclick="goToNext()">
+          Câu tiếp theo ➜
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPT MODAL POPUP (FULL DIALOGUE OVERLAY) -->
+  <div class="script-modal-overlay" id="scriptModalOverlay" onclick="closeScriptModal()">
+    <div class="script-modal-card" onclick="event.stopPropagation()">
+      <div class="script-modal-header">
+        <div class="script-modal-title">
+          <span>📜</span>
+          <span id="scriptModalTitle">Lời Thoại Hội Thoại (Audio Script) - 1. Post Office</span>
+        </div>
+        <button class="script-modal-close" onclick="closeScriptModal()" title="Đóng (Phím Esc hoặc S)">✕</button>
+      </div>
+      <div class="script-modal-body" id="scriptModalBody">
+        <!-- Lines injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETION MODAL POPUP -->
+  <div class="modal-overlay" id="completionModal">
+    <div class="modal-card">
+      <div style="font-size: 56px; margin-bottom: 8px;">🥇</div>
+      <h2 style="font-family: var(--font-heading); font-size: 1.6rem; font-weight:900; margin-bottom: 6px;">XUẤT SẮC HOÀN THÀNH!</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px;">Bạn đã hoàn thành cả 4 câu luyện tập chỉ đường.</p>
+
+      <div style="display:flex; justify-content:center; gap:14px; margin-bottom: 24px;">
+        <div style="background:#0f172a; padding:10px 18px; border-radius:10px; font-weight:800; color:#facc15;">
+          ⭐ Điểm: <span id="finalScore">100</span>
+        </div>
+        <div style="background:#0f172a; padding:10px 18px; border-radius:10px; font-weight:800; color:#34d399;">
+          ✅ Đúng: <span id="finalCorrect">4 / 4</span>
+        </div>
+      </div>
+
+      <button class="btn-next-inline" style="padding:10px 24px; font-size:1rem; width:100%;" onclick="restartAll()">
+        🔄 Luyện tập lại từ đầu
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT CONTROLLER
+       ========================================================================== -->
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        title: "1. Post Office",
+        file: "01.mp3",
+        audio: "./sounds/01.mp3",
+        img: "./images/1.png",
+        correct: "B",
+        script: [
+          { speaker: "Intro", gender: "intro", en: "People are giving directions. Listen and check the correct map. One.", vi: "Mọi người đang chỉ đường. Hãy lắng nghe và đánh dấu vào bản đồ đúng. Câu 1." },
+          { speaker: "Man", gender: "man", en: "Excuse me, where's the post office?", vi: "Xin lỗi, bưu điện ở đâu vậy ạ?" },
+          { speaker: "Woman", gender: "woman", en: "The post office? Go straight for two blocks and then turn left. It's on the left.", vi: "Bưu điện à? Hãy đi thẳng qua 2 dãy nhà rồi rẽ trái. Nó nằm ở bên tay trái.", highlight: true },
+          { speaker: "Man", gender: "man", en: "Up this street, two blocks and left?", vi: "Đi ngược lên con đường này, qua 2 dãy nhà rồi rẽ trái phải không?" },
+          { speaker: "Woman", gender: "woman", en: "That's correct.", vi: "Đúng rồi đó ạ." }
+        ]
+      },
+      {
+        id: 2,
+        title: "2. Bank",
+        file: "02.mp3",
+        audio: "./sounds/02.mp3",
+        img: "./images/2.png",
+        correct: "B",
+        script: [
+          { speaker: "Intro", gender: "intro", en: "Two.", vi: "Câu 2." },
+          { speaker: "Man", gender: "man", en: "Can I help you?", vi: "Tôi có thể giúp gì cho bạn?" },
+          { speaker: "Woman", gender: "woman", en: "I'm looking for the bank.", vi: "Tôi đang tìm đường đến ngân hàng." },
+          { speaker: "Man", gender: "man", en: "Well, take a right at the first corner and it's on your right.", vi: "À, hãy rẽ phải ở góc đường đầu tiên và ngân hàng nằm ngay bên tay phải bạn.", highlight: true },
+          { speaker: "Woman", gender: "woman", en: "Okay, thanks.", vi: "Vâng, cảm ơn bạn." }
+        ]
+      },
+      {
+        id: 3,
+        title: "3. Hotel",
+        file: "03.mp3",
+        audio: "./sounds/03.mp3",
+        img: "./images/3.png",
+        correct: "A",
+        script: [
+          { speaker: "Intro", gender: "intro", en: "Three.", vi: "Câu 3." },
+          { speaker: "Man", gender: "man", en: "Can you help me? I'm looking for a hotel.", vi: "Bạn giúp tôi được không? Tôi đang tìm khách sạn." },
+          { speaker: "Woman", gender: "woman", en: "Okay, go straight up two blocks and turn right at the light. You'll see a hotel on your right.", vi: "Được chứ, hãy đi thẳng lên 2 dãy nhà và rẽ phải ở cột đèn giao thông. Bạn sẽ thấy khách sạn ở bên tay phải.", highlight: true },
+          { speaker: "Man", gender: "man", en: "Thanks.", vi: "Cảm ơn bạn." },
+          { speaker: "Woman", gender: "woman", en: "You're welcome.", vi: "Không có chi." }
+        ]
+      },
+      {
+        id: 4,
+        title: "4. Bookstore",
+        file: "04.mp3",
+        audio: "./sounds/04.mp3",
+        img: "./images/4.png",
+        correct: "A",
+        script: [
+          { speaker: "Intro", gender: "intro", en: "Four.", vi: "Câu 4." },
+          { speaker: "Man", gender: "man", en: "Excuse me, is there a bookstore around here?", vi: "Xin lỗi, quanh đây có hiệu sách nào không?" },
+          { speaker: "Woman", gender: "woman", en: "Yes, take the first street on the left, go through the next intersection. You'll see the bookstore on the right. You can't miss it.", vi: "Có chứ, hãy rẽ vào con đường đầu tiên bên trái, đi thẳng qua ngã tư tiếp theo. Bạn sẽ thấy hiệu sách ở bên phải. Bạn không thể đi lạc được đâu.", highlight: true }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let isMuted = false;
+    let playbackSpeed = 1.0;
+    let results = {}; // { 0: { choice: 'B', isCorrect: true } }
+
+    const audio = document.getElementById('masterAudio');
+    const playBtn = document.getElementById('btnPlayPause');
+    const timeline = document.getElementById('audioTimeline');
+    const lblTime = document.getElementById('lblTime');
+    const mapImg = document.getElementById('mapImage');
+    const zoneA = document.getElementById('zoneA');
+    const zoneB = document.getElementById('zoneB');
+    const btnA = document.getElementById('btnChoiceA');
+    const btnB = document.getElementById('btnChoiceB');
+    const feedbackBanner = document.getElementById('feedbackBanner');
+    const feedbackText = document.getElementById('feedbackText');
+    const btnNext = document.getElementById('btnNext');
+
+    /* ==========================================================================
+       SOUND EFFECTS (WEB AUDIO API SYNTH)
+       ========================================================================== */
+    const SFX = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const Cls = window.AudioContext || window.webkitAudioContext;
+          if (Cls) this.ctx = new Cls();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      correct() {
+        if (isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.07);
+          gain.gain.setValueAtTime(0.18, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.3);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.3);
+        });
+      },
+      wrong() {
+        if (isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      },
+      fanfare() {
+        if (isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [
+          { f: 523.25, d: 0.15 }, { f: 659.25, d: 0.15 },
+          { f: 783.99, d: 0.2 }, { f: 1046.50, d: 0.4 }
+        ];
+        let t = this.ctx.currentTime;
+        notes.forEach(n => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, t);
+          gain.gain.setValueAtTime(0.25, t);
+          gain.gain.exponentialRampToValueAtTime(0.01, t + n.d);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + n.d);
+          t += n.d * 0.9;
+        });
+      },
+      engineSound(durationMs = 2600) {
+        if (isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const dur = durationMs * 0.001;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(75, now);
+        osc.frequency.exponentialRampToValueAtTime(135, now + dur * 0.7);
+        osc.frequency.exponentialRampToValueAtTime(80, now + dur);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      horn() {
+        if (isMuted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [700, 860].forEach(f => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        });
+      }
+    };
+
+    /* ==========================================================================
+       AUDIO CONTROLS
+       ========================================================================== */
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        timeline.value = (audio.currentTime / audio.duration) * 100;
+        lblTime.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+      }
+    });
+
+    audio.addEventListener('play', () => { playBtn.textContent = '⏸'; });
+    audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
+    audio.addEventListener('ended', () => { playBtn.textContent = '▶'; });
+
+    function fmt(s) {
+      if (isNaN(s)) return "00:00";
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m < 10 ? '0' : ''}${m}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    function togglePlayPause() {
+      if (audio.paused) {
+        audio.play().catch(e => console.log(e));
+      } else {
+        audio.pause();
+      }
+    }
+
+    function seekAudio(v) {
+      if (audio.duration) audio.currentTime = (v / 100) * audio.duration;
+    }
+
+    function replayAudio() {
+      audio.currentTime = 0;
+      audio.play().catch(e => console.log(e));
+    }
+
+    function cycleSpeed() {
+      const speeds = [0.8, 1.0, 1.2];
+      const next = (speeds.indexOf(playbackSpeed) + 1) % speeds.length;
+      playbackSpeed = speeds[next];
+      audio.playbackRate = playbackSpeed;
+      document.getElementById('lblSpeed').textContent = playbackSpeed.toFixed(1) + 'x';
+    }
+
+    function toggleAudioMute() {
+      isMuted = !isMuted;
+      audio.muted = isMuted;
+      document.getElementById('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('btnAudioMute').classList.toggle('active', isMuted);
+    }
+
+    /* ==========================================================================
+       QUESTION LOADING & INTERACTION
+       ========================================================================== */
+    function loadQuestion(idx) {
+      currentIdx = idx;
+      const q = QUESTIONS[idx];
+
+      stopMotorbikeAnimation();
+
+      document.getElementById('audioTrackLabel').textContent = q.file;
+      document.getElementById('audioTrackTitle').textContent = q.title;
+      mapImg.src = q.img;
+
+      // Update Header Stepper Pills
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`pill${i}`).classList.toggle('active', i === idx + 1);
+      }
+
+      // Reset Zone & Button Styles
+      resetZoneStyles();
+      hideFeedback();
+
+      // Load & Play Audio
+      audio.src = q.audio;
+      audio.playbackRate = playbackSpeed;
+      audio.currentTime = 0;
+      setTimeout(() => {
+        audio.play().catch(e => console.log("Audio autoplay waiting for user click:", e));
+      }, 200);
+
+      // Restore answered state if user returns to this question
+      if (results[idx]) {
+        renderAnswerState(results[idx].choice, results[idx].isCorrect);
+      }
+    }
+
+    function resetZoneStyles() {
+      zoneA.className = 'map-zone left';
+      zoneB.className = 'map-zone right';
+      btnA.className = 'action-choice-btn';
+      btnB.className = 'action-choice-btn';
+    }
+
+    function handleChoose(choice) {
+      const q = QUESTIONS[currentIdx];
+
+      if (results[currentIdx] && results[currentIdx].isCorrect) {
+        return; // Already scored correctly
+      }
+
+      const isCorrect = (choice === q.correct);
+      results[currentIdx] = { choice, isCorrect };
+
+      renderAnswerState(choice, isCorrect);
+
+      // Chạy xe máy theo đường mũi tên đã vẽ theo âm thanh hướng dẫn
+      runMotorbikeRoute(currentIdx + 1);
+
+      const pill = document.getElementById(`pill${currentIdx + 1}`);
+      const icon = document.getElementById(`icon${currentIdx + 1}`);
+
+      if (isCorrect) {
+        score += 25;
+        correctCount += 1;
+        SFX.correct();
+        triggerConfetti();
+
+        pill.classList.remove('done-wrong');
+        pill.classList.add('done-correct');
+        icon.textContent = '✅';
+
+        showFeedback(true, `🎉 <b>CHÍNH XÁC!</b> Đáp án đúng là <b>MAP ${q.correct}</b>!`);
+      } else {
+        wrongCount += 1;
+        SFX.wrong();
+
+        pill.classList.remove('done-correct');
+        pill.classList.add('done-wrong');
+        icon.textContent = '❌';
+
+        showFeedback(false, `❌ <b>CHƯA ĐÚNG!</b> Đáp án chính xác là <b>MAP ${q.correct}</b>. Hãy nghe lại nhé!`);
+      }
+
+      document.getElementById('lblScore').textContent = score;
+    }
+
+    function renderAnswerState(choice, isCorrect) {
+      const q = QUESTIONS[currentIdx];
+      resetZoneStyles();
+
+      if (q.correct === 'A') {
+        zoneA.classList.add('is-correct');
+        btnA.classList.add('selected-correct');
+      } else {
+        zoneB.classList.add('is-correct');
+        btnB.classList.add('selected-correct');
+      }
+
+      if (!isCorrect) {
+        if (choice === 'A') {
+          zoneA.classList.add('is-wrong');
+          btnA.classList.add('selected-wrong');
+        } else {
+          zoneB.classList.add('is-wrong');
+          btnB.classList.add('selected-wrong');
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, message) {
+      btnA.style.display = 'none';
+      btnB.style.display = 'none';
+
+      feedbackBanner.className = isCorrect ? 'feedback-banner correct' : 'feedback-banner wrong';
+      feedbackText.innerHTML = message;
+
+      if (currentIdx === QUESTIONS.length - 1) {
+        btnNext.textContent = 'Xem kết quả 🏆';
+      } else {
+        btnNext.textContent = 'Câu tiếp theo ➜';
+      }
+    }
+
+    function hideFeedback() {
+      btnA.style.display = 'flex';
+      btnB.style.display = 'flex';
+      feedbackBanner.className = 'feedback-banner';
+    }
+
+    function goToNext() {
+      if (currentIdx < QUESTIONS.length - 1) {
+        loadQuestion(currentIdx + 1);
+      } else {
+        showCompletion();
+      }
+    }
+
+    function switchQuestion(num) {
+      loadQuestion(num - 1);
+    }
+
+    function showCompletion() {
+      audio.pause();
+      document.getElementById('finalScore').textContent = score;
+      document.getElementById('finalCorrect').textContent = `${correctCount} / 4`;
+      document.getElementById('completionModal').classList.add('active');
+      SFX.fanfare();
+      triggerConfetti();
+    }
+
+    function restartAll() {
+      score = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      results = {};
+
+      for (let i = 1; i <= 4; i++) {
+        const p = document.getElementById(`pill${i}`);
+        p.classList.remove('done-correct', 'done-wrong');
+        document.getElementById(`icon${i}`).textContent = '⚪';
+      }
+
+      document.getElementById('lblScore').textContent = '0';
+      document.getElementById('completionModal').classList.remove('active');
+      loadQuestion(0);
+    }
+
+    /* ==========================================================================
+       SCRIPT MODAL CONTROLS (FULL AUDIO DIALOGUE)
+       ========================================================================== */
+    const scriptModal = document.getElementById('scriptModalOverlay');
+    const scriptTitle = document.getElementById('scriptModalTitle');
+    const scriptBody = document.getElementById('scriptModalBody');
+
+    function toggleScriptModal() {
+      if (scriptModal.classList.contains('active')) {
+        closeScriptModal();
+      } else {
+        openScriptModal();
+      }
+    }
+
+    function openScriptModal() {
+      const q = QUESTIONS[currentIdx];
+      scriptTitle.textContent = `Lời Thoại Hội Thoại (Audio Script) - ${q.title} (${q.file})`;
+      
+      scriptBody.innerHTML = q.script.map(line => `
+        <div class="script-line ${line.gender} ${line.highlight ? 'highlight' : ''}">
+          <span class="script-speaker-badge ${line.gender}">${line.speaker}</span>
+          <div class="script-text-content">
+            <div class="script-en">${line.highlight ? '📍 ' : ''}${line.en}</div>
+            <div class="script-vi">${line.vi}</div>
+          </div>
+        </div>
+      `).join('');
+
+      scriptModal.classList.add('active');
+    }
+
+    function closeScriptModal() {
+      scriptModal.classList.remove('active');
+    }
+
+    /* ==========================================================================
+       ANIMATED MOTORBIKE ROUTE SIMULATOR
+       ========================================================================== */
+    const MOTORBIKE_ROUTES = {
+      1: {
+        // Post Office: Map B (Right). Go straight 2 blocks, then turn left. It's on the left.
+        waypoints: [
+          { x: 74.8, y: 92, rot: 0 },
+          { x: 74.8, y: 20, rot: 0, time: 1300 },
+          { x: 74.8, y: 20, rot: -90, time: 300 },
+          { x: 57.0, y: 20, rot: -90, time: 900 }
+        ]
+      },
+      2: {
+        // Bank: Map B (Right). Take a right at the first corner and it's on your right.
+        waypoints: [
+          { x: 74.8, y: 92, rot: 0 },
+          { x: 74.8, y: 56.5, rot: 0, time: 1100 },
+          { x: 74.8, y: 56.5, rot: 90, time: 300 },
+          { x: 93.5, y: 56.5, rot: 90, time: 900 }
+        ]
+      },
+      3: {
+        // Hotel: Map A (Left). Go straight up 2 blocks, turn right at the light.
+        waypoints: [
+          { x: 24.8, y: 92, rot: 0 },
+          { x: 24.8, y: 31, rot: 0, time: 1300 },
+          { x: 24.8, y: 31, rot: 90, time: 300 },
+          { x: 42.5, y: 31, rot: 90, time: 900 }
+        ]
+      },
+      4: {
+        // Bookstore: Map A (Left). First street on left, go through next intersection.
+        waypoints: [
+          { x: 40.8, y: 92, rot: 0 },
+          { x: 40.8, y: 46.5, rot: 0, time: 1100 },
+          { x: 40.8, y: 46.5, rot: -90, time: 300 },
+          { x: 9.0, y: 46.5, rot: -90, time: 1400 }
+        ]
+      }
+    };
+
+    let motorbikeTimer = null;
+
+    function stopMotorbikeAnimation() {
+      if (motorbikeTimer) clearTimeout(motorbikeTimer);
+      const actor = document.getElementById('motorbikeActor');
+      const bubble = document.getElementById('motorbikeBubble');
+      actor.classList.remove('active');
+      bubble.classList.remove('show');
+    }
+
+    function runMotorbikeRoute(qNum) {
+      stopMotorbikeAnimation();
+      const routeData = MOTORBIKE_ROUTES[qNum];
+      if (!routeData) return;
+
+      const actor = document.getElementById('motorbikeActor');
+      const bubble = document.getElementById('motorbikeBubble');
+      const pts = routeData.waypoints;
+
+      // Teleport to initial start point
+      actor.style.transition = 'none';
+      actor.style.left = `${pts[0].x}%`;
+      actor.style.top = `${pts[0].y}%`;
+      actor.style.transform = `rotate(${pts[0].rot}deg)`;
+      actor.classList.add('active');
+
+      // Start engine sound
+      SFX.engineSound(2800);
+
+      // Force layout reflow
+      void actor.offsetHeight;
+
+      let step = 1;
+      function nextStep() {
+        if (step >= pts.length) {
+          bubble.classList.add('show');
+          SFX.horn();
+          return;
+        }
+
+        const p = pts[step];
+        const duration = p.time || 900;
+        actor.style.transition = `left ${duration}ms cubic-bezier(0.25, 1, 0.5, 1), top ${duration}ms cubic-bezier(0.25, 1, 0.5, 1), transform 300ms ease`;
+        actor.style.left = `${p.x}%`;
+        actor.style.top = `${p.y}%`;
+        actor.style.transform = `rotate(${p.rot}deg)`;
+
+        step++;
+        motorbikeTimer = setTimeout(nextStep, duration + 60);
+      }
+
+      motorbikeTimer = setTimeout(nextStep, 180);
+    }
+
+    /* ==========================================================================
+       KEYBOARD SHORTCUTS
+       ========================================================================== */
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key === 'a' || e.key === 'A' || e.key === '1' || e.key === 'ArrowLeft') {
+        handleChoose('A');
+      } else if (e.key === 'b' || e.key === 'B' || e.key === '2' || e.key === 'ArrowRight') {
+        handleChoose('B');
+      } else if (e.key === 'r' || e.key === 'R') {
+        replayAudio();
+      } else if (e.key === 's' || e.key === 'S') {
+        toggleScriptModal();
+      } else if (e.key === 'm' || e.key === 'M') {
+        runMotorbikeRoute(currentIdx + 1);
+      } else if (e.key === 'Escape') {
+        closeScriptModal();
+        if (penActive) togglePenMode();
+      } else if (e.key === 'Enter') {
+        if (feedbackBanner.style.display === 'flex') goToNext();
+      }
+    });
+
+    /* ==========================================================================
+       TEACHER DRAWING TOOL
+       ========================================================================== */
+    const drawCanvas = document.getElementById('drawingCanvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    let penActive = false;
+    let isDrawing = false;
+    let penColor = '#ef4444';
+
+    function resizeCanvas() {
+      drawCanvas.width = window.innerWidth;
+      drawCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function togglePenMode() {
+      penActive = !penActive;
+      if (!penActive) {
+        clearDrawCanvas(); // Khi tắt bút vẽ -> clear sạch những gì đã vẽ luôn!
+      }
+      document.getElementById('btnPen').classList.toggle('active', penActive);
+      drawCanvas.classList.toggle('pen-active', penActive);
+      document.getElementById('drawToolbar').classList.toggle('active', penActive);
+    }
+
+    function setPenColor(c, el) {
+      penColor = c;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function clearDrawCanvas() {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (!penActive) return;
+      isDrawing = true;
+      drawCtx.beginPath();
+      drawCtx.moveTo(e.clientX, e.clientY);
+      drawCtx.strokeStyle = penColor;
+      drawCtx.lineWidth = 4;
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!penActive || !isDrawing) return;
+      drawCtx.lineTo(e.clientX, e.clientY);
+      drawCtx.stroke();
+    });
+
+    window.addEventListener('pointerup', () => { isDrawing = false; });
+
+    /* ==========================================================================
+       FULLSCREEN & CONFETTI
+       ========================================================================== */
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(e => console.log(e));
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let pieces = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function triggerConfetti() {
+      pieces = [];
+      const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+      for (let i = 0; i < 70; i++) {
+        pieces.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.7) * 18,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10
+        });
+      }
+      renderConfetti();
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.45;
+        p.rot += p.vrot;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        cCtx.restore();
+      });
+
+      pieces = pieces.filter(p => p.y < confettiCanvas.height + 20);
+      if (pieces.length > 0) requestAnimationFrame(renderConfetti);
+    }
+
+    /* STARTUP */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadQuestion(0);
+    });
+  </script>
+</body>
+</html>

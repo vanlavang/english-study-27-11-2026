@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORD STRESS MASTER – Grade 12</title>
+    <style>
+        /* CSS VARIABLES & BASE SETUP */
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0284c7;
+            --accent: #0ea5e9;
+            --bg: #f0f9ff;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'UTM Avo', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* HEADER & NAVIGATION */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .header-title h1 { font-size: 1.8rem; margin: 0; }
+        .header-title p { font-size: 1rem; opacity: 0.9; margin: 0; }
+        .tts-status { font-size: 0.85rem; background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 20px; }
+
+        nav { display: flex; flex-wrap: wrap; gap: 10px; }
+        nav button {
+            background: rgba(255,255,255,0.15);
+            border: 2px solid transparent;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        nav button:hover, nav button.active {
+            background: white;
+            color: var(--primary);
+            border: 2px solid white;
+        }
+
+        /* MAIN CONTENT & CARDS */
+        main { padding: 20px; max-width: 1200px; margin: 0 auto; min-height: 80vh; }
+        .section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        h2 { color: var(--primary); margin-bottom: 15px; border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
+        h3 { color: var(--secondary); margin-bottom: 10px; }
+        .vi-trans { color: var(--text-muted); font-style: italic; font-size: 0.95rem; margin-bottom: 10px; }
+
+        /* KEYWORD HIGHLIGHTS */
+        .hl-noun { color: #d97706; font-size: 1.15em; font-weight: 800; text-transform: uppercase; background: #fef3c7; padding: 2px 5px; border-radius: 4px; }
+        .hl-verb { color: #059669; font-size: 1.15em; font-weight: 800; text-transform: uppercase; background: #d1fae5; padding: 2px 5px; border-radius: 4px; }
+        .hl-adj  { color: #2563eb; font-size: 1.15em; font-weight: 800; text-transform: uppercase; background: #dbeafe; padding: 2px 5px; border-radius: 4px; }
+        .hl-rule { color: #e11d48; font-size: 1.1em; font-weight: 800; text-transform: uppercase; text-decoration: underline;}
+        
+        .magic-spell { 
+            background: #fffbeb; color: #b45309; padding: 12px 15px; 
+            border-left: 5px solid #f59e0b; font-size: 1.1rem; font-weight: bold; 
+            margin: 15px 0; border-radius: 4px; display: inline-block;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .exception-alert {
+            background: #fff1f2;
+            color: #be123c;
+            padding: 12px 15px;
+            border-left: 5px solid #e11d48;
+            font-size: 1.05rem;
+            margin: 15px 0;
+            border-radius: 4px;
+            display: block;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .hl-exception {
+            font-weight: 900;
+            color: #9f1239;
+            text-decoration: underline;
+            font-size: 1.1em;
+            background: #ffe4e6;
+            padding: 0 4px;
+            border-radius: 2px;
+        }
+
+        /* MODAL (POPUP) STYLES */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+            padding: 20px;
+        }
+        .modal-content {
+            background: white; border-radius: 12px; width: 100%; max-width: 600px;
+            max-height: 90vh; overflow-y: auto; position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-header {
+            background: var(--primary); color: white; padding: 15px 20px;
+            border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-close {
+            background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; transition: 0.2s;
+        }
+        .modal-close:hover { color: #fca5a5; }
+        .modal-body { padding: 25px; }
+
+        /* SYLLABLE VISUALIZATION */
+        .word-blocks { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; align-items: center; }
+        .syllable {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            background: #e5e7eb;
+            color: var(--text-main);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            border: 2px solid #d1d5db;
+            transition: all 0.3s;
+        }
+        .syllable.stress {
+            background: #fef08a;
+            border-color: #eab308;
+            font-weight: bold;
+            font-size: 1.4rem;
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .syllable.clickable { cursor: pointer; }
+        .syllable.clickable:hover { filter: brightness(0.95); }
+
+        /* BUTTONS & CONTROLS */
+        .btn {
+            background: var(--secondary); color: white; border: none; padding: 12px 20px;
+            border-radius: 8px; cursor: pointer; font-size: 1.05rem; font-weight: bold;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;
+        }
+        .btn:hover { background: var(--primary); transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+        .btn-outline { background: transparent; border: 2px solid var(--secondary); color: var(--secondary); }
+        .btn-outline:hover { background: var(--secondary); color: white; }
+        .btn-success { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .btn-danger { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+        
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+        select, input { padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 1rem; font-family: inherit;}
+
+        /* RULES ACCORDION */
+        .rule-item { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 15px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .rule-header {
+            background: #f9fafb; padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between;
+            font-weight: bold; color: var(--primary); font-size: 1.15rem;
+        }
+        .rule-header:hover { background: #f3f4f6; }
+        .rule-content { padding: 20px; display: none; background: white; border-top: 1px solid #e5e7eb; }
+        .rule-content.open { display: block; }
+        .example-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+        .example-card { background: var(--bg); padding: 15px; border-radius: 8px; border-left: 4px solid var(--secondary); }
+
+        /* QUIZ & EXAM STYLES */
+        .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .quiz-option {
+            background: white; border: 2px solid #e5e7eb; padding: 15px; border-radius: 8px;
+            cursor: pointer; font-size: 1.1rem; text-align: center; transition: all 0.2s; font-family: inherit;
+        }
+        .quiz-option:hover { border-color: var(--secondary); background: #f0f9ff; }
+        .quiz-option.selected { border-color: var(--primary); background: #e0f2fe; font-weight: bold; }
+        .quiz-option.correct-ans { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534 !important; font-weight:bold; }
+        .quiz-option.wrong-ans { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b !important; text-decoration: line-through; }
+        
+        .feedback-box { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-size: 1.1rem; }
+        .feedback-box.correct { background: #dcfce7; border: 1px solid #bbf7d0; display: block; color: #166534; }
+        .feedback-box.wrong { background: #fee2e2; border: 1px solid #fecaca; display: block; color: #991b1b; }
+
+        .test-header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .timer { font-size: 1.5rem; font-weight: bold; font-family: monospace; background: #0f172a; padding: 5px 15px; border-radius: 6px; color: #38bdf8; }
+        .timer.warning { color: #f87171; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+
+        .progress-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+
+        /* UTILITIES */
+        .ipa { font-family: 'Segoe UI', Arial, sans-serif; color: #b91c1c; font-weight: 500; font-size: 1.1rem; letter-spacing: 1px; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; background: #e5e7eb; font-weight: bold; margin-bottom: 5px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .mt-1 { margin-top: 10px; } .mt-2 { margin-top: 20px; } .w-100 { width: 100%; justify-content: center;}
+        .text-center { text-align: center; }
+        
+        /* MATCHING EXERCISE */
+        .match-container { display: flex; gap: 20px; margin-top: 20px; }
+        .match-col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .match-item { padding: 15px; border: 2px solid #ccc; border-radius: 8px; cursor: pointer; background: white; font-size: 1.05rem; }
+        .match-item.active { border-color: var(--secondary); background: #e0f2fe; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="no-print">
+        <div class="header-top">
+            <div class="header-title">
+                <h1>WORD STRESS MASTER</h1>
+                <p>Grade 12 English Phonetics Application</p>
+            </div>
+            <div class="tts-status" id="tts-indicator">🔊 Audio Ready</div>
+        </div>
+        <nav>
+            <button class="nav-btn active" data-target="intro">1. Introduction</button>
+            <button class="nav-btn" data-target="rules">2. Stress Rules</button>
+            <button class="nav-btn" data-target="visualizer">3. Visualizer</button>
+            <button class="nav-btn" data-target="practice">4. Practice Center</button>
+            <button class="nav-btn" data-target="tests">5. Exams</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- MODULE A: INTRODUCTION -->
+        <section id="intro" class="section active">
+            <div class="card">
+                <h2>Module A: Introduction to Word Stress</h2>
+                <div class="vi-trans">Phần giới thiệu về Trọng âm của từ</div>
+                <p>In English, words with more than one syllable have a specific rhythm. We do not pronounce every syllable with the same force. One syllable is pronounced louder, longer, and higher in pitch. This is called <strong>Word Stress</strong> (Trọng âm của từ).</p>
+                
+                <h3 class="mt-2">What is a Syllable? (Âm tiết là gì?)</h3>
+                <p>A syllable is a unit of pronunciation having one vowel sound, with or without surrounding consonants. Number of vowel sounds = Number of syllables.</p>
+                
+                <h3 class="mt-2">How to Recognize Primary Stress</h3>
+                <p>In the dictionary (IPA - International Phonetic Alphabet), primary stress is marked with a high vertical line <strong>/ˈ/</strong> placed <em>immediately before</em> the stressed syllable.</p>
+                
+                <div class="example-card mt-2">
+                    <p>Example: <strong>about</strong></p>
+                    <p class="ipa">/əˈbaʊt/ (2 syllables)</p>
+                    <div class="word-blocks">
+                        <span class="syllable">a</span>
+                        <span class="syllable stress">bout</span>
+                    </div>
+                    <p class="vi-trans mt-1">Stress is on the second syllable. The first syllable /ə/ is unstressed and weak.</p>
+                    <button class="btn btn-outline mt-1" onclick="playAudio('about')">🔊 Listen</button>
+                </div>
+
+                <div class="example-card mt-2">
+                    <p>Example: <strong>education</strong></p>
+                    <p class="ipa">/ˌedʒuˈkeɪʃən/ (4 syllables)</p>
+                    <div class="word-blocks">
+                        <span class="syllable">ed</span>
+                        <span class="syllable">u</span>
+                        <span class="syllable stress">CA</span>
+                        <span class="syllable">tion</span>
+                    </div>
+                    <p class="vi-trans mt-1">Primary stress is on the third syllable. Secondary stress /ˌ/ is on the first.</p>
+                    <button class="btn btn-outline mt-1" onclick="playAudio('education')">🔊 Listen</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE B: WORD STRESS RULES -->
+        <section id="rules" class="section">
+            <div class="card">
+                <h2>Module B: Word Stress Rules & Mini Practice</h2>
+                <p>Nhấn vào <strong>"🎯 Luyện tập bằng Popup"</strong> ở mỗi quy tắc để làm 10 câu thực hành chuyên sâu nhằm ghi nhớ Thần chú ngay lập tức!</p>
+                
+                <div id="rules-container" class="mt-2"></div>
+            </div>
+        </section>
+
+        <!-- MODULE C: INTERACTIVE VISUALIZER -->
+        <section id="visualizer" class="section">
+            <div class="card">
+                <h2>Module C: Interactive Stress Visualizer</h2>
+                <p>Select a word to analyze its syllable structure and primary stress.</p>
+                
+                <div class="controls mt-2">
+                    <select id="vis-word-select"></select>
+                    <button class="btn" onclick="visualizeSelectedWord()">Analyze</button>
+                    <button class="btn btn-outline" id="vis-hide-btn" onclick="toggleVisAnswer()">Hide/Reveal Stress</button>
+                </div>
+
+                <div id="vis-display" class="mt-2 p-3" style="display:none; border: 2px solid var(--secondary); border-radius: 8px; padding: 20px;">
+                    <h3 id="vis-word" style="font-size: 2rem; margin-bottom: 5px;"></h3>
+                    <p class="ipa" id="vis-ipa"></p>
+                    <p class="vi-trans" id="vis-vi"></p>
+                    <div class="word-blocks mt-2" id="vis-blocks"></div>
+                    <div class="mt-2">
+                        <button class="btn btn-success" onclick="playAudio(document.getElementById('vis-word').innerText)">🔊 Listen</button>
+                        <select id="vis-speed" class="btn btn-outline">
+                            <option value="1">1.0x (Normal)</option>
+                            <option value="0.7">0.7x (Slow)</option>
+                        </select>
+                    </div>
+                    <div class="mt-2" style="background: #f3f4f6; padding: 10px; border-radius: 6px;">
+                        <strong>Example:</strong> <span id="vis-example"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE D: PRACTICE CENTER -->
+        <section id="practice" class="section">
+            <div class="card">
+                <h2>Module D: Practice Center</h2>
+                <p>Choose an exercise type to practice your skills.</p>
+                <div class="controls">
+                    <button class="btn" onclick="startPractice(1)">1. Identify Syllable</button>
+                    <button class="btn" onclick="startPractice(2)">2. Choose Pattern</button>
+                    <button class="btn" onclick="startPractice(3)">3. Different Stress</button>
+                    <button class="btn" onclick="startPractice(4)">4. Noun-Verb Contrast</button>
+                </div>
+
+                <div id="practice-area" class="mt-2" style="display:none; border-top: 2px solid #eee; padding-top: 20px;">
+                    <h3 id="prac-title"></h3>
+                    <div id="prac-content"></div>
+                    <div id="prac-feedback" class="feedback-box"></div>
+                    <button class="btn mt-2" id="prac-next-btn" style="display:none;" onclick="nextPractice()">Next Question</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE E & G: EXAMS (Mini / Final) -->
+        <section id="tests" class="section">
+            <div class="card" id="test-menu">
+                <h2>Module G: Exams & Assessments</h2>
+                <p>Test your knowledge with randomized questions from the 120-question Grade 12 bank.</p>
+                
+                <div class="quiz-grid mt-2">
+                    <div class="card" style="border: 1px solid var(--secondary); margin: 0;">
+                        <h3>Mini Test</h3>
+                        <p>20 Questions | 10 Minutes</p>
+                        <button class="btn w-100 mt-1" onclick="startTest('mini')">Start Mini Test</button>
+                    </div>
+                    <div class="card" style="border: 1px solid var(--primary); margin: 0;">
+                        <h3>Final Exam</h3>
+                        <p>40 Questions | 25 Minutes</p>
+                        <button class="btn w-100 mt-1" onclick="startTest('final')">Start Final Exam</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="test-active" style="display:none;">
+                <div class="test-header">
+                    <div>
+                        <h3 style="color: white; margin: 0;" id="test-title">Mini Test</h3>
+                        <div id="test-progress-text">Question 1 of 20</div>
+                    </div>
+                    <div class="timer" id="test-timer">10:00</div>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="test-progress-bar"></div></div>
+                <div id="test-question-area">
+                    <h3 id="tq-text" style="font-size: 1.3rem;"></h3>
+                    <div class="quiz-grid mt-2" id="tq-options"></div>
+                </div>
+                <div class="flex-between mt-2 pt-2" style="border-top: 1px solid #eee;">
+                    <button class="btn btn-outline" id="btn-prev" onclick="testNav(-1)">Previous</button>
+                    <button class="btn btn-danger" onclick="confirmEndTest()">End Test</button>
+                    <button class="btn" id="btn-next" onclick="testNav(1)">Next</button>
+                </div>
+            </div>
+
+            <div class="card" id="test-results" style="display:none;">
+                <h2>Test Results</h2>
+                <div style="font-size: 3rem; text-align: center; color: var(--primary); font-weight: bold;" id="res-score">80%</div>
+                <div class="text-center vi-trans">Score: <span id="res-correct">16</span> / <span id="res-total">20</span> correct</div>
+                <div class="controls justify-center mt-2">
+                    <button class="btn" onclick="reviewTest()">Review Answers</button>
+                    <button class="btn btn-outline" onclick="document.getElementById('test-results').style.display='none'; document.getElementById('test-menu').style.display='block';">Back to Menu</button>
+                </div>
+                <div id="review-area" class="mt-2" style="display:none;"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL POPUP FOR RULE PRACTICE -->
+    <div id="rule-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" style="margin:0;">Luyện tập Quy tắc</h3>
+                <button class="modal-close" onclick="closeRuleModal()">✖</button>
+            </div>
+            <div class="modal-body">
+                <div class="progress-bar"><div class="progress-fill" id="modal-progress"></div></div>
+                <div id="modal-q-text" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 20px; color: var(--text-main);">Question here</div>
+                <div class="quiz-grid" id="modal-opts" style="margin-bottom: 20px;"></div>
+                <div id="modal-feedback" class="feedback-box"></div>
+                <button id="modal-next-btn" class="btn btn-primary w-100 mt-2" style="display:none; padding: 15px; font-size: 1.15rem;" onclick="nextModalQuestion()">Tiếp tục ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================
+           DATA STRUCTURES WITH 10 QS PER RULE
+           ========================================= */
+        const rulesData = [
+            {
+                id: 1, title: "Rule 1: Two-syllable nouns",
+                eng: "Many common two-syllable <span class='hl-noun'>nouns</span> are stressed on the first syllable.",
+                vi: "Phần lớn <span class='hl-noun'>danh từ</span> có 2 âm tiết có trọng âm rơi vào âm tiết thứ nhất.",
+                spell: "✨ Thần chú: Danh - Tính 1, Động 2",
+                exceptions: "Tuy là danh từ nhưng nhấn âm 2: <span class='hl-exception'>maCHINE</span>, <span class='hl-exception'>hoTEL</span>, <span class='hl-exception'>poLICE</span>, <span class='hl-exception'>guiTAR</span>.",
+                examples: [
+                    { w: "table", ipa: "/ˈteɪbəl/", s: ["ta", "ble"], stress: 0 },
+                    { w: "student", ipa: "/ˈstjuːdənt/", s: ["stu", "dent"], stress: 0 },
+                    { w: "teacher", ipa: "/ˈtiːtʃər/", s: ["tea", "cher"], stress: 0 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của từ 'teacher' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Vì 'teacher' là danh từ 2 âm tiết -> Nhấn âm 1." },
+                    { q: "Từ 'student' có trọng âm rơi vào đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "'student' là danh từ 2 âm tiết -> Nhấn âm 1." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["table", "picture", "police"], ans: 2, exp: "'police' là ngoại lệ (nhấn âm 2), 2 từ kia nhấn âm 1." },
+                    { q: "Trọng âm của từ ngoại lệ 'machine' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Từ mượn tiếng Pháp kết thúc bằng 'ine' thường nhấn âm 2: maCHINE." },
+                    { q: "Trọng âm của từ 'hotel' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "hoTEL là ngoại lệ danh từ 2 âm tiết nhấn âm 2." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["window", "guitar", "money"], ans: 1, exp: "'guitar' nhấn âm 2 (ngoại lệ), còn lại nhấn âm 1." },
+                    { q: "Trọng âm của từ 'father' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Danh từ 2 âm tiết thông thường -> Nhấn âm 1." },
+                    { q: "Trọng âm của từ 'water' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Danh từ 2 âm tiết thông thường -> Nhấn âm 1." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["doctor", "machine", "garden"], ans: 1, exp: "'machine' nhấn âm 2 (ngoại lệ), còn lại nhấn âm 1." },
+                    { q: "Theo quy tắc, phần lớn danh từ 2 âm tiết nhấn trọng âm thứ mấy?", opts: ["Thứ nhất", "Thứ hai"], ans: 0, exp: "Thần chú: Danh - Tính 1, Động 2." }
+                ]
+            },
+            {
+                id: 2, title: "Rule 2: Two-syllable adjectives",
+                eng: "Many common two-syllable <span class='hl-adj'>adjectives</span> are stressed on the first syllable.",
+                vi: "Phần lớn <span class='hl-adj'>tính từ</span> có 2 âm tiết có trọng âm rơi vào âm tiết thứ nhất.",
+                spell: "✨ Thần chú: Danh - Tính 1, Động 2",
+                exceptions: "Tính từ bắt đầu bằng 'a' thường nhấn âm 2: <span class='hl-exception'>aLONE</span>, <span class='hl-exception'>aSLEEP</span>, <span class='hl-exception'>aWAKE</span>.",
+                examples: [
+                    { w: "happy", ipa: "/ˈhæpi/", s: ["hap", "py"], stress: 0 },
+                    { w: "clever", ipa: "/ˈklevər/", s: ["cle", "ver"], stress: 0 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của từ 'happy' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Tính từ 2 âm tiết thông thường -> Nhấn âm 1." },
+                    { q: "Từ 'clever' có trọng âm rơi vào đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Tính từ 2 âm tiết thông thường -> Nhấn âm 1." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["quiet", "alone", "busy"], ans: 1, exp: "'alone' bắt đầu bằng 'a-' nên nhấn âm 2 (ngoại lệ)." },
+                    { q: "Trọng âm của từ 'asleep' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Từ bắt đầu bằng 'a-' -> aSLEEP nhấn âm 2." },
+                    { q: "Trọng âm của từ 'awake' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Từ bắt đầu bằng 'a-' -> aWAKE nhấn âm 2." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["heavy", "easy", "alive"], ans: 2, exp: "'alive' bắt đầu bằng 'a-' nên nhấn âm 2." },
+                    { q: "Trọng âm của từ 'heavy' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Tính từ 2 âm tiết thông thường -> Nhấn âm 1." },
+                    { q: "Trọng âm của từ 'busy' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Tính từ 2 âm tiết thông thường -> Nhấn âm 1." },
+                    { q: "Đa số tính từ 2 âm tiết nhấn trọng âm ở âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Thần chú: Danh - Tính 1." },
+                    { q: "Từ 'alive' nhấn âm mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Ngoại lệ: aLIVE nhấn âm 2." }
+                ]
+            },
+            {
+                id: 3, title: "Rule 3: Two-syllable verbs",
+                eng: "Many common two-syllable <span class='hl-verb'>verbs</span> are stressed on the second syllable.",
+                vi: "Phần lớn <span class='hl-verb'>động từ</span> có 2 âm tiết có trọng âm rơi vào âm tiết thứ hai.",
+                spell: "✨ Thần chú: Danh - Tính 1, Động 2",
+                exceptions: "Động từ kết thúc là âm nhẹ (er, en, ow) thường kéo trọng âm về âm 1: <span class='hl-exception'>OFfer</span>, <span class='hl-exception'>HAPpen</span>, <span class='hl-exception'>ANswer</span>, <span class='hl-exception'>ENter</span>, <span class='hl-exception'>FOllow</span>.",
+                examples: [
+                    { w: "begin", ipa: "/bɪˈɡɪn/", s: ["be", "gin"], stress: 1 },
+                    { w: "decide", ipa: "/dɪˈsaɪd/", s: ["de", "cide"], stress: 1 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của từ 'decide' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Động từ 2 âm tiết -> Nhấn âm 2." },
+                    { q: "Từ 'begin' có trọng âm rơi vào đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Động từ 2 âm tiết -> Nhấn âm 2." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["forget", "happen", "enjoy"], ans: 1, exp: "'happen' chứa đuôi nhẹ -en nên kéo trọng âm về âm 1." },
+                    { q: "Trọng âm của từ 'offer' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Đuôi -er nhẹ nên OFfer nhấn âm 1." },
+                    { q: "Tại sao 'listen' lại nhấn âm 1 thay vì âm 2?", opts: ["Vì nó là danh từ", "Vì âm đuôi -en là âm nhẹ"], ans: 1, exp: "Các đuôi -er, -en, -ow là âm tiết nhẹ, không nhận trọng âm." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["arrive", "relax", "answer"], ans: 2, exp: "'answer' là ngoại lệ nhấn âm 1, còn lại động từ nhấn âm 2." },
+                    { q: "Trọng âm của từ 'enjoy' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Động từ 2 âm tiết -> Nhấn âm 2." },
+                    { q: "Trọng âm của từ 'open' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Đuôi -en nhẹ -> O-pen nhấn âm 1." },
+                    { q: "Tìm từ có trọng âm KHÁC với các từ còn lại:", opts: ["enter", "follow", "decide"], ans: 2, exp: "'decide' động từ chuẩn nhấn âm 2, hai từ kia chứa đuôi nhẹ nên nhấn âm 1." },
+                    { q: "Theo quy tắc, phần lớn động từ 2 âm tiết nhấn trọng âm thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Thần chú: Danh - Tính 1, Động 2." }
+                ]
+            },
+            {
+                id: 4, title: "Rule 4: Noun–verb stress pairs",
+                eng: "Some words change stress based on grammatical category. <span class='hl-noun'>Nouns</span> on 1st, <span class='hl-verb'>Verbs</span> on 2nd.",
+                vi: "Một số từ thay đổi trọng âm theo từ loại: <span class='hl-noun'>Danh từ</span> âm 1, <span class='hl-verb'>Động từ</span> âm 2.",
+                spell: "✨ Thần chú: Tiến Danh, Lùi Động (Tiến lên âm 1 là Danh, lùi xuống âm 2 là Động)",
+                exceptions: "Từ 'control' và 'reply' luôn nhấn âm 2 dù là Danh hay Động: <span class='hl-exception'>conTROL</span>, <span class='hl-exception'>rePLY</span>.",
+                examples: [
+                    { w: "record (noun)", ipa: "/ˈrekɔːrd/", s: ["re", "cord"], stress: 0 },
+                    { w: "record (verb)", ipa: "/rɪˈkɔːrd/", s: ["re", "cord"], stress: 1 }
+                ],
+                quiz: [
+                    { q: "Trong câu: 'I will record this song', từ 'record' mang trọng âm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Trong câu này 'record' là động từ (ghi âm) -> Nhấn âm 2." },
+                    { q: "Trong câu: 'He set a new world record', từ 'record' mang trọng âm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Ở đây 'record' là danh từ (kỷ lục) -> Nhấn âm 1." },
+                    { q: "Từ 'control' đóng vai trò là Danh từ thì nhấn âm mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Ngoại lệ: 'control' luôn nhấn âm 2 dù là Noun hay Verb." },
+                    { q: "Chọn từ có trọng âm khác:", opts: ["preSENT (verb)", "perMIT (verb)", "OBject (noun)"], ans: 2, exp: "Danh từ nhấn âm 1, Động từ nhấn âm 2." },
+                    { q: "Trọng âm của 'suspect' (kẻ tình nghi - danh từ) nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Danh từ -> Nhấn âm 1 (SUS-pect)." },
+                    { q: "Trọng âm của 'suspect' (nghi ngờ - động từ) nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Động từ -> Nhấn âm 2 (sus-PECT)." },
+                    { q: "Chọn từ có trọng âm khác:", opts: ["conflict (noun)", "desert (noun)", "increase (verb)"], ans: 2, exp: "increase là động từ nhấn âm 2, 2 từ kia là danh từ âm 1." },
+                    { q: "Trong câu 'They rebel against the king', 'rebel' nhấn âm mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "rebel ở đây là động từ (nổi loạn) -> Nhấn âm 2." },
+                    { q: "Trong câu 'He is a rebel', 'rebel' nhấn âm mấy?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "rebel ở đây là danh từ (kẻ nổi loạn) -> Nhấn âm 1." },
+                    { q: "Từ 'reply' đóng vai trò là Danh từ thì nhấn âm mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Ngoại lệ: 'reply' luôn nhấn âm 2." }
+                ]
+            },
+            {
+                id: 5, title: "Rule 5: Words ending in -tion and -sion",
+                eng: "Words ending in -tion or -sion have primary stress on the syllable <span class='hl-rule'>IMMEDIATELY BEFORE</span> the suffix.",
+                vi: "Từ tận cùng bằng -tion / -sion có trọng âm rơi vào âm tiết <span class='hl-rule'>NGAY TRƯỚC NÓ</span>.",
+                spell: "✨ Thần chú: Thấy TION, SION - Nhấn ngay đằng trước",
+                exceptions: "Chú ý kẻo nhầm vị trí âm tiết: <span class='hl-exception'>TElevision</span> (có thể nhấn âm 1 hoặc 3).",
+                examples: [
+                    { w: "education", ipa: "/ˌedʒuˈkeɪʃən/", s: ["ed", "u", "ca", "tion"], stress: 2 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'pollution' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "pol-LU-tion (Ngay trước đuôi tion)." },
+                    { q: "Từ 'education' có trọng âm rơi vào âm tiết thứ mấy?", opts: ["Âm 2", "Âm 3", "Âm 4"], ans: 1, exp: "e-du-CA-tion -> Âm 3." },
+                    { q: "Từ nào sau đây có trọng âm khác?", opts: ["education", "television", "information"], ans: 1, exp: "television nhấn âm 1 (hoặc 3), còn lại nhấn ngay trước -tion (âm 3)." },
+                    { q: "Trọng âm của 'decision' nằm ở đâu?", opts: ["de-", "-ci-", "-sion"], ans: 1, exp: "de-CI-sion -> Ngay trước đuôi sion." },
+                    { q: "Trọng âm của 'question' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "QUES-tion -> Ngay trước đuôi tion là âm đầu tiên." },
+                    { q: "Tìm từ có trọng âm khác:", opts: ["tradition", "condition", "solution", "preparation"], ans: 3, exp: "preparation nhấn âm 3, các từ còn lại nhấn âm 2." },
+                    { q: "Trọng âm của 'attention' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "at-TEN-tion -> Âm 2." },
+                    { q: "Trọng âm của 'information' rơi vào âm tiết nào?", opts: ["Âm 2", "Âm 3", "Âm 4"], ans: 1, exp: "in-for-MA-tion -> Âm 3." },
+                    { q: "Quy tắc cho đuôi -tion / -sion là gì?", opts: ["Nhấn vào chính nó", "Nhấn vào âm ngay trước nó"], ans: 1, exp: "Thần chú: Thấy TION, SION - Nhấn ngay đằng trước." },
+                    { q: "Trọng âm của 'television' (chuẩn Anh-Anh phổ thông) thường nhấn âm mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 0, exp: "Ngoại lệ: TE-le-vi-sion nhấn âm 1." }
+                ]
+            },
+            {
+                id: 6, title: "Rule 6: Words ending in -ic",
+                eng: "Many words ending in -ic have stress on the syllable <span class='hl-rule'>immediately before</span> -ic.",
+                vi: "Từ tận cùng bằng -ic có trọng âm rơi vào âm tiết <span class='hl-rule'>NGAY TRƯỚC NÓ</span>.",
+                spell: "✨ Thần chú: Đuôi IC - Nhấn liền trước nó",
+                exceptions: "Ngoại lệ 'phản chủ' nhấn âm 1: <span class='hl-exception'>CAtholic</span>, <span class='hl-exception'>LUHnatic</span>, <span class='hl-exception'>ARabic</span>, <span class='hl-exception'>POlitics</span>.",
+                examples: [
+                    { w: "economic", ipa: "/ˌiːkəˈnɒmɪk/", s: ["e", "co", "no", "mic"], stress: 2 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'economic' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "e-co-NO-mic -> Ngay trước đuôi ic." },
+                    { q: "Trọng âm của 'scientific' rơi vào âm tiết thứ mấy?", opts: ["Âm 2", "Âm 3"], ans: 1, exp: "sci-en-TI-fic -> Âm 3." },
+                    { q: "Từ nào sau đây là ngoại lệ của quy tắc đuôi -ic (nhấn âm 1 thay vì liền trước)?", opts: ["dramatic", "catholic", "historic"], ans: 1, exp: "CA-tho-lic là ngoại lệ nhấn âm 1." },
+                    { q: "Trọng âm của 'dramatic' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "dra-MA-tic -> Âm 2." },
+                    { q: "Trọng âm của 'politics' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 0, exp: "PO-li-tics là ngoại lệ nhấn âm 1." },
+                    { q: "Tìm từ có trọng âm khác:", opts: ["allergic", "specific", "lunatic"], ans: 2, exp: "lunatic (âm 1 - ngoại lệ), 2 từ kia nhấn âm 2 (trước ic)." },
+                    { q: "Trọng âm của 'historic' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "his-TO-ric -> Âm 2." },
+                    { q: "Trọng âm của 'Arabic' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "A-ra-bic là ngoại lệ nhấn âm 1." },
+                    { q: "Đuôi -ic làm trọng âm rơi vào đâu?", opts: ["Âm tiết chứa đuôi đó", "Âm tiết ngay trước nó"], ans: 1, exp: "Thần chú: Đuôi IC - Nhấn liền trước nó." },
+                    { q: "Từ 'mechanic' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "me-CHA-nic -> Âm 2." }
+                ]
+            },
+            {
+                id: 7, title: "Rule 7: Words ending in -ity",
+                eng: "Many words ending in -ity have stress on the syllable <span class='hl-rule'>immediately before</span> the suffix.",
+                vi: "Từ tận cùng bằng -ity có trọng âm rơi vào âm tiết <span class='hl-rule'>NGAY TRƯỚC NÓ</span>.",
+                spell: "✨ Thần chú: Đuôi ITY - Dịch lùi 1 âm",
+                exceptions: "",
+                examples: [
+                    { w: "ability", ipa: "/əˈbɪləti/", s: ["a", "bil", "i", "ty"], stress: 1 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'ability' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "a-BI-li-ty -> Ngay trước đuôi ity." },
+                    { q: "Từ 'activity' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "ac-TI-vi-ty -> Âm 2." },
+                    { q: "Từ nào có trọng âm khác?", opts: ["activity", "community", "difficulty"], ans: 2, exp: "difficulty nhấn âm 1 (từ gốc difficult), 2 từ kia nhấn âm 2 theo quy tắc ity." },
+                    { q: "Từ 'majority' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "ma-JO-ri-ty -> Âm 2." },
+                    { q: "Trọng âm của 'priority' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "pri-O-ri-ty -> Âm 2." },
+                    { q: "Trọng âm của 'electricity' nằm ở đâu?", opts: ["Âm 2", "Âm 3", "Âm 4"], ans: 1, exp: "e-lec-TRI-ci-ty -> Âm 3." },
+                    { q: "Trọng âm của 'minority' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "mi-NO-ri-ty -> Âm 2." },
+                    { q: "Trọng âm của 'reality' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "re-A-li-ty -> Âm 2." },
+                    { q: "Trọng âm của 'quality' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "QUA-li-ty -> Ngay trước ity." },
+                    { q: "Trọng âm của 'charity' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "CHA-ri-ty -> Ngay trước ity." }
+                ]
+            },
+            {
+                id: 8, title: "Rule 8: Words ending in -ious / -eous",
+                eng: "Words ending in these suffixes usually have stress on the syllable <span class='hl-rule'>right before</span> the suffix.",
+                vi: "Trọng âm rơi vào âm tiết <span class='hl-rule'>NGAY TRƯỚC</span> đuôi -ious / -eous.",
+                spell: "✨ Thần chú: IOUS, EOUS - Trọng âm kề sát trước",
+                exceptions: "",
+                examples: [
+                    { w: "delicious", ipa: "/dɪˈlɪʃəs/", s: ["de", "li", "cious"], stress: 1 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'delicious' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "de-LI-cious -> Ngay trước -ious." },
+                    { q: "Từ 'courageous' nhấn trọng âm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "cou-RA-geous -> Ngay trước -eous." },
+                    { q: "Từ nào có trọng âm rơi vào âm tiết đầu tiên?", opts: ["mysterious", "courageous", "obvious"], ans: 2, exp: "OB-vi-ous -> Ngay trước -ious là âm 1." },
+                    { q: "Trọng âm của 'mysterious' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "mys-TE-ri-ous -> Ngay trước -ious." },
+                    { q: "Trọng âm của 'ambitious' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "am-BI-tious -> Ngay trước -ious." },
+                    { q: "Từ 'previous' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "PRE-vi-ous -> Âm 1." },
+                    { q: "Từ 'curious' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "CU-ri-ous -> Âm 1." },
+                    { q: "Từ 'furious' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "FU-ri-ous -> Âm 1." },
+                    { q: "Từ 'glorious' nhấn âm thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "GLO-ri-ous -> Âm 1." },
+                    { q: "Đuôi -ious / -eous quy định trọng âm rơi vào đâu?", opts: ["Vào chính nó", "Vào âm ngay trước nó"], ans: 1, exp: "Thần chú: IOUS, EOUS - Trọng âm kề sát trước." }
+                ]
+            },
+            {
+                id: 9, title: "Rule 9: Compound Nouns",
+                eng: "Compound nouns usually have primary stress on the <span class='hl-rule'>FIRST</span> element.",
+                vi: "<span class='hl-noun'>Danh từ ghép</span> thường có trọng âm rơi vào từ <span class='hl-rule'>ĐẦU TIÊN</span>.",
+                spell: "✨ Thần chú: Danh từ ghép - Nhấn ngay âm 1",
+                exceptions: "Danh từ ghép nhấn âm 1, nhưng TÍNH TỪ GHÉP hoặc ĐỘNG TỪ GHÉP thường nhấn âm 2: <span class='hl-exception'>bad-TEMpered</span>, <span class='hl-exception'>underSTAND</span>.",
+                examples: [
+                    { w: "greenhouse", ipa: "/ˈɡriːnhaʊs/", s: ["green", "house"], stress: 0 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'greenhouse' rơi vào từ nào?", opts: ["green", "house"], ans: 0, exp: "Danh từ ghép (green + house) -> Nhấn từ đầu tiên." },
+                    { q: "Từ 'toothbrush' nhấn trọng âm ở đâu?", opts: ["tooth", "brush"], ans: 0, exp: "Danh từ ghép -> Nhấn từ đầu tiên." },
+                    { q: "Từ nào có trọng âm khác loại so với các từ còn lại?", opts: ["airport", "football", "understand"], ans: 2, exp: "understand là động từ ghép nhấn âm 3, còn lại là danh từ ghép nhấn âm 1." },
+                    { q: "Trọng âm của 'postman' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Danh từ ghép -> Nhấn từ đầu tiên." },
+                    { q: "Trọng âm của 'blackboard' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Danh từ ghép -> Nhấn từ đầu tiên." },
+                    { q: "Trọng âm của 'waterfall' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 0, exp: "Danh từ ghép -> Nhấn từ đầu tiên." },
+                    { q: "Trọng âm của 'notebook' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Danh từ ghép -> Nhấn từ đầu tiên." },
+                    { q: "Động từ ghép 'overcome' nhấn trọng âm ở đâu?", opts: ["o", "ver", "come"], ans: 2, exp: "Động từ ghép thường nhấn vào từ gốc phía sau (o-ver-COME)." },
+                    { q: "Tính từ ghép 'bad-tempered' nhấn trọng âm ở đâu?", opts: ["bad", "tem", "pered"], ans: 1, exp: "Tính từ ghép ngoại lệ thường nhấn từ thứ 2 (bad-TEM-pered)." },
+                    { q: "Quy tắc chung cho Danh từ ghép là gì?", opts: ["Nhấn từ đầu tiên", "Nhấn từ thứ hai"], ans: 0, exp: "Thần chú: Danh từ ghép - Nhấn ngay âm 1." }
+                ]
+            },
+            {
+                id: 10, title: "Rule 10: Prefixes and Suffixes that do NOT change stress",
+                eng: "Common prefixes (un, re, dis) and suffixes (ful, less, ment, ness) usually do <span class='hl-rule'>NOT change</span> the original word's stress.",
+                vi: "Các tiền tố và hậu tố thông dụng thường <span class='hl-rule'>KHÔNG LÀM THAY ĐỔI</span> trọng âm của từ gốc.",
+                spell: "✨ Thần chú: Tiền tố, Hậu tố - Vô hại không đổi",
+                exceptions: "",
+                examples: [
+                    { w: "unhappy", ipa: "/ʌnˈhæpi/", s: ["un", "hap", "py"], stress: 1 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'unhappy' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "Từ gốc 'happy' nhấn âm 1. Thêm 'un-' không đổi -> un-HAP-py (âm 2)." },
+                    { q: "Trọng âm của 'careless' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Từ gốc 'care'. Thêm '-less' không nhận trọng âm -> CARE-less (âm 1)." },
+                    { q: "Từ nào có trọng âm khác?", opts: ["careless", "enjoyment", "useful"], ans: 1, exp: "enjoyment nhấn âm 2 (từ gốc enjoy), 2 từ kia nhấn âm 1." },
+                    { q: "Trọng âm của 'dislike' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Từ gốc 'like'. Tiền tố 'dis-' không nhận trọng âm -> dis-LIKE." },
+                    { q: "Trọng âm của 'rewrite' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Từ gốc 'write'. Tiền tố 're-' không nhận trọng âm -> re-WRITE." },
+                    { q: "Trọng âm của 'impossible' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "Từ gốc 'possible' (âm 1). Thêm 'im-' -> im-POS-si-ble (âm 2)." },
+                    { q: "Trọng âm của 'irregular' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "Từ gốc 'regular' (âm 1). Thêm 'ir-' -> ir-RE-gu-lar (âm 2)." },
+                    { q: "Trọng âm của 'kindness' nằm ở đâu?", opts: ["Âm 1", "Âm 2"], ans: 0, exp: "Đuôi '-ness' không nhận trọng âm -> KIND-ness (âm 1)." },
+                    { q: "Trọng âm của 'beautiful' nằm ở đâu?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 0, exp: "Từ gốc 'beauty' (âm 1). Đuôi '-ful' không đổi -> BEAU-ti-ful (âm 1)." },
+                    { q: "Quy tắc của các tiền tố/hậu tố thông thường (như un-, -ment) là gì?", opts: ["Làm đổi trọng âm", "Không làm đổi trọng âm"], ans: 1, exp: "Thần chú: Tiền tố, Hậu tố - Vô hại không đổi." }
+                ]
+            },
+            {
+                id: 11, title: "Rule 11: Exceptions & Lexical Learning",
+                eng: "Always verify with a dictionary. Many common words violate tendencies.",
+                vi: "Luôn kiểm tra từ điển. Nhiều từ thông dụng không theo quy tắc.",
+                spell: "✨ Thần chú cuối cùng: Quy tắc chỉ là tương đối, học từ vựng mới là chân lý!",
+                exceptions: "Các từ vay mượn hoặc đuôi đặc biệt (-ee, -eer, -oo, -oon, -ese) THƯỜNG TỰ NHẤN TRỌNG ÂM VÀO CHÍNH NÓ: <span class='hl-exception'>deGREE</span>, <span class='hl-exception'>volunTEER</span>, <span class='hl-exception'>bamBOO</span>, <span class='hl-exception'>afterNOON</span>, <span class='hl-exception'>vietnamESE</span>.",
+                examples: [
+                    { w: "committee", ipa: "/kəˈmɪti/", s: ["com", "mit", "tee"], stress: 1 }
+                ],
+                quiz: [
+                    { q: "Trọng âm của 'committee' rơi vào âm tiết nào?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 1, exp: "Ngoại lệ đuôi -ee không nhấn vào nó -> com-MIT-tee (âm 2)." },
+                    { q: "Các từ có đuôi -ee, -eer thường nhấn trọng âm ở đâu?", opts: ["Âm trước nó", "Âm đó luôn"], ans: 1, exp: "Đa số đuôi -ee, -eer sẽ TỰ NHẬN trọng âm (Ví dụ: engiNEER)." },
+                    { q: "Trọng âm của 'volunteer' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "Đuôi -eer -> vo-lun-TEER (âm 3)." },
+                    { q: "Trọng âm của 'degree' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Đuôi -ee -> de-GREE (âm 2)." },
+                    { q: "Trọng âm của 'bamboo' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2"], ans: 1, exp: "Đuôi -oo -> bam-BOO (âm 2)." },
+                    { q: "Trọng âm của 'afternoon' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "Đuôi -oon -> af-ter-NOON (âm 3)." },
+                    { q: "Trọng âm của 'guarantee' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "Đuôi -ee -> gua-ran-TEE (âm 3)." },
+                    { q: "Trọng âm của 'employee' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "Đuôi -ee -> em-ploy-EE (âm 3)." },
+                    { q: "Trọng âm của 'referee' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "Đuôi -ee -> re-fe-REE (âm 3)." },
+                    { q: "Trọng âm của 'kangaroo' rơi vào âm tiết thứ mấy?", opts: ["Âm 1", "Âm 2", "Âm 3"], ans: 2, exp: "Đuôi -oo -> kan-ga-ROO (âm 3)." }
+                ]
+            }
+        ];
+
+        let modalState = { ruleId: 0, qs: [], curIdx: 0, score: 0 };
+
+        function toggleRulePractice(ruleId) {
+            let rule = rulesData.find(r => r.id === ruleId);
+            modalState.ruleId = ruleId;
+            modalState.qs = rule.quiz; 
+            modalState.curIdx = 0;
+            modalState.score = 0;
+            
+            document.getElementById('modal-title').innerText = "Thực hành: " + rule.title.split(':')[0];
+            document.getElementById('rule-modal').style.display = 'flex';
+            renderModalQuestion();
+        }
+
+        function renderModalQuestion() {
+            let q = modalState.qs[modalState.curIdx];
+            document.getElementById('modal-progress').style.width = `${((modalState.curIdx) / modalState.qs.length) * 100}%`;
+            document.getElementById('modal-q-text').innerHTML = `Câu ${modalState.curIdx + 1}/${modalState.qs.length}: ${q.q}`;
+            
+            let html = '';
+            q.opts.forEach((opt, idx) => {
+                html += `<button class="quiz-option" onclick="checkModalAns(${idx}, ${q.ans}, this)">${opt}</button>`;
+            });
+            document.getElementById('modal-opts').innerHTML = html;
+            document.getElementById('modal-feedback').style.display = 'none';
+            document.getElementById('modal-next-btn').style.display = 'none';
+            document.getElementById('modal-next-btn').innerText = (modalState.curIdx === modalState.qs.length - 1) ? "Xem kết quả 🏆" : "Tiếp tục ➡";
+        }
+
+        function checkModalAns(optIdx, correctIdx, btnEl) {
+            const btns = document.getElementById('modal-opts').querySelectorAll('.quiz-option');
+            btns.forEach(b => b.style.pointerEvents = 'none');
+            
+            let isCorrect = (optIdx === correctIdx);
+            if(isCorrect) {
+                btnEl.classList.add('correct-ans');
+                modalState.score++;
+            } else {
+                btnEl.classList.add('wrong-ans');
+                btns[correctIdx].classList.add('correct-ans');
+            }
+            
+            let fb = document.getElementById('modal-feedback');
+            fb.style.display = 'block';
+            fb.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+            
+            let exp = modalState.qs[modalState.curIdx].exp || (isCorrect ? "Chính xác! 🎉" : "Sai rồi. Hãy nhớ lại thần chú nhé! 💡");
+            fb.innerHTML = `<strong>${isCorrect ? 'Đúng rồi! 🎉' : 'Chưa chính xác! ❌'}</strong><p>${exp}</p>`;
+            
+            document.getElementById('modal-next-btn').style.display = 'block';
+        }
+
+        function nextModalQuestion() {
+            modalState.curIdx++;
+            if (modalState.curIdx < modalState.qs.length) {
+                renderModalQuestion();
+            } else {
+                document.getElementById('modal-progress').style.width = `100%`;
+                let pct = Math.round((modalState.score / modalState.qs.length) * 100);
+                let msg = pct === 100 ? "Tuyệt đỉnh! Bạn đã thuộc làu thần chú!" : (pct >= 70 ? "Rất tốt! Cố gắng chút nữa thôi." : "Cần ôn lại thần chú và ngoại lệ nhé!");
+                
+                document.getElementById('modal-q-text').innerHTML = `<div style="text-align:center; font-size:1.5rem;">🎉 Hoàn thành!<br><br>Điểm của bạn: <span style="color:var(--primary); font-size:2.5rem;">${modalState.score}/${modalState.qs.length}</span><br><br><span style="font-size:1.1rem; color:var(--text-muted);">${msg}</span></div>`;
+                document.getElementById('modal-opts').innerHTML = '';
+                document.getElementById('modal-feedback').style.display = 'none';
+                
+                let btn = document.getElementById('modal-next-btn');
+                btn.innerText = "Đóng & Chọn quy tắc khác ✖";
+                btn.onclick = closeRuleModal;
+            }
+        }
+
+        function closeRuleModal() {
+            document.getElementById('rule-modal').style.display = 'none';
+            document.getElementById('modal-next-btn').onclick = nextModalQuestion;
+        }
+
+        const visualizerDict = [
+            { w: "education", ipa: "/ˌedʒuˈkeɪʃən/", vi: "Giáo dục", s: ["ed","u","ca","tion"], str: 2, ex: "Education is important." },
+            { w: "photography", ipa: "/fəˈtɒɡrəfi/", vi: "Nhiếp ảnh", s: ["pho","to","gra","phy"], str: 1, ex: "I love photography." },
+            { w: "economy", ipa: "/ɪˈkɒnəmi/", vi: "Nền kinh tế", s: ["e","con","o","my"], str: 1, ex: "The economy is growing." },
+            { w: "economic", ipa: "/ˌiːkəˈnɒmɪk/", vi: "Thuộc về kinh tế", s: ["e","co","no","mic"], str: 2, ex: "Economic growth is slow." },
+            { w: "teacher", ipa: "/ˈtiːtʃər/", vi: "Giáo viên", s: ["tea","cher"], str: 0, ex: "She is a good teacher." },
+            { w: "enjoy", ipa: "/ɪnˈdʒɔɪ/", vi: "Thưởng thức", s: ["en","joy"], str: 1, ex: "I enjoy reading." },
+            { w: "ability", ipa: "/əˈbɪləti/", vi: "Khả năng", s: ["a","bil","i","ty"], str: 1, ex: "He has great ability." },
+            { w: "scientific", ipa: "/ˌsaɪənˈtɪfɪk/", vi: "Thuộc khoa học", s: ["sci","en","ti","fic"], str: 2, ex: "A scientific discovery." },
+            { w: "mysterious", ipa: "/mɪˈstɪəriəs/", vi: "Bí ẩn", s: ["mys","te","ri","ous"], str: 1, ex: "A mysterious island." },
+            { w: "afternoon", ipa: "/ˌɑːftəˈnuːn/", vi: "Buổi chiều", s: ["af","ter","noon"], str: 2, ex: "See you this afternoon." }
+        ];
+
+        let ttsReady = false;
+        let engVoice = null;
+        
+        function initApp() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    document.getElementById(e.target.dataset.target).classList.add('active');
+                });
+            });
+
+            const rc = document.getElementById('rules-container');
+            rulesData.forEach(r => {
+                let html = `<div class="rule-item">
+                    <div class="rule-header" onclick="toggleRule(${r.id})">
+                        <span>${r.title}</span> <span>▼</span>
+                    </div>
+                    <div class="rule-content" id="rule-content-${r.id}">
+                        <p style="font-size: 1.05rem;"><strong>Rule:</strong> ${r.eng}</p>
+                        <p class="vi-trans" style="font-size: 1.05rem;">${r.vi}</p>
+                        
+                        ${r.spell ? `<div class="magic-spell">${r.spell}</div><br>` : ''}
+                        ${r.exceptions ? `<div class="exception-alert">🚨 <strong>GÓC CẢNH GIÁC (Ngoại lệ):</strong> <br> ${r.exceptions}</div>` : ''}
+                        
+                        <div class="example-list mt-2">`;
+                
+                r.examples.forEach(ex => {
+                    html += `<div class="example-card">
+                        <div class="flex-between"><strong>${ex.w}</strong> <button class="btn btn-outline" style="padding: 2px 8px; font-size:0.8rem;" onclick="playAudio('${ex.w}')">🔊</button></div>
+                        <p class="ipa">${ex.ipa}</p>
+                        <div class="word-blocks" style="margin: 5px 0;">`;
+                    ex.s.forEach((syl, idx) => {
+                        html += `<span class="syllable ${idx === ex.stress ? 'stress' : ''}" style="padding: 2px 6px; font-size: 0.9rem;">${syl}</span>`;
+                    });
+                    html += `</div></div>`;
+                });
+                
+                html += `</div>`; 
+                html += `
+                    <div class="mt-2 text-center" style="padding: 15px 0; border-top: 1px dashed #ccc;">
+                        <button class="btn w-100" style="font-size: 1.15rem; padding: 15px; background: var(--success); border-color: var(--success);" onclick="toggleRulePractice(${r.id})">🎯 Luyện tập nhanh quy tắc này (Popup)</button>
+                    </div>
+                `;
+                html += `</div></div>`;
+                rc.innerHTML += html;
+            });
+
+            const vsel = document.getElementById('vis-word-select');
+            visualizerDict.forEach((v, idx) => {
+                vsel.innerHTML += `<option value="${idx}">${v.w}</option>`;
+            });
+
+            if ('speechSynthesis' in window) {
+                const setVoice = () => {
+                    let voices = window.speechSynthesis.getVoices();
+                    engVoice = voices.find(v => v.lang.startsWith('en-GB')) || voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
+                    if(engVoice) { ttsReady = true; document.getElementById('tts-indicator').innerText = '🔊 Voice: ' + engVoice.name; }
+                    else { document.getElementById('tts-indicator').innerText = '🔇 No English Voice'; }
+                };
+                setVoice();
+                if (window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = setVoice;
+            }
+        }
+
+        function toggleRule(id) {
+            const el = document.getElementById(`rule-content-${id}`);
+            el.classList.toggle('open');
+        }
+
+        function playAudio(word) {
+            if (!ttsReady || !engVoice) return;
+            const u = new SpeechSynthesisUtterance(word);
+            u.voice = engVoice;
+            const speedSel = document.getElementById('vis-speed');
+            if(speedSel) u.rate = parseFloat(speedSel.value);
+            window.speechSynthesis.speak(u);
+        }
+
+        let visHidden = false;
+        function visualizeSelectedWord() {
+            const idx = document.getElementById('vis-word-select').value;
+            const data = visualizerDict[idx];
+            document.getElementById('vis-display').style.display = 'block';
+            document.getElementById('vis-word').innerText = data.w;
+            document.getElementById('vis-ipa').innerText = data.ipa;
+            document.getElementById('vis-vi').innerText = data.vi;
+            document.getElementById('vis-example').innerText = data.ex;
+            visHidden = false;
+            renderVisBlocks(data);
+        }
+
+        function renderVisBlocks(data) {
+            let html = '';
+            data.s.forEach((syl, i) => {
+                let isStress = (i === data.str) && !visHidden;
+                html += `<span class="syllable ${isStress ? 'stress' : ''}">${syl}</span>`;
+            });
+            document.getElementById('vis-blocks').innerHTML = html;
+        }
+
+        function toggleVisAnswer() {
+            const idx = document.getElementById('vis-word-select').value;
+            visHidden = !visHidden;
+            renderVisBlocks(visualizerDict[idx]);
+        }
+
+        let pracType = 0;
+        let pracQ = null;
+        
+        function startPractice(type) {
+            pracType = type;
+            document.getElementById('practice-area').style.display = 'block';
+            document.getElementById('prac-feedback').style.display = 'none';
+            document.getElementById('prac-next-btn').style.display = 'none';
+            const titles = ["", "Type 1: Identify the Stressed Syllable", "Type 2: Choose Stress Pattern", "Type 3: Find Different Pattern", "Type 4: Noun-Verb Contrast"];
+            document.getElementById('prac-title').innerText = titles[type];
+            generatePractice();
+        }
+
+        function generatePractice() {
+            document.getElementById('prac-feedback').style.display = 'none';
+            document.getElementById('prac-next-btn').style.display = 'none';
+            const content = document.getElementById('prac-content');
+            
+            if (pracType === 1) {
+                let word = visualizerDict[Math.floor(Math.random() * visualizerDict.length)];
+                pracQ = word;
+                let html = `<p style="font-size: 1.2rem; margin-bottom:10px;">Click the syllable that receives PRIMARY stress in the word <strong>${word.w}</strong>:</p><div class="word-blocks">`;
+                word.s.forEach((s, i) => { html += `<span class="syllable clickable" onclick="checkPrac1(${i})">${s}</span>`; });
+                html += `</div>`;
+                content.innerHTML = html;
+            } else if (pracType === 2 || pracType === 3) {
+                let pool = questionBank.filter(q => pracType === 2 ? q.type === 2 : q.type === 1);
+                pracQ = pool[Math.floor(Math.random() * pool.length)];
+                let html = `<p style="font-size: 1.2rem; margin-bottom:10px;">${pracQ.q}</p><div class="quiz-grid">`;
+                pracQ.opts.forEach((opt, i) => {
+                    html += `<div class="quiz-option" onclick="checkPracMC(${i}, this)">${opt}</div>`;
+                });
+                html += `</div>`;
+                content.innerHTML = html;
+            } else if (pracType === 4) {
+                content.innerHTML = `
+                    <p>Match the pronunciation to the correct sentence.</p>
+                    <div class="match-container">
+                        <div class="match-col">
+                            <div class="match-item" onclick="selectMatch(this, 'A')">1. /ˈrekɔːrd/ (Stress on 1st)</div>
+                            <div class="match-item" onclick="selectMatch(this, 'B')">2. /rɪˈkɔːrd/ (Stress on 2nd)</div>
+                        </div>
+                        <div class="match-col">
+                            <div class="match-item target" onclick="checkMatch(this, 'B')">A. Did you _____ the meeting? (Verb)</div>
+                            <div class="match-item target" onclick="checkMatch(this, 'A')">B. He holds the world _____ for speed. (Noun)</div>
+                        </div>
+                    </div>
+                `;
+                window.currentMatchSel = null;
+            }
+        }
+
+        function showPracFeedback(isCorrect, exp) {
+            const fb = document.getElementById('prac-feedback');
+            fb.style.display = 'block';
+            fb.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+            fb.innerHTML = `<strong>${isCorrect ? 'Correct! 🎉' : 'Incorrect. ❌'}</strong><p>${exp}</p>`;
+            document.getElementById('prac-next-btn').style.display = 'inline-block';
+        }
+
+        function checkPrac1(idx) {
+            let correct = idx === pracQ.str;
+            showPracFeedback(correct, `The correct stress is on syllable ${pracQ.str + 1} (${pracQ.s[pracQ.str]}). IPA: ${pracQ.ipa}`);
+        }
+
+        function checkPracMC(idx, el) {
+            document.querySelectorAll('#prac-content .quiz-option').forEach(o => o.style.pointerEvents = 'none');
+            let correct = idx === pracQ.ans;
+            if(correct) el.classList.add('correct-ans');
+            else {
+                el.classList.add('wrong-ans');
+                document.querySelectorAll('#prac-content .quiz-option')[pracQ.ans].classList.add('correct-ans');
+            }
+            showPracFeedback(correct, pracQ.exp);
+        }
+
+        function selectMatch(el, val) {
+            document.querySelectorAll('.match-col:first-child .match-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            window.currentMatchSel = val;
+        }
+
+        function checkMatch(el, requiredVal) {
+            if(!window.currentMatchSel) return alert("Select a pronunciation first.");
+            let isCorrect = window.currentMatchSel === requiredVal;
+            showPracFeedback(isCorrect, isCorrect ? "Great! Nouns have stress on 1st, Verbs on 2nd." : "Try again. Remember: Nouns = 1st, Verbs = 2nd.");
+        }
+
+        function nextPractice() { generatePractice(); }
+
+        let testState = { active: false, mode: '', qList: [], curIdx: 0, answers: [], timeStr: 0, timerId: null };
+
+        function startTest(mode) {
+            document.getElementById('test-menu').style.display = 'none';
+            document.getElementById('test-active').style.display = 'block';
+            document.getElementById('test-results').style.display = 'none';
+            testState.mode = mode;
+            let qCount = mode === 'mini' ? 20 : 40;
+            testState.timeStr = mode === 'mini' ? 10 * 60 : 25 * 60;
+            let shuffled = [...questionBank].sort(() => 0.5 - Math.random());
+            testState.qList = shuffled.slice(0, qCount);
+            testState.answers = new Array(qCount).fill(null);
+            testState.curIdx = 0;
+            testState.active = true;
+            document.getElementById('test-title').innerText = mode === 'mini' ? 'Mini Test' : 'Final Exam';
+            clearInterval(testState.timerId);
+            updateTimerDisplay();
+            testState.timerId = setInterval(() => {
+                testState.timeStr--;
+                updateTimerDisplay();
+                if(testState.timeStr <= 0) endTest(true);
+            }, 1000);
+            renderTestQuestion();
+        }
+
+        function updateTimerDisplay() {
+            let m = Math.floor(testState.timeStr / 60);
+            let s = testState.timeStr % 60;
+            let el = document.getElementById('test-timer');
+            el.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            if(testState.timeStr <= 60) el.classList.add('warning');
+            else el.classList.remove('warning');
+        }
+
+        function renderTestQuestion() {
+            let idx = testState.curIdx;
+            let q = testState.qList[idx];
+            document.getElementById('test-progress-text').innerText = `Question ${idx + 1} of ${testState.qList.length}`;
+            document.getElementById('test-progress-bar').style.width = `${((idx + 1) / testState.qList.length) * 100}%`;
+            document.getElementById('tq-text').innerText = `${idx + 1}. ${q.q}`;
+            let html = '';
+            q.opts.forEach((opt, i) => {
+                let sel = testState.answers[idx] === i ? 'selected' : '';
+                html += `<div class="quiz-option ${sel}" onclick="selectTestAns(${i})">${['A','B','C','D'][i]}. ${opt}</div>`;
+            });
+            document.getElementById('tq-options').innerHTML = html;
+            document.getElementById('btn-prev').disabled = idx === 0;
+            document.getElementById('btn-next').innerText = idx === testState.qList.length - 1 ? 'Submit Test' : 'Next';
+        }
+
+        function selectTestAns(optIdx) {
+            testState.answers[testState.curIdx] = optIdx;
+            renderTestQuestion();
+        }
+
+        function testNav(dir) {
+            if (dir === 1 && testState.curIdx === testState.qList.length - 1) {
+                confirmEndTest();
+            } else {
+                testState.curIdx += dir;
+                renderTestQuestion();
+            }
+        }
+
+        function confirmEndTest() {
+            let unans = testState.answers.filter(a => a === null).length;
+            let msg = unans > 0 ? `You have ${unans} unanswered questions. Are you sure you want to submit?` : "Submit test now?";
+            if(confirm(msg)) endTest(false);
+        }
+
+        function endTest(timeout = false) {
+            clearInterval(testState.timerId);
+            testState.active = false;
+            if(timeout) alert("Time is up! Submitting automatically.");
+            let score = 0;
+            testState.qList.forEach((q, i) => { if(testState.answers[i] === q.ans) score++; });
+            document.getElementById('test-active').style.display = 'none';
+            document.getElementById('test-results').style.display = 'block';
+            let pct = Math.round((score / testState.qList.length) * 100);
+            document.getElementById('res-score').innerText = `${pct}%`;
+            document.getElementById('res-score').style.color = pct >= 80 ? 'var(--success)' : (pct >= 50 ? 'var(--warning)' : 'var(--danger)');
+            document.getElementById('res-correct').innerText = score;
+            document.getElementById('res-total').innerText = testState.qList.length;
+        }
+
+        function reviewTest() {
+            let html = '';
+            testState.qList.forEach((q, i) => {
+                let uAns = testState.answers[i];
+                let isCorr = uAns === q.ans;
+                html += `<div class="card" style="border-left: 5px solid ${isCorr ? 'var(--success)' : 'var(--danger)'}">
+                    <h4>${i+1}. ${q.q}</h4>
+                    <p class="mt-1"><strong>Your Answer:</strong> ${uAns !== null ? q.opts[uAns] : 'Not Answered'}</p>
+                    ${!isCorr ? `<p style="color: var(--danger)"><strong>Correct Answer:</strong> ${q.opts[q.ans]}</p>` : ''}
+                    <p class="vi-trans mt-1" style="background:#f3f4f6; padding:8px; border-radius:4px;"><strong>Explanation:</strong> ${q.exp}</p>
+                </div>`;
+            });
+            document.getElementById('review-area').innerHTML = html;
+            document.getElementById('review-area').style.display = 'block';
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>

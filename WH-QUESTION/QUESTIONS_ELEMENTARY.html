@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Questions Elementary AgendaWeb – Luyện Tập TTS &amp; Từ Điển Anh-Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.96rem; }
+    .brand-tag {
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; letter-spacing: 0.04em;
+    }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select.ex-select {
+      max-width: 315px; padding: 7px 10px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .seg {
+      display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted); padding: 5px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    .score-pill {
+      background: var(--indigo-soft); color: var(--indigo); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+    }
+
+    /* STAGE */
+    .stage { display: flex; align-items: center; justify-content: center; padding: 14px 20px; overflow-y: auto; }
+    .q-card {
+      width: 100%; max-width: 1080px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; box-shadow: var(--shadow); padding: 30px 36px; display: flex; flex-direction: column; gap: 20px;
+      animation: fadeIn 0.22s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .q-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .q-badge { background: var(--primary-soft); color: var(--primary); padding: 4px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; }
+    .q-num { font-size: 0.9rem; font-weight: 800; color: var(--muted); }
+
+    .sentence-panel {
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1.5px solid #bfdbfe; border-radius: 18px; padding: 26px 28px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .sentence-tokens {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font-size: clamp(1.55rem, 2.9vw, 2.25rem); line-height: 1.55;
+    }
+    .w-tok {
+      display: inline-block; padding: 2px 7px; border-radius: 8px; font-weight: 700; cursor: pointer;
+      transition: all 0.14s; border: 1px solid transparent;
+    }
+    .w-tok:hover { background: #dbeafe; border-color: #93c5fd; color: var(--primary); }
+    .w-tok.active-dict { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .blank-slot {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 92px; padding: 2px 14px;
+      border-radius: 10px; border: 2px dashed #3b82f6; background: #fff; color: var(--primary); font-weight: 800;
+    }
+    .blank-slot.ok { border-style: solid; border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .blank-slot.bad { border-style: solid; border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+
+    .tts-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tts-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--text); padding: 7px 14px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .tts-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tts-btn.primary { background: linear-gradient(135deg, #2563eb, #0d9488); border-color: transparent; color: #fff; }
+
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .opt-btn {
+      border: 2px solid var(--border); background: var(--surface-alt); color: var(--text); padding: 16px 18px;
+      border-radius: 14px; font-size: 1.22rem; font-weight: 800; cursor: pointer; transition: all 0.15s;
+      font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
+    .opt-btn.ok { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
+    .opt-btn.bad { border-color: var(--rose); background: var(--rose-soft); color: var(--rose); }
+
+    .write-box { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .write-input {
+      flex: 1; min-width: 200px; padding: 14px 18px; border-radius: 12px; border: 2px solid #cbd5e1;
+      font-size: 1.25rem; font-weight: 700; font-family: inherit; outline: none;
+    }
+    .write-input:focus { border-color: var(--primary); }
+
+    /* WORD ORDER UI */
+    .order-tray {
+      min-height: 68px; background: #fff; border: 2px dashed #94a3b8; border-radius: 14px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .order-bank { display: flex; flex-wrap: wrap; gap: 10px; }
+    .order-chip {
+      border: 2px solid #cbd5e1; background: #fff; color: var(--text); padding: 10px 18px; border-radius: 12px;
+      font-size: 1.2rem; font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.14s;
+    }
+    .order-chip:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .order-chip.used { opacity: 0.3; pointer-events: none; }
+    .order-chip.placed { background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); }
+
+    .feedback-banner {
+      padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 700; display: none;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .feedback-banner.show { display: flex; }
+    .feedback-banner.ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; }
+    .feedback-banner.bad { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+
+    /* DICTIONARY FLOATING CARD */
+    .dict-card {
+      position: fixed; right: 20px; bottom: 72px; width: min(360px, calc(100vw - 32px));
+      background: #ffffff; border: 2px solid var(--teal); border-radius: 18px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22); padding: 16px 18px; z-index: 60;
+      display: none; flex-direction: column; gap: 7px; animation: fadeIn 0.18s ease;
+    }
+    .dict-card.open { display: flex; }
+    .dict-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dict-word { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    .dict-ipa {
+      font-family: 'Segoe UI', 'Lucida Sans Unicode', sans-serif; font-size: 1rem; font-weight: 700;
+      background: var(--indigo-soft); color: var(--indigo); padding: 2px 10px; border-radius: 999px; display: inline-block; margin-top: 3px;
+    }
+    .dict-close {
+      border: none; background: #f1f5f9; color: var(--muted); width: 28px; height: 28px; border-radius: 8px; font-weight: 800; cursor: pointer;
+    }
+    .dict-pos { font-size: 0.84rem; font-weight: 800; color: var(--teal); font-style: italic; }
+    .dict-mean { font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+
+    .bottombar {
+      background: var(--surface); border-top: 1px solid var(--border); padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .dots { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 600px; }
+    .dot-btn {
+      width: 27px; height: 27px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--muted); font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+    .dot-btn.cur { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .dot-btn.ok { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .dot-btn.bad { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .nav-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      padding: 8px 15px; border-radius: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .nav-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    @media (max-width: 760px) {
+      .q-card { padding: 16px; }
+      .dots { display: none; }
+      select.ex-select { max-width: 100%; width: 100%; }
+    }
+  
+    /* === MOBILE & DESKTOP CROSS-DEVICE SUPPORT === */
+    .app { height: 100vh; height: 100dvh; width: 100%; max-width: 100vw; overflow: hidden; }
+    .stage {
+      min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      align-items: flex-start !important;
+    }
+    .q-card, .screen-card { margin: auto 0; }
+    button, select, input, .w-tok, .w-click, .opt-card, .reply-card, .order-chip, .wh-chip {
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .bottombar {
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+      flex-shrink: 0;
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 8px 12px !important; gap: 6px !important; }
+      .controls, .controls-wrap { gap: 6px !important; width: 100% !important; }
+      select.ex-select, select.lesson-select {
+        max-width: 100% !important; width: 100% !important; font-size: 16px !important;
+      }
+      input.write-input { font-size: 16px !important; min-width: 0 !important; }
+      .stage { padding: 10px 10px !important; }
+      .q-card, .screen-card {
+        padding: 16px 14px !important; border-radius: 18px !important; gap: 14px !important;
+      }
+      .sentence-panel { padding: 14px 14px !important; gap: 10px !important; border-radius: 16px !important; }
+      .sentence-tokens { font-size: clamp(1.22rem, 4.8vw, 1.6rem) !important; gap: 5px !important; }
+      .opt-btn, .dpad-btn, .nav-btn, .tts-btn, .play-main-btn, .play-sub-btn { min-height: 44px; }
+      .options-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+      .dots, .dots-strip {
+        display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+        justify-content: flex-start !important; -webkit-overflow-scrolling: touch;
+        flex: 1 !important; min-width: 0 !important; max-width: none !important; padding: 2px !important;
+      }
+      .dot-btn, .q-dot { flex-shrink: 0 !important; min-width: 32px !important; height: 32px !important; }
+      .dict-card {
+        left: 10px !important; right: 10px !important; width: auto !important;
+        bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+        max-height: 46dvh; overflow-y: auto;
+      }
+      .nav-btn { padding: 8px 12px !important; font-size: 0.84rem !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <select id="exSelect" class="ex-select" onchange="selectExercise(this.value)"></select>
+      <div class="controls">
+        <div class="seg">
+          <button class="seg-btn active" data-lang="en-GB" onclick="setLang('en-GB')">🇬🇧 UK</button>
+          <button class="seg-btn" data-lang="en-US" onclick="setLang('en-US')">🇺🇸 US</button>
+        </div>
+
+        <div class="seg">
+          <button class="seg-btn" data-rate="0.68" onclick="setRate(0.68)">0.68x</button>
+          <button class="seg-btn active" data-rate="0.92" onclick="setRate(0.92)">0.92x</button>
+        </div>
+
+        <button class="tts-btn" onclick="toggleFullscreen()" style="padding:5px 10px; font-size:0.8rem;">⛶</button>
+        <span class="score-pill" id="scorePill">✓ 0 | ✕ 0</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="q-card" id="qCard"></section>
+    </main>
+
+    <footer class="bottombar">
+      <button class="nav-btn" id="prevBtn" onclick="prevQ()">← Câu trước</button>
+      <div class="dots" id="dotsBar"></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="tts-btn" id="autoReadBtn" onclick="toggleAutoRead()" style="padding:7px 11px; font-size:0.78rem;">🔊 Tự đọc: Bật</button>
+        <button class="nav-btn primary" id="nextBtn" onclick="nextQ()">Câu tiếp →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FLOATING DICTIONARY CARD -->
+  <aside class="dict-card" id="dictCard">
+    <div class="dict-head">
+      <div>
+        <div class="dict-word" id="dictWord">word</div>
+        <span class="dict-ipa" id="dictIpa">/wɜːd/</span>
+      </div>
+      <button class="dict-close" onclick="closeDict()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="dict-pos" id="dictPos">n.</div>
+    <div class="dict-mean" id="dictMean">Nghĩa tiếng Việt</div>
+    <div class="tts-row">
+      <button class="tts-btn primary" onclick="speakDict(currentRate)">🔊 Phát âm</button>
+      <button class="tts-btn" onclick="speakDict(0.62)">🐢 Chậm</button>
+    </div>
+  </aside>
+
+  <script>
+    const ELEM_DATA = {"exercises": [{"url": "https://agendaweb.org/exercises/grammar/questions/quiz-1.htm", "title": "Questions - quiz 1", "items": [{"kind": "choice", "prompt": "What's your name?", "options": ["Five", "Ben", "Yes, I do"], "answer": "Ben", "answers": ["Ben"]}, {"kind": "choice", "prompt": "How old are you?", "options": ["I'm ninety", "Yes, I'm old", "I'm happy"], "answer": "I'm ninety", "answers": ["I'm ninety"]}, {"kind": "choice", "prompt": "Where are you from?", "options": ["I'm in India", "I'm from India", "I speak Hindi"], "answer": "I'm from India", "answers": ["I'm from India"]}, {"kind": "choice", "prompt": "Have you got any brothers or sisters?", "options": ["Yes, I've got two brothers", "My brother is Roy", "These are my brothers"], "answer": "Yes, I've got two brothers", "answers": ["Yes, I've got two brothers"]}, {"kind": "choice", "prompt": "Where do you live?", "options": ["This is Cagliari", "I live in Cagliari", "It's in Italy"], "answer": "I live in Cagliari", "answers": ["I live in Cagliari"]}, {"kind": "choice", "prompt": "Do you like English?", "options": ["Yes, I study", "Yes, I am", "Yes, I do"], "answer": "Yes, I do", "answers": ["Yes, I do"]}, {"kind": "choice", "prompt": "Are you a student?", "options": ["No, I'm not", "I study", "Yes, I are"], "answer": "No, I'm not", "answers": ["No, I'm not"]}, {"kind": "choice", "prompt": "Can you ride a horse?", "options": ["Yes, I have", "No, I can't", "Yes, I do"], "answer": "No, I can't", "answers": ["No, I can't"]}, {"kind": "choice", "prompt": "When's your birthday?", "options": ["In 2020", "In February", "I'm ten"], "answer": "In February", "answers": ["In February"]}, {"kind": "choice", "prompt": "What's your favourite food?", "options": ["I eat fruit", "Pizza", "I have lunch"], "answer": "Pizza", "answers": ["Pizza"]}, {"kind": "choice", "prompt": "How many cherries are there?", "options": ["They are seven", "There are seven", "There is seven"], "answer": "There are seven", "answers": ["There are seven"]}, {"kind": "choice", "prompt": "Does he study Chinese?", "options": ["Yes, he do", "Yes, he does", "Yes, he study"], "answer": "Yes, he does", "answers": ["Yes, he does"]}, {"kind": "choice", "prompt": "Has your father got a sailboat?", "options": ["No, he hasn't", "No, he has", "Yes, he have"], "answer": "No, he hasn't", "answers": ["No, he hasn't"]}, {"kind": "choice", "prompt": "Does Susan play chess?", "options": ["Yes, she play", "Yes, she does", "Yes, she can"], "answer": "Yes, she does", "answers": ["Yes, she does"]}, {"kind": "choice", "prompt": "Who's your best friend?", "options": ["Cindy", "Two", "No, I haven't"], "answer": "Cindy", "answers": ["Cindy"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-audio-1.htm", "title": "Personal information 1 - audio", "items": [{"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Fine, thanks", "answers": ["Fine, thanks"], "options": ["In April", "Fine, thanks", "Sara", "I'm ten"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Sara", "answers": ["Sara"], "options": ["In April", "Sara", "I'm from Italy", "I'm ten"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "I'm ten", "answers": ["I'm ten"], "options": ["I'm from Italy", "I live in Pisa", "In April", "I'm ten"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "In April", "answers": ["In April"], "options": ["In April", "It's 77117711", "I'm from Italy", "I live in Pisa"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "I'm from Italy", "answers": ["I'm from Italy"], "options": ["82 Main Street", "I live in Pisa", "It's 77117711", "I'm from Italy"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "I live in Pisa", "answers": ["I live in Pisa"], "options": ["82 Main Street", "See you soon", "It's 77117711", "I live in Pisa"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "It's 77117711", "answers": ["It's 77117711"], "options": ["It's 77117711", "82 Main Street", "Fine, thanks", "See you soon"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "82 Main Street", "answers": ["82 Main Street"], "options": ["Sara", "82 Main Street", "Fine, thanks", "See you soon"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "See you soon", "answers": ["See you soon"], "options": ["Fine, thanks", "I'm ten", "Sara", "See you soon"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-1.htm", "title": "Questions: personal information 1", "items": [{"kind": "choice", "prompt": "Hello! How are you? — I'm ___, thanks.", "answer": "fine", "answers": ["fine"], "options": ["James", "November", "fine", "twenty"]}, {"kind": "choice", "prompt": "What's your name? — My name's ___.", "answer": "James", "answers": ["James"], "options": ["November", "twenty", "fine", "James"]}, {"kind": "choice", "prompt": "How old are you? — I'm ___.", "answer": "twenty", "answers": ["twenty"], "options": ["twenty", "fine", "James", "November"]}, {"kind": "choice", "prompt": "When's your birthday? — My birthday is in ___.", "answer": "November", "answers": ["November"], "options": ["November", "James", "twenty", "fine"]}, {"kind": "choice", "prompt": "Where are you from? — I'm from ___.", "answer": "Italy", "answers": ["Italy"], "options": ["Italy", "twenty", "James", "fine"]}, {"kind": "choice", "prompt": "Where do you live? — I live in ___.", "answer": "New York", "answers": ["New York"], "options": ["fine", "twenty", "James", "New York"]}, {"kind": "choice", "prompt": "What's your phone number? — It's ___.", "answer": "019 547 234 89", "answers": ["019 547 234 89"], "options": ["James", "twenty", "019 547 234 89", "fine"]}, {"kind": "choice", "prompt": "What's your address? — It's ___.", "answer": "77 Lake Street", "answers": ["77 Lake Street"], "options": ["James", "77 Lake Street", "fine", "twenty"]}, {"kind": "choice", "prompt": "What's your favourite hobby? — My favourite hobby is ___.", "answer": "dancing", "answers": ["dancing"], "options": ["fine", "twenty", "dancing", "James"]}, {"kind": "choice", "prompt": "Who's your favourite singer? — My favourite singer is ___.", "answer": "Rihanna", "answers": ["Rihanna"], "options": ["twenty", "James", "fine", "Rihanna"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-audio-2.htm", "title": "Personal information 2 - audio", "items": [{"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "I'm studying", "answers": ["I'm studying"], "options": ["Yes, I am", "Playing music", "I'm studying", "It's ten to six"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Yes, I am", "answers": ["Yes, I am"], "options": ["Yes, I can", "It's ten to six", "Yes, I am", "Playing music"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "It's ten to six", "answers": ["It's ten to six"], "options": ["It's ten to six", "Playing music", "Yes, I can", "Katy Perry"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Playing music", "answers": ["Playing music"], "options": ["Katy Perry", "Playing music", "No, I don't", "Yes, I can"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Yes, I can", "answers": ["Yes, I can"], "options": ["Yes, I can", "Yes, she does", "No, I don't", "Katy Perry"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Katy Perry", "answers": ["Katy Perry"], "options": ["Katy Perry", "No, I don't", "Yes, she does", "It's sunny"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "No, I don't", "answers": ["No, I don't"], "options": ["Yes, she does", "I'm studying", "No, I don't", "It's sunny"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "Yes, she does", "answers": ["Yes, she does"], "options": ["It's sunny", "I'm studying", "Yes, she does", "Yes, I am"]}, {"kind": "listen", "prompt": "Nghe phát âm và chọn câu/cụm từ đúng:", "answer": "It's sunny", "answers": ["It's sunny"], "options": ["I'm studying", "Yes, I am", "It's ten to six", "It's sunny"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/easy-1.htm", "title": "Questions: personal information", "items": [{"kind": "choice", "prompt": "What's your name? — My name's ___.", "answer": "Peter", "answers": ["Peter"], "options": ["Spain", "Peter", "Seville", "seven"]}, {"kind": "choice", "prompt": "Where are you from? — I'm from ___.", "answer": "Spain", "answers": ["Spain"], "options": ["Spain", "Seville", "Peter", "seven"]}, {"kind": "choice", "prompt": "Where do you live? — I live in ___.", "answer": "Seville", "answers": ["Seville"], "options": ["Peter", "Seville", "seven", "Spain"]}, {"kind": "choice", "prompt": "How old are you? — I'm ___.", "answer": "seven", "answers": ["seven"], "options": ["Seville", "Peter", "Spain", "seven"]}, {"kind": "choice", "prompt": "Do you like English? — Yes, I ___.", "answer": "do", "answers": ["do"], "options": ["Seville", "Peter", "do", "Spain"]}, {"kind": "choice", "prompt": "Are you a student? — Yes, I ___.", "answer": "am", "answers": ["am"], "options": ["Spain", "Peter", "am", "Seville"]}, {"kind": "choice", "prompt": "Can you ride a bike? — Yes, I ___.", "answer": "can", "answers": ["can"], "options": ["Seville", "Peter", "Spain", "can"]}, {"kind": "choice", "prompt": "Have you got a dog? — No, I ___.", "answer": "haven't", "answers": ["haven't"], "options": ["Seville", "haven't", "Spain", "Peter"]}, {"kind": "choice", "prompt": "When's your birthday? — My birthday is in ___.", "answer": "March", "answers": ["March"], "options": ["Peter", "March", "Seville", "Spain"]}, {"kind": "choice", "prompt": "What's your favourite hobby? — My favourite hobby is ___.", "answer": "swimming", "answers": ["swimming"], "options": ["Spain", "swimming", "Seville", "Peter"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/easy-2.htm", "title": "Questions and answers", "items": [{"kind": "choice", "prompt": "What's the weather like? — It's ___.", "answer": "sunny", "answers": ["sunny"], "options": ["Sarah", "Saturday", "half past six", "sunny"]}, {"kind": "choice", "prompt": "What day is it today? — It's ___.", "answer": "Saturday", "answers": ["Saturday"], "options": ["sunny", "half past six", "Saturday", "Sarah"]}, {"kind": "choice", "prompt": "What time is it? — It's ___.", "answer": "half past six", "answers": ["half past six"], "options": ["Sarah", "half past six", "sunny", "Saturday"]}, {"kind": "choice", "prompt": "Who is your best friend? — My best friend is ___.", "answer": "Sarah", "answers": ["Sarah"], "options": ["sunny", "Saturday", "half past six", "Sarah"]}, {"kind": "choice", "prompt": "How much is it? — It's ___.", "answer": "£10", "answers": ["£10"], "options": ["half past six", "sunny", "Saturday", "£10"]}, {"kind": "choice", "prompt": "How many birds are there? — There are ___.", "answer": "five", "answers": ["five"], "options": ["sunny", "half past six", "Saturday", "five"]}, {"kind": "choice", "prompt": "Why are you sad? — I've lost my ___.", "answer": "keys", "answers": ["keys"], "options": ["keys", "half past six", "Saturday", "sunny"]}, {"kind": "choice", "prompt": "What are you doing? — I'm studying ___.", "answer": "English", "answers": ["English"], "options": ["English", "Saturday", "half past six", "sunny"]}, {"kind": "choice", "prompt": "What's your job? — I'm a ___.", "answer": "teacher", "answers": ["teacher"], "options": ["half past six", "teacher", "Saturday", "sunny"]}, {"kind": "choice", "prompt": "How do you go to school? — I go to school by ___.", "answer": "bus", "answers": ["bus"], "options": ["bus", "half past six", "sunny", "Saturday"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/short-answers.htm", "title": "Questions: short answers 1", "items": [{"kind": "choice", "prompt": "Are you Spanish?", "options": ["Yes, I do", "Yes, I am", "Yes, I can", "Yes, I have"], "answer": "Yes, I am", "answers": ["Yes, I am"]}, {"kind": "choice", "prompt": "Have you got a pet?", "options": ["Yes, I am", "Yes, I can", "Yes, I have", "Yes, I do"], "answer": "Yes, I have", "answers": ["Yes, I have"]}, {"kind": "choice", "prompt": "Do you live in Manchester?", "options": ["Yes, I do", "Yes, I can", "Yes, I am", "Yes, I have"], "answer": "Yes, I do", "answers": ["Yes, I do"]}, {"kind": "choice", "prompt": "Can you ride a bike?", "options": ["Yes, I have", "Yes, I can", "Yes, I do", "Yes, I am"], "answer": "Yes, I can", "answers": ["Yes, I can"]}, {"kind": "choice", "prompt": "Is your teacher English?", "options": ["Yes, she can", "Yes, she is", "Yes, she has", "Yes, she does"], "answer": "Yes, she is", "answers": ["Yes, she is"]}, {"kind": "choice", "prompt": "Have your friends got a dog?", "options": ["Yes, they have", "Yes, they can", "Yes, they do", "Yes, they are"], "answer": "Yes, they have", "answers": ["Yes, they have"]}, {"kind": "choice", "prompt": "Do Alan and Sue go to the cinema?", "options": ["Yes, she does", "Yes, they are", "Yes, he does", "Yes, they do"], "answer": "Yes, they do", "answers": ["Yes, they do"]}, {"kind": "choice", "prompt": "Are they your parents?", "options": ["Yes, they are", "Yes, I am", "Yes, they do", "Yes, they have"], "answer": "Yes, they are", "answers": ["Yes, they are"]}, {"kind": "choice", "prompt": "Has your sister got a car?", "options": ["Yes, she has", "Yes, she does", "Yes, she can", "Yes, she is"], "answer": "Yes, she has", "answers": ["Yes, she has"]}, {"kind": "choice", "prompt": "Does Peter like ice cream?", "options": ["Yes, he does", "Yes, he is", "Yes, he can", "Yes, he has"], "answer": "Yes, he does", "answers": ["Yes, he does"]}, {"kind": "choice", "prompt": "Can your mother swim?", "options": ["Yes, she does", "Yes, she can", "Yes, she has", "Yes, she is"], "answer": "Yes, she can", "answers": ["Yes, she can"]}, {"kind": "choice", "prompt": "Is this your book?", "options": ["Yes, it is", "Yes, it has", "Yes, it can", "Yes, it does"], "answer": "Yes, it is", "answers": ["Yes, it is"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-2.htm", "title": "Questions: short answers 2", "items": [{"kind": "choice", "prompt": "Are you Helen? — No, I'm ___.", "answer": "not", "answers": ["not"], "options": ["not", "can't", "have", "isn't"]}, {"kind": "choice", "prompt": "Have you got a scooter? — Yes, I ___.", "answer": "have", "answers": ["have"], "options": ["not", "have", "isn't", "can't"]}, {"kind": "choice", "prompt": "Is your father a pilot? — No, he ___.", "answer": "isn't", "answers": ["isn't"], "options": ["have", "not", "can't", "isn't"]}, {"kind": "choice", "prompt": "Can you play the guitar? — No, I ___.", "answer": "can't", "answers": ["can't"], "options": ["not", "isn't", "can't", "have"]}, {"kind": "choice", "prompt": "Does it eat meat? — Yes, it ___.", "answer": "does", "answers": ["does"], "options": ["have", "isn't", "does", "not"]}, {"kind": "choice", "prompt": "Are the birds singing? — Yes, they ___.", "answer": "are", "answers": ["are"], "options": ["have", "are", "isn't", "not"]}, {"kind": "choice", "prompt": "Has he got a moustache? — No, he ___.", "answer": "hasn't", "answers": ["hasn't"], "options": ["isn't", "hasn't", "not", "have"]}, {"kind": "choice", "prompt": "Can a parrot talk? — Yes, it ___.", "answer": "can", "answers": ["can"], "options": ["have", "isn't", "not", "can"]}, {"kind": "choice", "prompt": "Does Pam have blue eyes? — Yes, she ___.", "answer": "does", "answers": ["does"], "options": ["not", "isn't", "have", "does"]}, {"kind": "choice", "prompt": "Is it cold? — No, it ___.", "answer": "isn't", "answers": ["isn't"], "options": ["not", "have", "can't", "isn't"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/quiz-2.htm", "title": "Questions - quiz 2", "items": [{"kind": "choice", "prompt": "When did you go?", "options": ["In summer", "To the beach", "By car"], "answer": "In summer", "answers": ["In summer"]}, {"kind": "choice", "prompt": "What is it?", "options": ["It's a crab", "I saw a crab", "It's small"], "answer": "It's a crab", "answers": ["It's a crab"]}, {"kind": "choice", "prompt": "Who lives in this house?", "options": ["In the mountains", "It's old", "A witch"], "answer": "A witch", "answers": ["A witch"]}, {"kind": "choice", "prompt": "When was he born?", "options": ["In 1930", "Eighty", "From Nepal"], "answer": "In 1930", "answers": ["In 1930"]}, {"kind": "choice", "prompt": "Where are they playing?", "options": ["In the water", "In the morning", "On Sundays"], "answer": "In the water", "answers": ["In the water"]}, {"kind": "choice", "prompt": "Which bike is yours?", "options": ["The blue one", "Yes, I can", "One"], "answer": "The blue one", "answers": ["The blue one"]}, {"kind": "choice", "prompt": "Are there snakes in the jungle?", "options": ["Yes, they are", "Yes, there is", "Yes, there are"], "answer": "Yes, there are", "answers": ["Yes, there are"]}, {"kind": "choice", "prompt": "Is it a bear?", "options": ["Yes, there is", "Yes, I do", "Yes, it is"], "answer": "Yes, it is", "answers": ["Yes, it is"]}, {"kind": "choice", "prompt": "What's the weather like?", "options": ["I'm cold", "I like snow", "It's snowing"], "answer": "It's snowing", "answers": ["It's snowing"]}, {"kind": "choice", "prompt": "How far is it?", "options": ["It's sunny", "By train", "20 km"], "answer": "20 km", "answers": ["20 km"]}, {"kind": "choice", "prompt": "Is there a lake?", "options": ["No, there isn't", "There is a river", "It's a mountain"], "answer": "No, there isn't", "answers": ["No, there isn't"]}, {"kind": "choice", "prompt": "How often do you play tennis?", "options": ["Yesterday", "Yes, I do", "Twice a week"], "answer": "Twice a week", "answers": ["Twice a week"]}, {"kind": "choice", "prompt": "Why are they drinking?", "options": ["They are zebras", "There are two", "Because they are thirsty"], "answer": "Because they are thirsty", "answers": ["Because they are thirsty"]}, {"kind": "choice", "prompt": "How much is it?", "options": ["Money", "It's €12", "Coins"], "answer": "It's €12", "answers": ["It's €12"]}, {"kind": "choice", "prompt": "How many elephants are there?", "options": ["There is five", "They are five", "There are five"], "answer": "There are five", "answers": ["There are five"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/yes-no-questions.htm", "title": "Yes / No questions - quiz", "items": [{"kind": "choice", "prompt": "Are you ready?", "options": ["Yes, I am.", "Yes, I can.", "Yes, I do.", "Yes, I have."], "answer": "Yes, I am.", "answers": ["Yes, I am."]}, {"kind": "choice", "prompt": "Have they found the solution?", "options": ["No, they don't.", "No, they haven't.", "No, they aren't.", "No, they can't."], "answer": "No, they haven't.", "answers": ["No, they haven't."]}, {"kind": "choice", "prompt": "Is there a dog in the garden?", "options": ["No, it doesn't.", "No, there isn't.", "No, it hasn't.", "No, it isn't."], "answer": "No, there isn't.", "answers": ["No, there isn't."]}, {"kind": "choice", "prompt": "Has your mother got a headache?", "options": ["Yes, she has.", "Yes, she is.", "Yes, she does.", "Yes, she can."], "answer": "Yes, she has.", "answers": ["Yes, she has."]}, {"kind": "choice", "prompt": "Do we need anything else?", "options": ["No, we can't.", "No, we haven't.", "No, we don't.", "No, we aren't."], "answer": "No, we don't.", "answers": ["No, we don't."]}, {"kind": "choice", "prompt": "Can the cat climb onto the roof?", "options": ["Yes, it has.", "Yes, it does.", "Yes, it is.", "Yes, it can."], "answer": "Yes, it can.", "answers": ["Yes, it can."]}, {"kind": "choice", "prompt": "Are they angry now?", "options": ["No, they aren't.", "No, they don't.", "No, they can't.", "No, they haven't."], "answer": "No, they aren't.", "answers": ["No, they aren't."]}, {"kind": "choice", "prompt": "Has the train arrived yet?", "options": ["No, it isn't.", "No, it can't.", "No, it doesn't.", "No, it hasn't."], "answer": "No, it hasn't.", "answers": ["No, it hasn't."]}, {"kind": "choice", "prompt": "Does it rain a lot in this city?", "options": ["Yes, it does.", "Yes, it is.", "Yes, it has.", "Yes, it can."], "answer": "Yes, it does.", "answers": ["Yes, it does."]}, {"kind": "choice", "prompt": "Can you hear that noise?", "options": ["No, I haven't.", "No, I can't.", "No, I don't.", "No, I am not."], "answer": "No, I can't.", "answers": ["No, I can't."]}, {"kind": "choice", "prompt": "Is the baby hungry?", "options": ["No, he hasn't.", "No, he can't.", "No, he doesn't.", "No, he isn't."], "answer": "No, he isn't.", "answers": ["No, he isn't."]}, {"kind": "choice", "prompt": "Has she got enough money?", "options": ["Yes, she has.", "Yes, she does.", "Yes, she is.", "Yes, she can."], "answer": "Yes, she has.", "answers": ["Yes, she has."]}, {"kind": "choice", "prompt": "Are there animals in the forest?", "options": ["Yes, they do.", "Yes, there are.", "Yes, they have.", "Yes, they are."], "answer": "Yes, there are.", "answers": ["Yes, there are."]}, {"kind": "choice", "prompt": "Do you have anything to eat?", "options": ["No, I can't.", "No, I haven't.", "No, I am not.", "No, I don't."], "answer": "No, I don't.", "answers": ["No, I don't."]}, {"kind": "choice", "prompt": "Is the weather nice today?", "options": ["Yes, it has.", "Yes, it is.", "Yes, it can.", "Yes, it does."], "answer": "Yes, it is.", "answers": ["Yes, it is."]}, {"kind": "choice", "prompt": "Have you ever been to Japan?", "options": ["Yes, I do.", "Yes, I am.", "Yes, I can.", "Yes, I have."], "answer": "Yes, I have.", "answers": ["Yes, I have."]}, {"kind": "choice", "prompt": "Does he have time to talk now?", "options": ["No, he doesn't.", "No, he hasn't.", "No, he can't.", "No, he isn't."], "answer": "No, he doesn't.", "answers": ["No, he doesn't."]}, {"kind": "choice", "prompt": "Can we start the lesson now?", "options": ["Yes, we do.", "Yes, we can.", "Yes, we have.", "Yes, we are."], "answer": "Yes, we can.", "answers": ["Yes, we can."]}, {"kind": "choice", "prompt": "Is there a bus stop near here?", "options": ["Yes, it does.", "Yes, there is.", "Yes, it is.", "Yes, it has."], "answer": "Yes, there is.", "answers": ["Yes, there is."]}, {"kind": "choice", "prompt": "Are there a lot of people at the party?", "options": ["No, there aren't.", "No, they don't.", "No, they aren't.", "No, they haven't."], "answer": "No, there aren't.", "answers": ["No, there aren't."]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/yes-no-questions-write.htm", "title": "Yes / No questions - write", "items": [{"kind": "write", "prompt": "Are you ready? — Yes, ___.", "answer": "I am", "answers": ["I am"], "options": ["there isn't", "I am", "they haven't", "she has"]}, {"kind": "write", "prompt": "Have they found the solution? — No, ___.", "answer": "they haven't", "answers": ["they haven't", "they have not"], "options": ["she has", "I am", "there isn't", "they haven't"]}, {"kind": "write", "prompt": "Is there a dog in the garden? — No, ___.", "answer": "there isn't", "answers": ["there isn't", "there is not"], "options": ["I am", "she has", "there isn't", "they haven't"]}, {"kind": "write", "prompt": "Has your mother got a headache? — Yes, ___.", "answer": "she has", "answers": ["she has"], "options": ["there isn't", "I am", "she has", "they haven't"]}, {"kind": "write", "prompt": "Do we need something else? — No, ___.", "answer": "we don't", "answers": ["we don't", "we do not"], "options": ["we don't", "there isn't", "they haven't", "I am"]}, {"kind": "write", "prompt": "Can the cat climb onto the roof? — Yes, ___.", "answer": "it can", "answers": ["it can"], "options": ["I am", "it can", "they haven't", "there isn't"]}, {"kind": "write", "prompt": "Are they angry now? — No, ___.", "answer": "they aren't", "answers": ["they aren't", "they are not"], "options": ["I am", "they haven't", "there isn't", "they aren't"]}, {"kind": "write", "prompt": "Has the train arrived yet? — No, ___.", "answer": "it hasn't", "answers": ["it hasn't", "it has not"], "options": ["they haven't", "there isn't", "I am", "it hasn't"]}, {"kind": "write", "prompt": "Does it rain a lot in this city? — Yes, ___.", "answer": "it does", "answers": ["it does"], "options": ["I am", "they haven't", "it does", "there isn't"]}, {"kind": "write", "prompt": "Can you hear that noise? — No, ___.", "answer": "I can't", "answers": ["I can't", "I cannot"], "options": ["there isn't", "I can't", "I am", "they haven't"]}, {"kind": "write", "prompt": "Is the baby hungry? — No, ___.", "answer": "he isn't", "answers": ["he isn't", "he is not", "she isn't", "she is not"], "options": ["I am", "there isn't", "he isn't", "they haven't"]}, {"kind": "write", "prompt": "Has she got enough money? — Yes, ___.", "answer": "she has", "answers": ["she has"], "options": ["there isn't", "they haven't", "I am", "she has"]}, {"kind": "write", "prompt": "Are there animals in the forest? — Yes, ___.", "answer": "there are", "answers": ["there are"], "options": ["there isn't", "they haven't", "there are", "I am"]}, {"kind": "write", "prompt": "Do you have something to eat? — No, ___.", "answer": "I don't", "answers": ["I don't", "I do not"], "options": ["they haven't", "I don't", "there isn't", "I am"]}, {"kind": "write", "prompt": "Is the weather nice today? — Yes, ___.", "answer": "it is", "answers": ["it is"], "options": ["it is", "there isn't", "they haven't", "I am"]}, {"kind": "write", "prompt": "Have you ever been to Japan? — Yes, ___.", "answer": "I have", "answers": ["I have"], "options": ["I am", "I have", "they haven't", "there isn't"]}, {"kind": "write", "prompt": "Does he have time to talk now? — No, ___.", "answer": "he doesn't", "answers": ["he doesn't", "he does not"], "options": ["I am", "there isn't", "he doesn't", "they haven't"]}, {"kind": "write", "prompt": "Can we start the lesson now? — Yes, ___.", "answer": "we can", "answers": ["we can"], "options": ["they haven't", "I am", "we can", "there isn't"]}, {"kind": "write", "prompt": "Is there a bus stop near here? — Yes, ___.", "answer": "there is", "answers": ["there is"], "options": ["they haven't", "there isn't", "there is", "I am"]}, {"kind": "write", "prompt": "Are there a lot of people at the party? — No, ___.", "answer": "there aren't", "answers": ["there aren't", "there are not"], "options": ["there isn't", "there aren't", "I am", "they haven't"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/short-answers-write-2.htm", "title": "Short answers - write", "items": [{"kind": "write", "prompt": "Is Pamela older than you? - No, ___.", "answer": "she isn't", "answers": ["she isn't", "she is not"], "options": ["he can", "don't", "she isn't", "have"]}, {"kind": "write", "prompt": "Have we got enough food? - Yes, we ___.", "answer": "have", "answers": ["have"], "options": ["have", "don't", "she isn't", "he can"]}, {"kind": "write", "prompt": "Do you speak English? - No, I ___.", "answer": "don't", "answers": ["don't", "do not"], "options": ["he can", "have", "she isn't", "don't"]}, {"kind": "write", "prompt": "Can your father fix the car? - Yes, ___.", "answer": "he can", "answers": ["he can"], "options": ["he can", "she isn't", "have", "don't"]}, {"kind": "write", "prompt": "Is the coffee too hot? - No, ___.", "answer": "it isn't", "answers": ["it isn't", "it is not"], "options": ["have", "she isn't", "don't", "it isn't"]}, {"kind": "write", "prompt": "Has Edith finished her homework? - Yes, ___.", "answer": "she has", "answers": ["she has"], "options": ["she has", "don't", "have", "she isn't"]}, {"kind": "write", "prompt": "Does the jacket fit you? - Yes, ___.", "answer": "it does", "answers": ["it does"], "options": ["have", "she isn't", "don't", "it does"]}, {"kind": "write", "prompt": "Can you do karate? - No, I ___.", "answer": "can't", "answers": ["can't", "cannot"], "options": ["can't", "she isn't", "don't", "have"]}, {"kind": "write", "prompt": "Are you feeling cold? - Yes, I ___.", "answer": "am", "answers": ["am"], "options": ["she isn't", "am", "have", "don't"]}, {"kind": "write", "prompt": "Has the match started yet? - Yes, ___.", "answer": "it has", "answers": ["it has"], "options": ["she isn't", "it has", "have", "don't"]}, {"kind": "write", "prompt": "Does Sandra play basketball? - No, ___.", "answer": "she doesn't", "answers": ["she doesn't", "she does not"], "options": ["don't", "she isn't", "she doesn't", "have"]}, {"kind": "write", "prompt": "Can we go hiking tomorrow? - Yes, we ___.", "answer": "can", "answers": ["can"], "options": ["she isn't", "don't", "have", "can"]}, {"kind": "write", "prompt": "Are they interested in art? - No, ___.", "answer": "they aren't", "answers": ["they aren't", "they are not"], "options": ["don't", "they aren't", "she isn't", "have"]}, {"kind": "write", "prompt": "Have you seen my keys? - No, I ___.", "answer": "haven't", "answers": ["haven't", "have not"], "options": ["haven't", "she isn't", "don't", "have"]}, {"kind": "write", "prompt": "Do they live in Spain? - Yes, ___.", "answer": "they do", "answers": ["they do"], "options": ["don't", "she isn't", "have", "they do"]}, {"kind": "write", "prompt": "Has she got an umbrella? - No, ___.", "answer": "she hasn't", "answers": ["she hasn't", "she has not"], "options": ["she hasn't", "she isn't", "don't", "have"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/short-answers-write.htm", "title": "Yes / no questions - write 2", "items": [{"kind": "write", "prompt": "Is Tom your friend? — Yes, ___.", "answer": "he is", "answers": ["he is"], "options": ["he is", "I am", "she isn't", "it is"]}, {"kind": "write", "prompt": "Is she your sister? — No, ___.", "answer": "she isn't", "answers": ["she isn't", "she is not"], "options": ["it is", "I am", "she isn't", "he is"]}, {"kind": "write", "prompt": "Is this your bike? — Yes, ___.", "answer": "it is", "answers": ["it is"], "options": ["he is", "it is", "she isn't", "I am"]}, {"kind": "write", "prompt": "Are you Italian, Leo? — Yes, ___.", "answer": "I am", "answers": ["I am"], "options": ["it is", "I am", "he is", "she isn't"]}, {"kind": "write", "prompt": "Are they your parents? — Yes, ___.", "answer": "they are", "answers": ["they are"], "options": ["it is", "they are", "he is", "she isn't"]}, {"kind": "write", "prompt": "Have you got a rubber, Lia? — Yes, ___.", "answer": "I have", "answers": ["I have"], "options": ["I have", "he is", "she isn't", "it is"]}, {"kind": "write", "prompt": "Has she got a pen? — No, ___.", "answer": "she hasn't", "answers": ["she hasn't", "she has not"], "options": ["she hasn't", "she isn't", "he is", "it is"]}, {"kind": "write", "prompt": "Can he play tennis? — Yes, ___.", "answer": "he can", "answers": ["he can"], "options": ["he can", "it is", "she isn't", "he is"]}, {"kind": "write", "prompt": "Can the children swim? — No, ___.", "answer": "they can't", "answers": ["they can't", "they cannot"], "options": ["it is", "they can't", "she isn't", "he is"]}, {"kind": "write", "prompt": "Do you live in Liverpool, Ted? — No, ___.", "answer": "I don't", "answers": ["I don't", "I do not"], "options": ["I don't", "he is", "it is", "she isn't"]}, {"kind": "write", "prompt": "Do you like apples, Dad? — Yes, ___.", "answer": "I do", "answers": ["I do"], "options": ["she isn't", "he is", "it is", "I do"]}, {"kind": "write", "prompt": "Does John go to school? — Yes, ___.", "answer": "he does", "answers": ["he does"], "options": ["it is", "she isn't", "he does", "he is"]}, {"kind": "write", "prompt": "Does he drink wine? — No, ___.", "answer": "he doesn't", "answers": ["he doesn't", "he does not"], "options": ["he is", "she isn't", "it is", "he doesn't"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/short-answers-write-3.htm", "title": "Yes / no questions - write 3", "items": [{"kind": "write", "prompt": "Is Anna at home? — Yes, ___.", "answer": "she is", "answers": ["she is"], "options": ["I do", "she is", "she can", "they aren't"]}, {"kind": "write", "prompt": "Do you like tea? — Yes, ___.", "answer": "I do", "answers": ["I do"], "options": ["she can", "I do", "she is", "they aren't"]}, {"kind": "write", "prompt": "Can Mia swim? — Yes, ___.", "answer": "she can", "answers": ["she can"], "options": ["she can", "I do", "she is", "they aren't"]}, {"kind": "write", "prompt": "Are the boys tired? — No, ___.", "answer": "they aren't", "answers": ["they aren't", "they are not"], "options": ["she can", "I do", "they aren't", "she is"]}, {"kind": "write", "prompt": "Has Tom got a dog? — Yes, ___.", "answer": "he has", "answers": ["he has"], "options": ["I do", "she can", "she is", "he has"]}, {"kind": "write", "prompt": "Does Leo walk to school? — No, ___.", "answer": "he doesn't", "answers": ["he doesn't", "he does not"], "options": ["he doesn't", "she can", "I do", "she is"]}, {"kind": "write", "prompt": "Are we late? — Yes, ___.", "answer": "we are", "answers": ["we are"], "options": ["she is", "she can", "I do", "we are"]}, {"kind": "write", "prompt": "Have you got a bike? — No, ___.", "answer": "I haven't", "answers": ["I haven't", "I have not"], "options": ["I do", "she can", "she is", "I haven't"]}, {"kind": "write", "prompt": "Is the soup hot? — No, ___.", "answer": "it isn't", "answers": ["it isn't", "it is not"], "options": ["it isn't", "she is", "I do", "she can"]}, {"kind": "write", "prompt": "Do the cats sleep here? — Yes, ___.", "answer": "they do", "answers": ["they do"], "options": ["they do", "she is", "I do", "she can"]}, {"kind": "write", "prompt": "Can your parents drive? — Yes, ___.", "answer": "they can", "answers": ["they can"], "options": ["I do", "she is", "they can", "she can"]}, {"kind": "write", "prompt": "Does this bus stop here? — No, ___.", "answer": "it doesn't", "answers": ["it doesn't", "it does not"], "options": ["I do", "it doesn't", "she is", "she can"]}, {"kind": "write", "prompt": "Was Eva ill yesterday? — No, ___.", "answer": "she wasn't", "answers": ["she wasn't", "she was not"], "options": ["she wasn't", "she is", "she can", "I do"]}, {"kind": "write", "prompt": "Has the train arrived? — Yes, ___.", "answer": "it has", "answers": ["it has"], "options": ["it has", "I do", "she can", "she is"]}, {"kind": "write", "prompt": "Did Jack call you? — Yes, ___.", "answer": "he did", "answers": ["he did"], "options": ["she can", "she is", "I do", "he did"]}, {"kind": "write", "prompt": "Were the shops open? — Yes, ___.", "answer": "they were", "answers": ["they were"], "options": ["they were", "I do", "she can", "she is"]}, {"kind": "write", "prompt": "Did you see the film? — No, ___.", "answer": "I didn't", "answers": ["I didn't", "I did not"], "options": ["she is", "I didn't", "she can", "I do"]}, {"kind": "write", "prompt": "Will Sara come tomorrow? — Yes, ___.", "answer": "she will", "answers": ["she will"], "options": ["she can", "I do", "she will", "she is"]}, {"kind": "write", "prompt": "Have they finished lunch? — No, ___.", "answer": "they haven't", "answers": ["they haven't", "they have not"], "options": ["she is", "they haven't", "I do", "she can"]}, {"kind": "write", "prompt": "Are you ready, Max? — No, ___.", "answer": "I'm not", "answers": ["I'm not", "I am not"], "options": ["I do", "she can", "I'm not", "she is"]}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-word-order-1.htm", "title": "Questions 1: word order", "items": [{"kind": "order", "prompt": "what is your name?", "tokens": ["what", "is", "your", "name"], "punct": "?", "answer": "what is your name?", "answers": ["what is your name?"], "options": []}, {"kind": "order", "prompt": "my name is Lucas.", "tokens": ["my", "name", "is", "Lucas"], "punct": ".", "answer": "my name is Lucas.", "answers": ["my name is Lucas."], "options": []}, {"kind": "order", "prompt": "how old are you?", "tokens": ["how", "old", "are", "you"], "punct": "?", "answer": "how old are you?", "answers": ["how old are you?"], "options": []}, {"kind": "order", "prompt": "I'm ten years old.", "tokens": ["I'm", "ten", "years", "old"], "punct": ".", "answer": "I'm ten years old.", "answers": ["I'm ten years old."], "options": []}, {"kind": "order", "prompt": "where are you from?", "tokens": ["where", "are", "you", "from"], "punct": "?", "answer": "where are you from?", "answers": ["where are you from?"], "options": []}, {"kind": "order", "prompt": "I'm from Spain.", "tokens": ["I'm", "from", "Spain"], "punct": ".", "answer": "I'm from Spain.", "answers": ["I'm from Spain."], "options": []}, {"kind": "order", "prompt": "where do you live?", "tokens": ["where", "do", "you", "live"], "punct": "?", "answer": "where do you live?", "answers": ["where do you live?"], "options": []}, {"kind": "order", "prompt": "I live in Madrid.", "tokens": ["I", "live", "in", "Madrid"], "punct": ".", "answer": "I live in Madrid.", "answers": ["I live in Madrid."], "options": []}, {"kind": "order", "prompt": "have you got any sisters?", "tokens": ["have", "you", "got", "any", "sisters"], "punct": "?", "answer": "have you got any sisters?", "answers": ["have you got any sisters?"], "options": []}, {"kind": "order", "prompt": "I have got two sisters.", "tokens": ["I", "have", "got", "two", "sisters"], "punct": ".", "answer": "I have got two sisters.", "answers": ["I have got two sisters."], "options": []}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-word-order-2.htm", "title": "Questions 2: word order", "items": [{"kind": "order", "prompt": "do cats eat fish?", "tokens": ["do", "cats", "eat", "fish"], "punct": "?", "answer": "do cats eat fish?", "answers": ["do cats eat fish?"], "options": []}, {"kind": "order", "prompt": "yes, they do.", "tokens": ["yes,", "they", "do"], "punct": ".", "answer": "yes, they do.", "answers": ["yes, they do."], "options": []}, {"kind": "order", "prompt": "can you speak French?", "tokens": ["can", "you", "speak", "French"], "punct": "?", "answer": "can you speak French?", "answers": ["can you speak French?"], "options": []}, {"kind": "order", "prompt": "no, I can't.", "tokens": ["no,", "I", "can't"], "punct": ".", "answer": "no, I can't.", "answers": ["no, I can't."], "options": []}, {"kind": "order", "prompt": "is he your brother?", "tokens": ["is", "he", "your", "brother"], "punct": "?", "answer": "is he your brother?", "answers": ["is he your brother?"], "options": []}, {"kind": "order", "prompt": "No, he isn't.", "tokens": ["No,", "he", "isn't"], "punct": ".", "answer": "No, he isn't.", "answers": ["No, he isn't."], "options": []}, {"kind": "order", "prompt": "where is the bus stop?", "tokens": ["where", "is", "the", "bus", "stop"], "punct": "?", "answer": "where is the bus stop?", "answers": ["where is the bus stop?"], "options": []}, {"kind": "order", "prompt": "it is over there.", "tokens": ["it", "is", "over", "there"], "punct": ".", "answer": "it is over there.", "answers": ["it is over there."], "options": []}, {"kind": "order", "prompt": "are you tired?", "tokens": ["are", "you", "tired"], "punct": "?", "answer": "are you tired?", "answers": ["are you tired?"], "options": []}, {"kind": "order", "prompt": "no, I am not.", "tokens": ["no,", "I", "am", "not"], "punct": ".", "answer": "no, I am not.", "answers": ["no, I am not."], "options": []}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-word-order-3.htm", "title": "Questions 3: word order", "items": [{"kind": "order", "prompt": "do you like pizza?", "tokens": ["do", "you", "like", "pizza"], "punct": "?", "answer": "do you like pizza?", "answers": ["do you like pizza?"], "options": []}, {"kind": "order", "prompt": "can she play the guitar?", "tokens": ["can", "she", "play", "the", "guitar"], "punct": "?", "answer": "can she play the guitar?", "answers": ["can she play the guitar?"], "options": []}, {"kind": "order", "prompt": "what time is it?", "tokens": ["what", "time", "is", "it"], "punct": "?", "answer": "what time is it?", "answers": ["what time is it?"], "options": []}, {"kind": "order", "prompt": "it's half past six.", "tokens": ["it's", "half", "past", "six"], "punct": ".", "answer": "it's half past six.", "answers": ["it's half past six."], "options": []}, {"kind": "order", "prompt": "do you work on Sundays?", "tokens": ["do", "you", "work", "on", "Sundays"], "punct": "?", "answer": "do you work on Sundays?", "answers": ["do you work on Sundays?"], "options": []}, {"kind": "order", "prompt": "does he play tennis?", "tokens": ["does", "he", "play", "tennis"], "punct": "?", "answer": "does he play tennis?", "answers": ["does he play tennis?"], "options": []}, {"kind": "order", "prompt": "where did you go yesterday?", "tokens": ["where", "did", "you", "go", "yesterday"], "punct": "?", "answer": "where did you go yesterday?", "answers": ["where did you go yesterday?"], "options": []}, {"kind": "order", "prompt": "I went to school.", "tokens": ["I", "went", "to", "school"], "punct": ".", "answer": "I went to school.", "answers": ["I went to school."], "options": []}, {"kind": "order", "prompt": "have you seen that film?", "tokens": ["have", "you", "seen", "that", "film"], "punct": "?", "answer": "have you seen that film?", "answers": ["have you seen that film?"], "options": []}, {"kind": "order", "prompt": "yes, I have seen it?", "tokens": ["yes,", "I", "have", "seen", "it"], "punct": "?", "answer": "yes, I have seen it?", "answers": ["yes, I have seen it?"], "options": []}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-word-order-4.htm", "title": "Questions 4: word order", "items": [{"kind": "order", "prompt": "are they coming soon?", "tokens": ["are", "they", "coming", "soon"], "punct": "?", "answer": "are they coming soon?", "answers": ["are they coming soon?"], "options": []}, {"kind": "order", "prompt": "can I borrow your pen?", "tokens": ["can", "I", "borrow", "your", "pen"], "punct": "?", "answer": "can I borrow your pen?", "answers": ["can I borrow your pen?"], "options": []}, {"kind": "order", "prompt": "how do you go to school?", "tokens": ["how", "do", "you", "go", "to", "school"], "punct": "?", "answer": "how do you go to school?", "answers": ["how do you go to school?"], "options": []}, {"kind": "order", "prompt": "where is your phone?", "tokens": ["where", "is", "your", "phone"], "punct": "?", "answer": "where is your phone?", "answers": ["where is your phone?"], "options": []}, {"kind": "order", "prompt": "who is your best friend?", "tokens": ["who", "is", "your", "best", "friend"], "punct": "?", "answer": "who is your best friend?", "answers": ["who is your best friend?"], "options": []}, {"kind": "order", "prompt": "is it raining outside?", "tokens": ["is", "it", "raining", "outside"], "punct": "?", "answer": "is it raining outside?", "answers": ["is it raining outside?"], "options": []}, {"kind": "order", "prompt": "do you know that girl?", "tokens": ["do", "you", "know", "that", "girl"], "punct": "?", "answer": "do you know that girl?", "answers": ["do you know that girl?"], "options": []}, {"kind": "order", "prompt": "can I sit here?", "tokens": ["can", "I", "sit", "here"], "punct": "?", "answer": "can I sit here?", "answers": ["can I sit here?"], "options": []}, {"kind": "order", "prompt": "are you feeling better?", "tokens": ["are", "you", "feeling", "better"], "punct": "?", "answer": "are you feeling better?", "answers": ["are you feeling better?"], "options": []}, {"kind": "order", "prompt": "what’s your favourite colour?", "tokens": ["what’s", "your", "favourite", "colour"], "punct": "?", "answer": "what’s your favourite colour?", "answers": ["what’s your favourite colour?"], "options": []}]}, {"url": "https://agendaweb.org/exercises/grammar/questions/questions-word-order-5.htm", "title": "Questions 5: word order", "items": [{"kind": "order", "prompt": "what do you want to eat?", "tokens": ["what", "do", "you", "want", "to", "eat"], "punct": "?", "answer": "what do you want to eat?", "answers": ["what do you want to eat?"], "options": []}, {"kind": "order", "prompt": "where are my keys?", "tokens": ["where", "are", "my", "keys"], "punct": "?", "answer": "where are my keys?", "answers": ["where are my keys?"], "options": []}, {"kind": "order", "prompt": "have you finished your work?", "tokens": ["have", "you", "finished", "your", "work"], "punct": "?", "answer": "have you finished your work?", "answers": ["have you finished your work?"], "options": []}, {"kind": "order", "prompt": "did you call him?", "tokens": ["did", "you", "call", "him"], "punct": "?", "answer": "did you call him?", "answers": ["did you call him?"], "options": []}, {"kind": "order", "prompt": "is that their new car?", "tokens": ["is", "that", "their", "new", "car"], "punct": "?", "answer": "is that their new car?", "answers": ["is that their new car?"], "options": []}, {"kind": "order", "prompt": "will you join us tomorrow?", "tokens": ["will", "you", "join", "us", "tomorrow"], "punct": "?", "answer": "will you join us tomorrow?", "answers": ["will you join us tomorrow?"], "options": []}, {"kind": "order", "prompt": "is the library open now?", "tokens": ["is", "the", "library", "open", "now"], "punct": "?", "answer": "is the library open now?", "answers": ["is the library open now?"], "options": []}, {"kind": "order", "prompt": "do you understand the question?", "tokens": ["do", "you", "understand", "the", "question"], "punct": "?", "answer": "do you understand the question?", "answers": ["do you understand the question?"], "options": []}, {"kind": "order", "prompt": "how do you spell that?", "tokens": ["how", "do", "you", "spell", "that"], "punct": "?", "answer": "how do you spell that?", "answers": ["how do you spell that?"], "options": []}, {"kind": "order", "prompt": "will you help me?", "tokens": ["will", "you", "help", "me"], "punct": "?", "answer": "will you help me?", "answers": ["will you help me?"], "options": []}]}], "dict": {"a": {"ipa": "/ə/", "type": "mạo từ", "mean": "một (trước phụ âm)"}, "address": {"ipa": "/əˈdres/", "type": "n.", "mean": "địa chỉ"}, "alan": {"ipa": "/ˈælən/", "type": "n. riêng", "mean": "tên riêng Alan"}, "am": {"ipa": "/æm/", "type": "v.", "mean": "là, thì, ở (ngôi I)"}, "an": {"ipa": "/æn/", "type": "mạo từ", "mean": "một (trước nguyên âm)"}, "and": {"ipa": "/ənd/", "type": "conj.", "mean": "và"}, "angry": {"ipa": "/ˈæŋɡri/", "type": "adj.", "mean": "tức giận"}, "animals": {"ipa": "/ˈænɪmlz/", "type": "Danh từ (số nhiều)", "mean": "Những động vật (số nhiều của animal)"}, "anna": {"ipa": "/ˈænə/", "type": "n. riêng", "mean": "tên riêng Anna"}, "any": {"ipa": "/ˈɛni/", "type": "Từ vựng", "mean": "Bất kì"}, "anything": {"ipa": "/ˈɛniˌθɪŋ/", "type": "Động từ", "mean": "Bất cứ điều gì"}, "apples": {"ipa": "/ˈæplz/", "type": "Danh từ (số nhiều)", "mean": "Những quả táo (số nhiều của apple)"}, "april": {"ipa": "/ˈeɪprəl/", "type": "n.", "mean": "tháng Tư"}, "are": {"ipa": "/ɑː/", "type": "v.", "mean": "là, thì, ở (số nhiều / you)"}, "aren't": {"ipa": "/ɑːnt/", "type": "contr.", "mean": "không phải là (are not)"}, "arrived": {"ipa": "/əˈraɪvd/", "type": "Động từ (quá khứ)", "mean": "Đã đến nơi (quá khứ của arrive)"}, "art": {"ipa": "/ɑːt/", "type": "n.", "mean": "mỹ thuật, nghệ thuật"}, "at": {"ipa": "/æt/", "type": "prep.", "mean": "tại, ở / vào lúc (giờ)"}, "baby": {"ipa": "/ˈbeɪbi/", "type": "n.", "mean": "em bé"}, "basketball": {"ipa": "/ˈbɑːskɪtbɔːl/", "type": "n.", "mean": "bóng rổ"}, "beach": {"ipa": "/biːtʃ/", "type": "n.", "mean": "bãi biển"}, "bear": {"ipa": "/beə/", "type": "n.", "mean": "con gấu"}, "because": {"ipa": "/bɪˈkɒz/", "type": "conj.", "mean": "bởi vì"}, "been": {"ipa": "/biːn/", "type": "Động từ (quá khứ phân từ)", "mean": "Từng là, từng ở (quá khứ phân từ của be)"}, "ben": {"ipa": "/ben/", "type": "n. riêng", "mean": "tên riêng Ben"}, "best": {"ipa": "/best/", "type": "adj.", "mean": "tốt nhất, thân nhất"}, "better": {"ipa": "/ˈbetər/", "type": "Tính từ / Trạng từ", "mean": "Tốt hơn, giỏi hơn (dạng so sánh hơn của good/well)"}, "bike": {"ipa": "/baɪk/", "type": "n.", "mean": "xe đạp"}, "birds": {"ipa": "/bɜːdz/", "type": "n.", "mean": "những con chim"}, "birthday": {"ipa": "/ˈbərθˌdeɪ/", "type": "Từ vựng", "mean": "Sinh nhật"}, "blue": {"ipa": "/blu/", "type": "adj./n.", "mean": "màu xanh dương"}, "book": {"ipa": "/bʊk/", "type": "n.", "mean": "quyển sách"}, "born": {"ipa": "/bɔːrn/", "type": "Tính từ / Phân từ", "mean": "Được sinh ra (sinh vào lúc nào)"}, "borrow": {"ipa": "/ˈbɒrəʊ/", "type": "v.", "mean": "mượn"}, "boys": {"ipa": "/bɔɪz/", "type": "n.", "mean": "những cậu bé"}, "brother": {"ipa": "/ˈbrʌðər/", "type": "Danh từ", "mean": "anh em trai"}, "brothers": {"ipa": "/ˈbrʌðəz/", "type": "n.", "mean": "những người anh/em trai"}, "bus": {"ipa": "/bʌs/", "type": "n.", "mean": "xe buýt"}, "by": {"ipa": "/baɪ/", "type": "prep.", "mean": "bằng (phương tiện) / bởi"}, "cagliari": {"ipa": "/kælˈjɑːri/", "type": "n. riêng", "mean": "thành phố Cagliari (Ý)"}, "call": {"ipa": "/kɔːl/", "type": "v.", "mean": "gọi"}, "can": {"ipa": "/kæn/", "type": "modal v.", "mean": "có thể"}, "can't": {"ipa": "/kɑːnt/", "type": "contr.", "mean": "không thể (cannot)"}, "cannot": {"ipa": "/ˈkænɑt/", "type": "Từ vựng", "mean": "Không thể"}, "car": {"ipa": "/kɑː/", "type": "n.", "mean": "xe hơi, ô tô"}, "cat": {"ipa": "/kæt/", "type": "n.", "mean": "con mèo"}, "cats": {"ipa": "/kæts/", "type": "Danh từ (số nhiều)", "mean": "Những con mèo (số nhiều của cat)"}, "cherries": {"ipa": "/ˈtʃeriz/", "type": "n.", "mean": "những quả anh đào"}, "chess": {"ipa": "/tʃes/", "type": "n.", "mean": "cờ vua"}, "children": {"ipa": "/ˈtʃɪldrən/", "type": "Danh từ (số nhiều)", "mean": "Những đứa trẻ (số nhiều của child)"}, "chinese": {"ipa": "/ˌtʃaɪˈniːz/", "type": "Tính từ / Danh từ", "mean": "Thuộc Trung Quốc / Tiếng Trung"}, "cindy": {"ipa": "/ˈsɪndi/", "type": "n. riêng", "mean": "tên riêng Cindy"}, "cinema": {"ipa": "/ˈsɪnəmə/", "type": "n.", "mean": "rạp chiếu phim"}, "city": {"ipa": "/ˈsɪti/", "type": "n.", "mean": "thành phố"}, "climb": {"ipa": "/klaɪm/", "type": "v.", "mean": "leo trèo"}, "coffee": {"ipa": "/ˈkɒfi/", "type": "n.", "mean": "cà phê"}, "coins": {"ipa": "/kɔɪnz/", "type": "Danh từ (số nhiều)", "mean": "Những đồng xu (số nhiều của coin)"}, "cold": {"ipa": "/koʊld/", "type": "adj./n.", "mean": "lạnh lẽo / cảm lạnh"}, "colour": {"ipa": "/ˈkʌlə/", "type": "n.", "mean": "màu sắc"}, "come": {"ipa": "/kʌm/", "type": "Động từ", "mean": "đến"}, "coming": {"ipa": "/ˈkʌmɪŋ/", "type": "v-ing", "mean": "đang đến"}, "crab": {"ipa": "/kræb/", "type": "n.", "mean": "con cua"}, "cream": {"ipa": "/krim/", "type": "Từ vựng", "mean": "Kem"}, "dad": {"ipa": "/dæd/", "type": "n.", "mean": "bố, ba"}, "dancing": {"ipa": "/ˈdɑːnsɪŋ/", "type": "v-ing", "mean": "đang nhảy múa / khiêu vũ"}, "day": {"ipa": "/deɪ/", "type": "n.", "mean": "ngày"}, "did": {"ipa": "/dɪd/", "type": "trợ ĐT / v.", "mean": "đã làm / trợ động từ quá khứ"}, "didn't": {"ipa": "/ˈdɪdnt/", "type": "contr.", "mean": "đã không (did not)"}, "do": {"ipa": "/duː/", "type": "trợ ĐT / v.", "mean": "làm / trợ động từ hiện tại"}, "does": {"ipa": "/dʌz/", "type": "trợ ĐT / v.", "mean": "làm / trợ động từ (ngôi 3 số ít)"}, "doesn't": {"ipa": "/ˈdʌznt/", "type": "contr.", "mean": "không (does not)"}, "dog": {"ipa": "/dɒɡ/", "type": "n.", "mean": "con chó"}, "doing": {"ipa": "/ˈduːɪŋ/", "type": "Động từ (V-ing)", "mean": "Đang làm (dạng -ing của do)"}, "don't": {"ipa": "/dəʊnt/", "type": "contr.", "mean": "không / đừng"}, "drink": {"ipa": "/drɪŋk/", "type": "v./n.", "mean": "uống / đồ uống"}, "drinking": {"ipa": "/ˈdrɪŋkɪŋ/", "type": "v-ing", "mean": "đang uống"}, "drive": {"ipa": "/draɪv/", "type": "v.", "mean": "lái xe"}, "eat": {"ipa": "/iːt/", "type": "v.", "mean": "ăn"}, "edith": {"ipa": "/ˈiːdɪθ/", "type": "n. riêng", "mean": "tên riêng Edith"}, "eighty": {"ipa": "/ˈeɪti/", "type": "num.", "mean": "số tám mươi (80)"}, "elephants": {"ipa": "/ˈelɪfənts/", "type": "Danh từ (số nhiều)", "mean": "Những con voi (số nhiều của elephant)"}, "else": {"ipa": "/ɛls/", "type": "Từ vựng", "mean": "Khác"}, "english": {"ipa": "/ˈɪŋɡlɪʃ/", "type": "n.", "mean": "tiếng Anh"}, "enough": {"ipa": "/ɪˈnʌf/", "type": "adv.", "mean": "đủ"}, "eva": {"ipa": "/ˈiːvə/", "type": "n. riêng", "mean": "tên riêng Eva"}, "ever": {"ipa": "/ˈɛvər/", "type": "Danh từ", "mean": "Bao giờ"}, "eyes": {"ipa": "/aɪz/", "type": "n.", "mean": "đôi mắt (số nhiều của eye)"}, "far": {"ipa": "/fɑr/", "type": "adj./adv.", "mean": "xa, xa xôi"}, "father": {"ipa": "/ˈfɑːðə/", "type": "n.", "mean": "người cha"}, "favourite": {"ipa": "/ˈfeɪvərɪt/", "type": "Từ vựng", "mean": "Yêu thích"}, "february": {"ipa": "/ˈfebruəri/", "type": "n.", "mean": "tháng Hai"}, "feeling": {"ipa": "/ˈfiːlɪŋ/", "type": "v-ing/n.", "mean": "đang cảm thấy / cảm giác"}, "film": {"ipa": "/fɪlm/", "type": "n.", "mean": "bộ phim"}, "fine": {"ipa": "/faɪn/", "type": "adj./n.", "mean": "tốt, khỏe / tiền phạt"}, "finished": {"ipa": "/ˈfɪnɪʃt/", "type": "Động từ (quá khứ)", "mean": "Đã hoàn thành (quá khứ của finish)"}, "fish": {"ipa": "/fɪʃ/", "type": "Danh từ", "mean": "con cá"}, "fit": {"ipa": "/fɪt/", "type": "adj./v.", "mean": "khỏe mạnh, vừa vặn"}, "five": {"ipa": "/faɪv/", "type": "num.", "mean": "số năm"}, "fix": {"ipa": "/fɪks/", "type": "v.", "mean": "sửa chữa"}, "food": {"ipa": "/fuːd/", "type": "n.", "mean": "thức ăn"}, "forest": {"ipa": "/ˈfɔrɪst/", "type": "Từ vựng", "mean": "Rừng"}, "found": {"ipa": "/faʊnd/", "type": "Động từ (quá khứ)", "mean": "Đã tìm thấy (quá khứ của find)"}, "french": {"ipa": "/frentʃ/", "type": "Tính từ / Danh từ", "mean": "Thuộc nước Pháp / Tiếng Pháp"}, "friend": {"ipa": "/frend/", "type": "n.", "mean": "người bạn"}, "friends": {"ipa": "/frendz/", "type": "Danh từ (số nhiều)", "mean": "Những người bạn (số nhiều của friend)"}, "from": {"ipa": "/frɒm/", "type": "prep.", "mean": "từ"}, "fruit": {"ipa": "/fruːt/", "type": "n.", "mean": "trái cây"}, "garden": {"ipa": "/ˈɡɑːrdn/", "type": "Danh từ", "mean": "khu vườn"}, "girl": {"ipa": "/ɡɜːl/", "type": "n.", "mean": "cô gái"}, "go": {"ipa": "/ɡəʊ/", "type": "v.", "mean": "đi"}, "got": {"ipa": "/gɑt/", "type": "v.", "mean": "đã có, nhận được (quá khứ của get)"}, "guitar": {"ipa": "/gɪˈtɑr/", "type": "Từ vựng", "mean": "Đàn ghi-ta"}, "half": {"ipa": "/hɑːf/", "type": "n.", "mean": "một nửa"}, "happy": {"ipa": "/ˈhæpi/", "type": "adj.", "mean": "vui vẻ"}, "has": {"ipa": "/hæz/", "type": "v.", "mean": "có (ngôi 3 số ít)"}, "hasn't": {"ipa": "/ˈhæznt/", "type": "contr.", "mean": "chưa / không có (has not)"}, "have": {"ipa": "/hæv/", "type": "v.", "mean": "có / ăn, uống (bữa ăn)"}, "haven't": {"ipa": "/ˈhævnt/", "type": "contr.", "mean": "chưa / không có (have not)"}, "he": {"ipa": "/hiː/", "type": "pro.", "mean": "anh ấy, ông ấy"}, "headache": {"ipa": "/ˈhɛˌdeɪk/", "type": "Từ vựng", "mean": "Đau đầu"}, "hear": {"ipa": "/hɪə/", "type": "v.", "mean": "nghe thấy"}, "helen": {"ipa": "/ˈhelən/", "type": "Danh từ riêng", "mean": "Tên riêng người (Helen)"}, "hello": {"ipa": "/həˈləʊ/", "type": "interj.", "mean": "xin chào"}, "help": {"ipa": "/hɛlp/", "type": "v./n.", "mean": "giúp đỡ"}, "her": {"ipa": "/hɜː/", "type": "det.", "mean": "của cô ấy"}, "here": {"ipa": "/hɪə/", "type": "adv.", "mean": "ở đây"}, "hiking": {"ipa": "/ˈhaɪkɪŋ/", "type": "n./v-ing", "mean": "đi bộ đường dài"}, "him": {"ipa": "/hɪm/", "type": "pro.", "mean": "anh ấy (tân ngữ)"}, "hindi": {"ipa": "/ˈhɪndi/", "type": "n.", "mean": "tiếng Hindi (Ấn Độ)"}, "hobby": {"ipa": "/ˈhɑbi/", "type": "Từ vựng", "mean": "Sở thích"}, "home": {"ipa": "/hoʊm/", "type": "n./adv.", "mean": "nhà, gia đình / về nhà"}, "homework": {"ipa": "/ˈhoʊmˌwərk/", "type": "Từ vựng", "mean": "Bài tập về nhà"}, "horse": {"ipa": "/hɔːs/", "type": "n.", "mean": "con ngựa"}, "hot": {"ipa": "/hɒt/", "type": "adj.", "mean": "nóng"}, "house": {"ipa": "/haʊs/", "type": "n.", "mean": "ngôi nhà"}, "how": {"ipa": "/haʊ/", "type": "wh-word", "mean": "như thế nào, bằng cách nào"}, "hungry": {"ipa": "/ˈhʌŋɡri/", "type": "adj.", "mean": "đói bụng"}, "i": {"ipa": "/aɪ/", "type": "pro.", "mean": "tôi"}, "i'm": {"ipa": "/aɪm/", "type": "contr.", "mean": "tôi là / tôi đang (I am)"}, "i've": {"ipa": "/aɪv/", "type": "Đại từ + Trợ ĐT", "mean": "Tôi đã (viết tắt của I have)"}, "ice": {"ipa": "/aɪs/", "type": "n.", "mean": "nước đá, băng"}, "ill": {"ipa": "/ɪl/", "type": "adj.", "mean": "ốm, bệnh"}, "in": {"ipa": "/ɪn/", "type": "prep.", "mean": "ở trong, vào (tháng/năm/nơi)"}, "india": {"ipa": "/ˈɪndiə/", "type": "n. riêng", "mean": "nước Ấn Độ"}, "interested": {"ipa": "/ˈɪntəˌrɛstɪd/", "type": "Động từ", "mean": "Thú vị"}, "is": {"ipa": "/ɪz/", "type": "v.", "mean": "là, thì, ở (ngôi 3 số ít)"}, "isn't": {"ipa": "/ˈɪznt/", "type": "contr.", "mean": "không phải là"}, "it": {"ipa": "/ɪt/", "type": "pro.", "mean": "nó"}, "it's": {"ipa": "/ɪts/", "type": "contr.", "mean": "nó là / trời (it is)"}, "italian": {"ipa": "/ɪˈtæliən/", "type": "n./adj.", "mean": "người Ý / tiếng Ý / thuộc nước Ý"}, "italy": {"ipa": "/ˈɪtəli/", "type": "n. riêng", "mean": "nước Ý"}, "jack": {"ipa": "/dʒæk/", "type": "Danh từ riêng", "mean": "Tên riêng người (Jack)"}, "jacket": {"ipa": "/ˈdʒækɪt/", "type": "n.", "mean": "áo khoác ngắn"}, "james": {"ipa": "/dʒeɪmz/", "type": "n. riêng", "mean": "tên riêng James"}, "japan": {"ipa": "/dʒəˈpæn/", "type": "n. riêng", "mean": "nước Nhật Bản"}, "job": {"ipa": "/dʒɒb/", "type": "n.", "mean": "công việc, nghề nghiệp"}, "john": {"ipa": "/dʒɒn/", "type": "n. riêng", "mean": "tên riêng John"}, "join": {"ipa": "/dʒɔɪn/", "type": "v.", "mean": "tham gia"}, "jungle": {"ipa": "/ˈdʒʌŋɡl/", "type": "n.", "mean": "rừng rậm nhiệt đới"}, "karate": {"ipa": "/kəˈrɑːti/", "type": "n.", "mean": "võ Karate"}, "katy": {"ipa": "/ˈkeɪti/", "type": "n. riêng", "mean": "tên riêng Katy"}, "keys": {"ipa": "/kiːz/", "type": "n.", "mean": "những chiếc chìa khóa"}, "km": {"ipa": "/ˌkeɪ ˈem/", "type": "n.", "mean": "ki-lô-mét (km)"}, "know": {"ipa": "/nəʊ/", "type": "v.", "mean": "biết"}, "lake": {"ipa": "/leɪk/", "type": "n.", "mean": "cái hồ"}, "late": {"ipa": "/leɪt/", "type": "adj./adv.", "mean": "muộn, trễ"}, "leo": {"ipa": "/ˈliːəʊ/", "type": "n. riêng", "mean": "tên riêng Leo"}, "lesson": {"ipa": "/ˈlesn/", "type": "n.", "mean": "bài học"}, "lia": {"ipa": "/ˈliːə/", "type": "n. riêng", "mean": "tên riêng Lia"}, "library": {"ipa": "/ˈlaɪbrəri/", "type": "n.", "mean": "thư viện"}, "like": {"ipa": "/laɪk/", "type": "v./prep.", "mean": "thích / giống như"}, "live": {"ipa": "/lɪv/", "type": "v./adj.", "mean": "sống / trực tiếp"}, "liverpool": {"ipa": "/ˈlɪvəpuːl/", "type": "n. riêng", "mean": "thành phố Liverpool (Anh)"}, "lives": {"ipa": "/lɪvz/", "type": "Từ vựng", "mean": "Cuộc sống"}, "lost": {"ipa": "/lɒst/", "type": "Động từ (quá khứ)", "mean": "Đã làm mất, thua (quá khứ của lose)"}, "lot": {"ipa": "/lɒt/", "type": "n.", "mean": "nhiều / lô đất"}, "lucas": {"ipa": "/ˈluːkəs/", "type": "n. riêng", "mean": "tên riêng Lucas"}, "lunch": {"ipa": "/lənʧ/", "type": "Từ vựng", "mean": "Bữa trưa"}, "madrid": {"ipa": "/məˈdrɪd/", "type": "n. riêng", "mean": "thủ đô Madrid (TBN)"}, "main": {"ipa": "/meɪn/", "type": "adj.", "mean": "chính, chủ yếu"}, "manchester": {"ipa": "/ˈmæntʃɪstə/", "type": "n. riêng", "mean": "thành phố Manchester (Anh)"}, "many": {"ipa": "/ˈmeni/", "type": "det./adj.", "mean": "nhiều"}, "march": {"ipa": "/mɑːtʃ/", "type": "n.", "mean": "tháng Ba"}, "match": {"ipa": "/mætʃ/", "type": "n./v.", "mean": "trận đấu / que diêm / phù hợp"}, "max": {"ipa": "/mæks/", "type": "n. riêng", "mean": "tên riêng Max"}, "me": {"ipa": "/miː/", "type": "pro.", "mean": "tôi (tân ngữ)"}, "meat": {"ipa": "/miːt/", "type": "n.", "mean": "thịt"}, "mia": {"ipa": "/ˈmiːə/", "type": "n. riêng", "mean": "tên riêng Mia"}, "money": {"ipa": "/ˈmʌni/", "type": "n.", "mean": "tiền bạc"}, "morning": {"ipa": "/ˈmɔrnɪŋ/", "type": "n.", "mean": "buổi sáng"}, "mother": {"ipa": "/ˈmʌðər/", "type": "n.", "mean": "mẹ, người mẹ"}, "mountain": {"ipa": "/ˈmaʊntən/", "type": "n.", "mean": "ngọn núi"}, "mountains": {"ipa": "/ˈmaʊntənz/", "type": "n.", "mean": "những ngọn núi"}, "moustache": {"ipa": "/məˈstɑːʃ/", "type": "n.", "mean": "ria mép"}, "much": {"ipa": "/məʧ/", "type": "adv./det.", "mean": "nhiều"}, "music": {"ipa": "/ˈmjuːzɪk/", "type": "n.", "mean": "âm nhạc"}, "my": {"ipa": "/maɪ/", "type": "det.", "mean": "của tôi"}, "name": {"ipa": "/neɪm/", "type": "n./v.", "mean": "tên / đặt tên"}, "name's": {"ipa": "/neɪmz/", "type": "contr.", "mean": "tên là (name is)"}, "near": {"ipa": "/nɪr/", "type": "prep.", "mean": "gần"}, "need": {"ipa": "/nid/", "type": "v.", "mean": "cần"}, "nepal": {"ipa": "/nəˈpɔːl/", "type": "n. riêng", "mean": "nước Nepal"}, "new": {"ipa": "/njuː/", "type": "adj.", "mean": "mới"}, "nice": {"ipa": "/nis/", "type": "adj.", "mean": "tốt, đẹp, dễ thương"}, "ninety": {"ipa": "/ˈnaɪnti/", "type": "num.", "mean": "số chín mươi (90)"}, "no": {"ipa": "/nəʊ/", "type": "adv./det.", "mean": "không"}, "noise": {"ipa": "/nɔɪz/", "type": "Từ vựng", "mean": "Tiếng ồn"}, "not": {"ipa": "/nɑt/", "type": "adv.", "mean": "không, chẳng"}, "november": {"ipa": "/nəʊˈvembər/", "type": "Danh từ", "mean": "Tháng mười một"}, "now": {"ipa": "/naʊ/", "type": "adv.", "mean": "bây giờ"}, "number": {"ipa": "/ˈnʌmbər/", "type": "Danh từ", "mean": "con số"}, "of": {"ipa": "/əv/", "type": "prep.", "mean": "của"}, "often": {"ipa": "/ˈɔfən/", "type": "Từ vựng", "mean": "Thường"}, "old": {"ipa": "/oʊld/", "type": "adj.", "mean": "cũ, già"}, "older": {"ipa": "/ˈəʊldə/", "type": "adj.", "mean": "già hơn, lớn tuổi hơn"}, "on": {"ipa": "/ɒn/", "type": "prep.", "mean": "ở trên / vào (thứ, ngày)"}, "one": {"ipa": "/wʌn/", "type": "num./pro.", "mean": "số một / một cái"}, "onto": {"ipa": "/ˈɒntuː/", "type": "prep.", "mean": "lên trên"}, "open": {"ipa": "/ˈoʊpən/", "type": "Từ vựng", "mean": "Mở"}, "or": {"ipa": "/ər/", "type": "conj.", "mean": "hoặc, hay là"}, "outside": {"ipa": "/ˌaʊtˈsaɪd/", "type": "prep./adv.", "mean": "ở bên ngoài"}, "over": {"ipa": "/ˈoʊvər/", "type": "prep.", "mean": "ở trên, qua"}, "pam": {"ipa": "/pæm/", "type": "n. riêng", "mean": "tên riêng Pam"}, "pamela": {"ipa": "/ˈpæmələ/", "type": "n. riêng", "mean": "tên riêng Pamela"}, "parents": {"ipa": "/ˈpeərənts/", "type": "n.", "mean": "bố mẹ, cha mẹ"}, "parrot": {"ipa": "/ˈpærət/", "type": "n.", "mean": "con vẹt"}, "party": {"ipa": "/ˈpɑrti/", "type": "Từ vựng", "mean": "Buổi tiệc"}, "past": {"ipa": "/pɑːst/", "type": "n./prep.", "mean": "quá khứ / đi qua"}, "pen": {"ipa": "/pen/", "type": "n.", "mean": "cái bút mực"}, "people": {"ipa": "/ˈpiːpl/", "type": "n.", "mean": "mọi người"}, "perry": {"ipa": "/ˈperi/", "type": "n. riêng", "mean": "tên riêng Perry"}, "pet": {"ipa": "/pet/", "type": "n.", "mean": "thú cưng"}, "peter": {"ipa": "/ˈpiːtə/", "type": "n. riêng", "mean": "tên riêng Peter"}, "phone": {"ipa": "/fəʊn/", "type": "n./v.", "mean": "điện thoại / gọi điện"}, "pilot": {"ipa": "/ˈpaɪlət/", "type": "n.", "mean": "phi công"}, "pisa": {"ipa": "/ˈpiːzə/", "type": "n. riêng", "mean": "thành phố Pisa (Ý)"}, "pizza": {"ipa": "/ˈpiːtsə/", "type": "n.", "mean": "bánh pizza"}, "play": {"ipa": "/pleɪ/", "type": "v./n.", "mean": "chơi / vở kịch"}, "playing": {"ipa": "/ˈpleɪɪŋ/", "type": "Động từ (V-ing)", "mean": "Đang chơi (từ play)"}, "question": {"ipa": "/ˈkwestʃən/", "type": "n.", "mean": "câu hỏi (ti đọc /tʃ/)"}, "rain": {"ipa": "/reɪn/", "type": "n./v.", "mean": "mưa"}, "raining": {"ipa": "/ˈreɪnɪŋ/", "type": "v-ing", "mean": "đang mưa"}, "ready": {"ipa": "/ˈredi/", "type": "Tính từ", "mean": "sẵn sàng"}, "ride": {"ipa": "/raɪd/", "type": "v./n.", "mean": "cưỡi, đi (xe đạp/ngựa)"}, "rihanna": {"ipa": "/riˈænə/", "type": "n. riêng", "mean": "ca sĩ Rihanna"}, "river": {"ipa": "/ˈrɪvə/", "type": "n.", "mean": "dòng sông"}, "roof": {"ipa": "/rʊf/", "type": "Từ vựng", "mean": "Mái nhà"}, "roy": {"ipa": "/rɔɪ/", "type": "Danh từ riêng", "mean": "Tên riêng người (Roy)"}, "rubber": {"ipa": "/ˈrʌbə/", "type": "n.", "mean": "cục tẩy, gôm / cao su"}, "sad": {"ipa": "/sæd/", "type": "adj.", "mean": "buồn bã"}, "sailboat": {"ipa": "/ˈseɪlbəʊt/", "type": "n.", "mean": "thuyền buồm"}, "sandra": {"ipa": "/ˈsɑːndrə/", "type": "n. riêng", "mean": "tên riêng Sandra"}, "sara": {"ipa": "/ˈseərə/", "type": "n. riêng", "mean": "tên riêng Sara"}, "sarah": {"ipa": "/ˈseərə/", "type": "n. riêng", "mean": "tên riêng Sarah"}, "saturday": {"ipa": "/ˈsætədeɪ/", "type": "n.", "mean": "thứ Bảy"}, "saw": {"ipa": "/sɔː/", "type": "v./n.", "mean": "đã thấy / cái cưa"}, "school": {"ipa": "/skuːl/", "type": "n.", "mean": "trường học"}, "scooter": {"ipa": "/ˈskuːtə/", "type": "n.", "mean": "xe trượt scooter / xe tay ga"}, "see": {"ipa": "/siː/", "type": "v.", "mean": "nhìn thấy"}, "seen": {"ipa": "/siːn/", "type": "v.", "mean": "đã nhìn thấy (phân từ 2 của see)"}, "seven": {"ipa": "/ˈsevn/", "type": "Số đếm", "mean": "Số bảy"}, "seville": {"ipa": "/səˈvɪl/", "type": "n. riêng", "mean": "thành phố Seville (TBN)"}, "she": {"ipa": "/ʃiː/", "type": "pro.", "mean": "cô ấy, bà ấy"}, "shops": {"ipa": "/ʃɒps/", "type": "n.", "mean": "các cửa hàng"}, "singer": {"ipa": "/ˈsɪŋər/", "type": "Danh từ", "mean": "Ca sĩ"}, "singing": {"ipa": "/ˈsɪŋɪŋ/", "type": "v-ing", "mean": "đang hát"}, "sister": {"ipa": "/ˈsɪstər/", "type": "Danh từ", "mean": "Em gái"}, "sisters": {"ipa": "/ˈsɪstəz/", "type": "n.", "mean": "những người chị/em gái"}, "sit": {"ipa": "/sɪt/", "type": "v.", "mean": "ngồi"}, "six": {"ipa": "/sɪks/", "type": "num.", "mean": "số sáu"}, "sleep": {"ipa": "/slip/", "type": "Từ vựng", "mean": "Ngủ"}, "small": {"ipa": "/smɔl/", "type": "adj.", "mean": "nhỏ bé"}, "snakes": {"ipa": "/sneɪks/", "type": "n.", "mean": "những con rắn"}, "snow": {"ipa": "/snoʊ/", "type": "n./v.", "mean": "tuyết / tuyết rơi"}, "snowing": {"ipa": "/ˈsnəʊɪŋ/", "type": "v-ing", "mean": "tuyết đang rơi"}, "solution": {"ipa": "/səˈluːʃn/", "type": "n.", "mean": "giải pháp, lời giải"}, "something": {"ipa": "/ˈsəmθɪŋ/", "type": "Động từ", "mean": "Thứ gì đó"}, "soon": {"ipa": "/sun/", "type": "Từ vựng", "mean": "Sớm"}, "soup": {"ipa": "/sup/", "type": "Từ vựng", "mean": "Canh"}, "spain": {"ipa": "/speɪn/", "type": "Danh từ riêng", "mean": "Nước Tây Ban Nha"}, "spanish": {"ipa": "/ˈspænɪʃ/", "type": "n./adj.", "mean": "tiếng Tây Ban Nha / thuộc TBN"}, "speak": {"ipa": "/spik/", "type": "v.", "mean": "nói, phát âm"}, "spell": {"ipa": "/spel/", "type": "v.", "mean": "đánh vần"}, "start": {"ipa": "/stɑːt/", "type": "v.", "mean": "bắt đầu"}, "started": {"ipa": "/ˈstɑːtɪd/", "type": "v.", "mean": "đã bắt đầu"}, "stop": {"ipa": "/stɒp/", "type": "n./v.", "mean": "trạm dừng / dừng lại"}, "street": {"ipa": "/strit/", "type": "Từ vựng", "mean": "Đường phố"}, "student": {"ipa": "/ˈstudənt/", "type": "Từ vựng", "mean": "Học sinh"}, "study": {"ipa": "/ˈstʌdi/", "type": "v.", "mean": "học, nghiên cứu"}, "studying": {"ipa": "/ˈstʌdiɪŋ/", "type": "v-ing", "mean": "đang học tập"}, "sue": {"ipa": "/suː/", "type": "Danh từ riêng", "mean": "Tên riêng người (Sue)"}, "summer": {"ipa": "/ˈsʌmər/", "type": "Danh từ", "mean": "mùa hè"}, "sundays": {"ipa": "/ˈsʌndeɪz/", "type": "n.", "mean": "các ngày Chủ nhật"}, "sunny": {"ipa": "/ˈsʌni/", "type": "adj.", "mean": "có nắng"}, "susan": {"ipa": "/ˈsuːzn/", "type": "n. riêng", "mean": "tên riêng Susan"}, "swim": {"ipa": "/swɪm/", "type": "Động từ", "mean": "bơi"}, "swimming": {"ipa": "/ˈswɪmɪŋ/", "type": "Động từ (V-ing)", "mean": "Đang bơi / môn bơi lội (từ swim)"}, "talk": {"ipa": "/tɔːk/", "type": "Động từ", "mean": "nói chuyện"}, "tea": {"ipa": "/tiː/", "type": "n.", "mean": "trà"}, "teacher": {"ipa": "/ˈtiːtʃə/", "type": "n.", "mean": "giáo viên"}, "ted": {"ipa": "/ted/", "type": "n. riêng", "mean": "tên riêng Ted"}, "ten": {"ipa": "/ten/", "type": "num.", "mean": "số mười (10)"}, "tennis": {"ipa": "/ˈtenɪs/", "type": "n.", "mean": "môn quần vợt"}, "than": {"ipa": "/ðən/", "type": "Từ vựng", "mean": "Hơn"}, "thanks": {"ipa": "/θæŋks/", "type": "n./interj.", "mean": "cảm ơn"}, "that": {"ipa": "/ðæt/", "type": "det./pro.", "mean": "cái đó, kia"}, "the": {"ipa": "/ðə/", "type": "mạo từ", "mean": "cái, con, người (xác định)"}, "their": {"ipa": "/ðeə/", "type": "det.", "mean": "của họ"}, "there": {"ipa": "/ðeə/", "type": "adv.", "mean": "ở đó, tại đó"}, "these": {"ipa": "/ðiːz/", "type": "det./pro.", "mean": "những cái này"}, "they": {"ipa": "/ðeɪ/", "type": "pro.", "mean": "họ, chúng nó"}, "thirsty": {"ipa": "/ˈθərsti/", "type": "Từ vựng", "mean": "Khát"}, "this": {"ipa": "/ðɪs/", "type": "det./pro.", "mean": "cái này, này"}, "time": {"ipa": "/taɪm/", "type": "n.", "mean": "thời gian, lần"}, "tired": {"ipa": "/ˈtaɪəd/", "type": "adj.", "mean": "mệt mỏi"}, "to": {"ipa": "/tuː/", "type": "prep.", "mean": "đến, tới, để"}, "today": {"ipa": "/təˈdeɪ/", "type": "adv./n.", "mean": "hôm nay"}, "tom": {"ipa": "/tɒm/", "type": "Danh từ riêng", "mean": "Tên riêng người (Tom)"}, "tomorrow": {"ipa": "/təˈmɑˌroʊ/", "type": "Từ vựng", "mean": "Ngày mai"}, "too": {"ipa": "/tu/", "type": "adv.", "mean": "cũng vậy / quá mức"}, "train": {"ipa": "/treɪn/", "type": "n./v.", "mean": "tàu hỏa / huấn luyện"}, "twenty": {"ipa": "/ˈtwenti/", "type": "num.", "mean": "số hai mươi (20)"}, "twice": {"ipa": "/twaɪs/", "type": "adv.", "mean": "hai lần"}, "two": {"ipa": "/tuː/", "type": "num.", "mean": "số hai"}, "umbrella": {"ipa": "/ʌmˈbrelə/", "type": "n.", "mean": "cái ô, cây dù"}, "understand": {"ipa": "/ˌəndərˈstænd/", "type": "Từ vựng", "mean": "Hiểu"}, "us": {"ipa": "/ʌs/", "type": "Đại từ tân ngữ", "mean": "Chúng tôi, chúng ta (làm tân ngữ)"}, "walk": {"ipa": "/wɔːk/", "type": "v.", "mean": "đi bộ"}, "want": {"ipa": "/wɒnt/", "type": "v.", "mean": "muốn"}, "was": {"ipa": "/wɒz/", "type": "v.", "mean": "đã là, đã ở (quá khứ của is/am)"}, "wasn't": {"ipa": "/ˈwɒznt/", "type": "contr.", "mean": "đã không là (was not)"}, "water": {"ipa": "/ˈwɔːtər/", "type": "n.", "mean": "nước"}, "we": {"ipa": "/wiː/", "type": "pro.", "mean": "chúng tôi, chúng ta"}, "weather": {"ipa": "/ˈweðə/", "type": "n.", "mean": "thời tiết"}, "week": {"ipa": "/wiːk/", "type": "n.", "mean": "tuần lễ"}, "went": {"ipa": "/went/", "type": "v.", "mean": "đã đi (quá khứ của go)"}, "were": {"ipa": "/wɜːr/", "type": "Động từ to be (quá khứ)", "mean": "Đã là, đã ở (quá khứ của are)"}, "what": {"ipa": "/wɒt/", "type": "wh-word", "mean": "cái gì / gì (hỏi về vật, sự việc)"}, "what's": {"ipa": "/wɒts/", "type": "Từ để hỏi + To be", "mean": "Cái gì là (viết tắt của what is)"}, "when": {"ipa": "/wen/", "type": "wh-word", "mean": "khi nào (hỏi về thời gian)"}, "when's": {"ipa": "/wenz/", "type": "contr.", "mean": "khi nào là (when is)"}, "where": {"ipa": "/weə/", "type": "wh-word", "mean": "ở đâu (hỏi về nơi chốn)"}, "which": {"ipa": "/wɪtʃ/", "type": "wh-word", "mean": "cái nào, người nào (hỏi lựa chọn)"}, "who": {"ipa": "/huː/", "type": "wh-word", "mean": "ai (hỏi về người)"}, "who's": {"ipa": "/huːz/", "type": "Từ để hỏi + To be", "mean": "Ai là / của ai (viết tắt của who is / whose)"}, "why": {"ipa": "/waɪ/", "type": "wh-word", "mean": "tại sao (hỏi về lý do)"}, "will": {"ipa": "/wɪl/", "type": "modal v.", "mean": "sẽ"}, "wine": {"ipa": "/waɪn/", "type": "n.", "mean": "rượu vang"}, "witch": {"ipa": "/wɪtʃ/", "type": "n.", "mean": "phù thủy"}, "work": {"ipa": "/wɜːk/", "type": "v./n.", "mean": "làm việc / công việc"}, "years": {"ipa": "/jɪrz/", "type": "Từ vựng", "mean": "Năm"}, "yes": {"ipa": "/jes/", "type": "adv.", "mean": "vâng, đúng"}, "yesterday": {"ipa": "/ˈjɛstərˌdeɪ/", "type": "Từ vựng", "mean": "Hôm qua"}, "yet": {"ipa": "/jɛt/", "type": "adv./conj.", "mean": "vẫn chưa / tuy nhiên"}, "york": {"ipa": "/jɔːk/", "type": "n. riêng", "mean": "New York / thành phố York"}, "you": {"ipa": "/juː/", "type": "pro.", "mean": "bạn, các bạn"}, "your": {"ipa": "/jɔː/", "type": "det.", "mean": "của bạn"}, "yours": {"ipa": "/jʊrz/", "type": "Từ vựng", "mean": "Của bạn"}, "zebras": {"ipa": "/ˈzebrəz/", "type": "n.", "mean": "những con ngựa vằn"}}, "audio": {"words": {"a": "a", "address": "address", "alan": "alan", "am": "am", "an": "an", "and": "and", "angry": "angry", "animals": "animals", "anna": "anna", "any": "any", "anything": "anything", "apples": "apples", "april": "april", "are": "are", "aren't": "aren_t", "arrived": "arrived", "art": "art", "at": "at", "baby": "baby", "basketball": "basketball", "beach": "beach", "bear": "bear", "because": "because", "been": "been", "ben": "ben", "best": "best", "better": "better", "bike": "bike", "birds": "birds", "birthday": "birthday", "blue": "blue", "book": "book", "born": "born", "borrow": "borrow", "boys": "boys", "brother": "brother", "brothers": "brothers", "bus": "bus", "by": "by", "cagliari": "cagliari", "call": "call", "can": "can", "can't": "can_t", "cannot": "cannot", "car": "car", "cat": "cat", "cats": "cats", "cherries": "cherries", "chess": "chess", "children": "children", "chinese": "chinese", "cindy": "cindy", "cinema": "cinema", "city": "city", "climb": "climb", "coffee": "coffee", "coins": "coins", "cold": "cold", "colour": "colour", "come": "come", "coming": "coming", "crab": "crab", "cream": "cream", "dad": "dad", "dancing": "dancing", "day": "day", "did": "did", "didn't": "didn_t", "do": "do", "does": "does", "doesn't": "doesn_t", "dog": "dog", "doing": "doing", "don't": "don_t", "drink": "drink", "drinking": "drinking", "drive": "drive", "eat": "eat", "edith": "edith", "eighty": "eighty", "elephants": "elephants", "else": "else", "english": "english", "enough": "enough", "eva": "eva", "ever": "ever", "eyes": "eyes", "far": "far", "father": "father", "favourite": "favourite", "february": "february", "feeling": "feeling", "film": "film", "fine": "fine", "finished": "finished", "fish": "fish", "fit": "fit", "five": "five", "fix": "fix", "food": "food", "forest": "forest", "found": "found", "french": "french", "friend": "friend", "friends": "friends", "from": "from", "fruit": "fruit", "garden": "garden", "girl": "girl", "go": "go", "got": "got", "guitar": "guitar", "half": "half", "happy": "happy", "has": "has", "hasn't": "hasn_t", "have": "have", "haven't": "haven_t", "he": "he", "headache": "headache", "hear": "hear", "helen": "helen", "hello": "hello", "help": "help", "her": "her", "here": "here", "hiking": "hiking", "him": "him", "hindi": "hindi", "hobby": "hobby", "home": "home", "homework": "homework", "horse": "horse", "hot": "hot", "house": "house", "how": "how", "hungry": "hungry", "i": "i", "i'm": "i_m", "i've": "i_ve", "ice": "ice", "ill": "ill", "in": "in", "india": "india", "interested": "interested", "is": "is", "isn't": "isn_t", "it": "it", "it's": "it_s", "italian": "italian", "italy": "italy", "jack": "jack", "jacket": "jacket", "james": "james", "japan": "japan", "job": "job", "john": "john", "join": "join", "jungle": "jungle", "karate": "karate", "katy": "katy", "keys": "keys", "km": "km", "know": "know", "lake": "lake", "late": "late", "leo": "leo", "lesson": "lesson", "lia": "lia", "library": "library", "like": "like", "live": "live", "liverpool": "liverpool", "lives": "lives", "lost": "lost", "lot": "lot", "lucas": "lucas", "lunch": "lunch", "madrid": "madrid", "main": "main", "manchester": "manchester", "many": "many", "march": "march", "match": "match", "max": "max", "me": "me", "meat": "meat", "mia": "mia", "money": "money", "morning": "morning", "mother": "mother", "mountain": "mountain", "mountains": "mountains", "moustache": "moustache", "much": "much", "music": "music", "my": "my", "name": "name", "name's": "name_s", "near": "near", "need": "need", "nepal": "nepal", "new": "new", "nice": "nice", "ninety": "ninety", "no": "no", "noise": "noise", "not": "not", "november": "november", "now": "now", "number": "number", "of": "of", "often": "often", "old": "old", "older": "older", "on": "on", "one": "one", "onto": "onto", "open": "open", "or": "or", "outside": "outside", "over": "over", "pam": "pam", "pamela": "pamela", "parents": "parents", "parrot": "parrot", "party": "party", "past": "past", "pen": "pen", "people": "people", "perry": "perry", "pet": "pet", "peter": "peter", "phone": "phone", "pilot": "pilot", "pisa": "pisa", "pizza": "pizza", "play": "play", "playing": "playing", "question": "question", "rain": "rain", "raining": "raining", "ready": "ready", "ride": "ride", "rihanna": "rihanna", "river": "river", "roof": "roof", "roy": "roy", "rubber": "rubber", "sad": "sad", "sailboat": "sailboat", "sandra": "sandra", "sara": "sara", "sarah": "sarah", "saturday": "saturday", "saw": "saw", "school": "school", "scooter": "scooter", "see": "see", "seen": "seen", "seven": "seven", "seville": "seville", "she": "she", "shops": "shops", "singer": "singer", "singing": "singing", "sister": "sister", "sisters": "sisters", "sit": "sit", "six": "six", "sleep": "sleep", "small": "small", "snakes": "snakes", "snow": "snow", "snowing": "snowing", "solution": "solution", "something": "something", "soon": "soon", "soup": "soup", "spain": "spain", "spanish": "spanish", "speak": "speak", "spell": "spell", "start": "start", "started": "started", "stop": "stop", "street": "street", "student": "student", "study": "study", "studying": "studying", "sue": "sue", "summer": "summer", "sundays": "sundays", "sunny": "sunny", "susan": "susan", "swim": "swim", "swimming": "swimming", "talk": "talk", "tea": "tea", "teacher": "teacher", "ted": "ted", "ten": "ten", "tennis": "tennis", "than": "than", "thanks": "thanks", "that": "that", "the": "the", "their": "their", "there": "there", "these": "these", "they": "they", "thirsty": "thirsty", "this": "this", "time": "time", "tired": "tired", "to": "to", "today": "today", "tom": "tom", "tomorrow": "tomorrow", "too": "too", "train": "train", "twenty": "twenty", "twice": "twice", "two": "two", "umbrella": "umbrella", "understand": "understand", "us": "us", "walk": "walk", "want": "want", "was": "was", "wasn't": "wasn_t", "water": "water", "we": "we", "weather": "weather", "week": "week", "went": "went", "were": "were", "what": "what", "what's": "what_s", "when": "when", "when's": "when_s", "where": "where", "which": "which", "who": "who", "who's": "who_s", "why": "why", "will": "will", "wine": "wine", "witch": "witch", "work": "work", "years": "years", "yes": "yes", "yesterday": "yesterday", "yet": "yet", "york": "york", "you": "you", "your": "your", "yours": "yours", "zebras": "zebras"}, "sents": {"What's your name? Ben": "99912254a334", "What's your name?": "4a0804b810b8", "How old are you? I'm ninety": "2c7fd46d5d2f", "How old are you?": "13e575be866e", "Where are you from? I'm from India": "638b8b7acaac", "Where are you from?": "fe9949947337", "Have you got any brothers or sisters? Yes, I've got two brothers": "51f756c30af2", "Have you got any brothers or sisters?": "10d37c6fb554", "Where do you live? I live in Cagliari": "12855a0947a4", "Where do you live?": "b035a70957f5", "Do you like English? Yes, I do": "e5e016a4d130", "Do you like English?": "6bd6edc49d8c", "Are you a student? No, I'm not": "d44354e8dadb", "Are you a student?": "ef24d6ed9163", "Can you ride a horse? No, I can't": "9345295f5b35", "Can you ride a horse?": "ad16c23606f8", "When's your birthday? In February": "92a7d865cb18", "When's your birthday?": "2bdf579fa723", "What's your favourite food? Pizza": "62a541abc335", "What's your favourite food?": "ad5497c14029", "How many cherries are there? There are seven": "22c866570628", "How many cherries are there?": "d3a381c3bf68", "Does he study Chinese? Yes, he does": "ec28d9a7585b", "Does he study Chinese?": "8d5aa92a936a", "Has your father got a sailboat? No, he hasn't": "f2ae62b3c4c5", "Has your father got a sailboat?": "144fe07430bf", "Does Susan play chess? Yes, she does": "0fd0f125c53e", "Does Susan play chess?": "daa70a45dfd5", "Who's your best friend? Cindy": "3c12f4a7aded", "Who's your best friend?": "c89799464a77", "Fine, thanks": "543eb029da54", "Sara": "4733a44073c8", "I'm ten": "39cd33d9bd1a", "In April": "40e509669ff3", "I'm from Italy": "2500ae0ec3c8", "I live in Pisa": "6758b06dcbd0", "It's 77117711": "2d06b0ebb0e0", "82 Main Street": "25dde62647ca", "See you soon": "29ca6b2ab527", "Hello! How are you?. I'm fine, thanks.": "0c4f24ec1a2c", "What's your name?. My name's James.": "7108be6a3562", "How old are you?. I'm twenty.": "529f1a2f31b2", "When's your birthday?. My birthday is in November.": "df042e86ff9d", "Where are you from?. I'm from Italy.": "88929fed2f40", "Where do you live?. I live in New York.": "45e202ec60d5", "What's your phone number?. It's 019 547 234 89.": "9ea14cdad53f", "What's your address?. It's 77 Lake Street.": "964e2dd2d472", "What's your favourite hobby?. My favourite hobby is dancing.": "73b2710badbd", "Who's your favourite singer?. My favourite singer is Rihanna.": "a50414ee7154", "I'm studying": "032ce118fa67", "Yes, I am": "8bc0badba6c2", "It's ten to six": "c49819d79846", "Playing music": "f89d57ef773b", "Yes, I can": "87683a80cff8", "Katy Perry": "f273e8985c1c", "No, I don't": "f83d3cc05489", "Yes, she does": "186287cd03ca", "It's sunny": "082423bee658", "What's your name?. My name's Peter.": "228a40d269b3", "Where are you from?. I'm from Spain.": "37df06734b62", "Where do you live?. I live in Seville.": "1dd50fb54334", "How old are you?. I'm seven.": "ac6cfca16aeb", "Do you like English?. Yes, I do.": "a591c2c0dc7f", "Are you a student?. Yes, I am.": "638a40895982", "Can you ride a bike?. Yes, I can.": "79d6077d41b9", "Have you got a dog?. No, I haven't.": "b53ee6df7940", "When's your birthday?. My birthday is in March.": "995654822b9e", "What's your favourite hobby?. My favourite hobby is swimming.": "cfe6a4cb9ae7", "What's the weather like?. It's sunny.": "2ee8c2d4cdc5", "What day is it today?. It's Saturday.": "a020e79037be", "What time is it?. It's half past six.": "b5d9df0f9a36", "Who is your best friend?. My best friend is Sarah.": "4fc523d6cceb", "How much is it?. It's £10.": "2cc7df5c5134", "How many birds are there?. There are five.": "5e50ac87749f", "Why are you sad?. I've lost my keys.": "c0b8aa751a54", "What are you doing?. I'm studying English.": "8872c39416e0", "What's your job?. I'm a teacher.": "1bdf9d27d691", "How do you go to school?. I go to school by bus.": "a53b89746f5c", "Are you Spanish? Yes, I am": "6cf4c5c6844f", "Are you Spanish?": "4f4202138667", "Have you got a pet? Yes, I have": "363620ac8a23", "Have you got a pet?": "8f0dfb51b1b0", "Do you live in Manchester? Yes, I do": "aab25a18e453", "Do you live in Manchester?": "15c280ca70de", "Can you ride a bike? Yes, I can": "e187fcdfabea", "Can you ride a bike?": "8b3ca113d2d4", "Is your teacher English? Yes, she is": "235b6fa84e6e", "Is your teacher English?": "dea538a7ff3f", "Have your friends got a dog? Yes, they have": "bd70ea814b5d", "Have your friends got a dog?": "8225318084f5", "Do Alan and Sue go to the cinema? Yes, they do": "a58eb0d66ac6", "Do Alan and Sue go to the cinema?": "001a1fd94150", "Are they your parents? Yes, they are": "722798e0896e", "Are they your parents?": "8b3eb8379e54", "Has your sister got a car? Yes, she has": "05e2863a970a", "Has your sister got a car?": "6f5b3c65c2f2", "Does Peter like ice cream? Yes, he does": "37482d13632c", "Does Peter like ice cream?": "5934e3691a29", "Can your mother swim? Yes, she can": "e01a728cd5a0", "Can your mother swim?": "6914aa263417", "Is this your book? Yes, it is": "7306f60d5598", "Is this your book?": "9289ec63e482", "Are you Helen?. No, I'm not.": "49bda8fb5477", "Have you got a scooter?. Yes, I have.": "659799ace3a9", "Is your father a pilot?. No, he isn't.": "38bad102b2fb", "Can you play the guitar?. No, I can't.": "6520d282a1fd", "Does it eat meat?. Yes, it does.": "16d93d9ed044", "Are the birds singing?. Yes, they are.": "fe79613c1304", "Has he got a moustache?. No, he hasn't.": "514b0b628d49", "Can a parrot talk?. Yes, it can.": "40997ad7d920", "Does Pam have blue eyes?. Yes, she does.": "23c41b931f96", "Is it cold?. No, it isn't.": "0a7ee485fa14", "When did you go? In summer": "49c06a60f3b0", "When did you go?": "9be7dccce1a7", "What is it? It's a crab": "6b9599e82194", "What is it?": "6d07b621f405", "Who lives in this house? A witch": "9f5142a02f21", "Who lives in this house?": "0651ee34aa82", "When was he born? In 1930": "c9e5ff89e76d", "When was he born?": "27e876284f8f", "Where are they playing? In the water": "1088b8c250bf", "Where are they playing?": "fdedcab17e3d", "Which bike is yours? The blue one": "a670958a2ff1", "Which bike is yours?": "d9d2a2140950", "Are there snakes in the jungle? Yes, there are": "fd0a6a77f5d8", "Are there snakes in the jungle?": "a3da01f5dc54", "Is it a bear? Yes, it is": "35c65d648089", "Is it a bear?": "1b9d342b6ba6", "What's the weather like? It's snowing": "241b8988b800", "What's the weather like?": "84a760d27203", "How far is it? 20 km": "15f8f61131bc", "How far is it?": "20fd5f3ad2cf", "Is there a lake? No, there isn't": "cf78fa41deb2", "Is there a lake?": "f06ef7ba7488", "How often do you play tennis? Twice a week": "75c05605a346", "How often do you play tennis?": "5302e43351f9", "Why are they drinking? Because they are thirsty": "dfa459d0ed0c", "Why are they drinking?": "4fcb45cb48cc", "How much is it? It's €12": "14a4b979ec01", "How much is it?": "6ca7524a641b", "How many elephants are there? There are five": "ed6b24408a5b", "How many elephants are there?": "8498f9c69598", "Are you ready? Yes, I am.": "6aa08df193e8", "Are you ready?": "4ea32befc2be", "Have they found the solution? No, they haven't.": "27ab645871cf", "Have they found the solution?": "91502109c79d", "Is there a dog in the garden? No, there isn't.": "04793bd20c70", "Is there a dog in the garden?": "c48b81e5eef8", "Has your mother got a headache? Yes, she has.": "e73dcf4efc1b", "Has your mother got a headache?": "ebdf1289eb90", "Do we need anything else? No, we don't.": "ade03fbecdc6", "Do we need anything else?": "4ea18f3516ce", "Can the cat climb onto the roof? Yes, it can.": "11747c859fd5", "Can the cat climb onto the roof?": "704504dd2db3", "Are they angry now? No, they aren't.": "bfaf24bf86a3", "Are they angry now?": "a9cac2c9ca74", "Has the train arrived yet? No, it hasn't.": "5c9ca4f10be7", "Has the train arrived yet?": "1e2d9e7e25ae", "Does it rain a lot in this city? Yes, it does.": "528b0d478903", "Does it rain a lot in this city?": "d1185fdca093", "Can you hear that noise? No, I can't.": "4317e676c71e", "Can you hear that noise?": "cfe196de9f05", "Is the baby hungry? No, he isn't.": "9f60191f6c19", "Is the baby hungry?": "05bf1f97a0ed", "Has she got enough money? Yes, she has.": "05250b559df1", "Has she got enough money?": "bc87c43b2b1d", "Are there animals in the forest? Yes, there are.": "e5e871d37c3c", "Are there animals in the forest?": "6229edfe160a", "Do you have anything to eat? No, I don't.": "527d3e2aafb3", "Do you have anything to eat?": "2eacc883d508", "Is the weather nice today? Yes, it is.": "e8fca291d1d5", "Is the weather nice today?": "b0135d6276c7", "Have you ever been to Japan? Yes, I have.": "b806aa515975", "Have you ever been to Japan?": "b460a8c55b07", "Does he have time to talk now? No, he doesn't.": "a8c03738c101", "Does he have time to talk now?": "a924740eea98", "Can we start the lesson now? Yes, we can.": "1013f73e6bf0", "Can we start the lesson now?": "c93bf458e0dd", "Is there a bus stop near here? Yes, there is.": "363dff24f00d", "Is there a bus stop near here?": "e511738d2e12", "Are there a lot of people at the party? No, there aren't.": "562f35514c21", "Are there a lot of people at the party?": "d8ec43d18908", "Are you ready?. Yes, I am.": "8c1cbd989195", "Have they found the solution?. No, they haven't.": "ae23e0be63a5", "Is there a dog in the garden?. No, there isn't.": "88e12882cdc8", "Has your mother got a headache?. Yes, she has.": "d7656669e1d0", "Do we need something else?. No, we don't.": "b7cf9f73bfd7", "Can the cat climb onto the roof?. Yes, it can.": "eb9993b82d34", "Are they angry now?. No, they aren't.": "77de20aac805", "Has the train arrived yet?. No, it hasn't.": "24999e70a7f1", "Does it rain a lot in this city?. Yes, it does.": "e78fbcb3039d", "Can you hear that noise?. No, I can't.": "ab9cd0cf0fe0", "Is the baby hungry?. No, he isn't.": "a31906956306", "Has she got enough money?. Yes, she has.": "a9ced9608590", "Are there animals in the forest?. Yes, there are.": "68cc83f8f8c8", "Do you have something to eat?. No, I don't.": "92a210277aa3", "Is the weather nice today?. Yes, it is.": "c11958758fe7", "Have you ever been to Japan?. Yes, I have.": "4c5064cf104d", "Does he have time to talk now?. No, he doesn't.": "94bdb2961b1c", "Can we start the lesson now?. Yes, we can.": "b8612556e060", "Is there a bus stop near here?. Yes, there is.": "3c07eb1bd268", "Are there a lot of people at the party?. No, there aren't.": "634ac7a9feb2", "Is Pamela older than you?. No, she isn't.": "9027363892eb", "Have we got enough food?. Yes, we have.": "586d525edc32", "Do you speak English?. No, I don't.": "08770a4b500e", "Can your father fix the car?. Yes, he can.": "0920aa914e11", "Is the coffee too hot?. No, it isn't.": "c7ba08877153", "Has Edith finished her homework?. Yes, she has.": "51fe2e60f8c2", "Does the jacket fit you?. Yes, it does.": "cc02aafe809a", "Can you do karate?. No, I can't.": "b1dd4090b2ea", "Are you feeling cold?. Yes, I am.": "a526738357e8", "Has the match started yet?. Yes, it has.": "12b868510093", "Does Sandra play basketball?. No, she doesn't.": "110b616ea0bc", "Can we go hiking tomorrow?. Yes, we can.": "ad9f9aa53307", "Are they interested in art?. No, they aren't.": "9cc008b033e2", "Have you seen my keys?. No, I haven't.": "973e33018ea0", "Do they live in Spain?. Yes, they do.": "ee0d315bcbb5", "Has she got an umbrella?. No, she hasn't.": "525950989a9e", "Is Tom your friend?. Yes, he is.": "b84206cab301", "Is she your sister?. No, she isn't.": "0ae8a642b076", "Is this your bike?. Yes, it is.": "ae225eb6872e", "Are you Italian, Leo?. Yes, I am.": "86dcccd3cef3", "Are they your parents?. Yes, they are.": "2a41f8595af1", "Have you got a rubber, Lia?. Yes, I have.": "73f2d434bc07", "Has she got a pen?. No, she hasn't.": "8fab3b3c328c", "Can he play tennis?. Yes, he can.": "828e29f7df8f", "Can the children swim?. No, they can't.": "5740fa57cddb", "Do you live in Liverpool, Ted?. No, I don't.": "b4b5005088bd", "Do you like apples, Dad?. Yes, I do.": "e4816ca68c9b", "Does John go to school?. Yes, he does.": "4b07692e0a51", "Does he drink wine?. No, he doesn't.": "f426d1fc89d4", "Is Anna at home?. Yes, she is.": "0fecbd14fa16", "Do you like tea?. Yes, I do.": "5bd5d1de4d00", "Can Mia swim?. Yes, she can.": "01fc17516f00", "Are the boys tired?. No, they aren't.": "89609e15a5cf", "Has Tom got a dog?. Yes, he has.": "d25b3d96ca31", "Does Leo walk to school?. No, he doesn't.": "36d24d03c60d", "Are we late?. Yes, we are.": "d9fcf1d1ca3f", "Have you got a bike?. No, I haven't.": "697ad81767c1", "Is the soup hot?. No, it isn't.": "3bc083467439", "Do the cats sleep here?. Yes, they do.": "2b5deb213aa5", "Can your parents drive?. Yes, they can.": "ee06527edcc6", "Does this bus stop here?. No, it doesn't.": "697724e24149", "Was Eva ill yesterday?. No, she wasn't.": "d6936930d204", "Has the train arrived?. Yes, it has.": "e9ba256b91d7", "Did Jack call you?. Yes, he did.": "2e113424859a", "Were the shops open?. Yes, they were.": "5598773353c8", "Did you see the film?. No, I didn't.": "687159f1727f", "Will Sara come tomorrow?. Yes, she will.": "9eb960d06e0a", "Have they finished lunch?. No, they haven't.": "ce53f776c8cb", "Are you ready, Max?. No, I'm not.": "aa42005125ae", "what is your name?": "7faca309a8e2", "my name is Lucas.": "4980571b10cd", "how old are you?": "a21abfc2c5cc", "I'm ten years old.": "ea36581de5d3", "where are you from?": "92f527adb16c", "I'm from Spain.": "07c795c06b2d", "where do you live?": "b5d8a3488689", "I live in Madrid.": "3ee470cae212", "have you got any sisters?": "a0638c134525", "I have got two sisters.": "29ecb9acc05b", "do cats eat fish?": "93b32f1af4cf", "yes, they do.": "b290d3cafe1d", "can you speak French?": "2ad6048aadaa", "no, I can't.": "9fd655f8fda7", "is he your brother?": "260bc5486b8f", "No, he isn't.": "8df9199824da", "where is the bus stop?": "235b4a120e1e", "it is over there.": "c6d31b1ae73c", "are you tired?": "d67f491bfc16", "no, I am not.": "62b4e3bf986b", "do you like pizza?": "56d0545328dc", "can she play the guitar?": "01384e0389be", "what time is it?": "ff05ab78a3d6", "it's half past six.": "64a87c16459f", "do you work on Sundays?": "b1417099799c", "does he play tennis?": "6e5a8bf155eb", "where did you go yesterday?": "156af74a4dc7", "I went to school.": "3dc60ae3fc45", "have you seen that film?": "3a6a9c688a12", "yes, I have seen it?": "5e8e18f02015", "are they coming soon?": "41e5ac33f48d", "can I borrow your pen?": "53ce36d32234", "how do you go to school?": "881de95405bd", "where is your phone?": "f4ccaed6887f", "who is your best friend?": "e4abc916856c", "is it raining outside?": "69d5902bc3b0", "do you know that girl?": "5a97fd897882", "can I sit here?": "d70a1d9d11d9", "are you feeling better?": "4ab69a305330", "what’s your favourite colour?": "9ea382188c79", "what do you want to eat?": "b1ddb67d2675", "where are my keys?": "90f1fcfc1c11", "have you finished your work?": "946a1b0d9ff2", "did you call him?": "21260f428058", "is that their new car?": "d5ae3b5f6b84", "will you join us tomorrow?": "8fdf2120c594", "is the library open now?": "d1003e16ff3c", "do you understand the question?": "1df6449edb16", "how do you spell that?": "33fb4e66f536", "will you help me?": "0c391854ca26"}}};
+
+    let activeItems = [];
+    let currentQIdx = 0;
+    let currentLang = 'en-GB';
+    let currentRate = 0.92;
+    let autoReadOnComplete = true;
+    let currentDictWord = '';
+    let forceChoicesInWrite = false;
+    let orderDictMode = false;
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function shuffleCopy(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function initSelect() {
+      const sel = document.getElementById('exSelect');
+      sel.innerHTML = ELEM_DATA.exercises.map((ex, i) =>
+        `<option value="${i}">Bài ${i + 1}: ${esc(ex.title)} (${ex.items.length} câu)</option>`
+      ).join('') + `<option value="all">🎲 Tổng hợp ngẫu nhiên (30 câu)</option>`;
+      selectExercise(0);
+    }
+
+    function prepareItem(it, exTitle) {
+      const clone = { ...it, exTitle, userAns: null, isOk: null };
+      if (it.kind === 'order') {
+        clone.shuffledTokens = shuffleCopy(it.tokens.map((t, idx) => ({ id: idx, text: t })));
+        clone.pickedOrder = [];
+      }
+      return clone;
+    }
+
+    function selectExercise(val) {
+      if (val === 'all') {
+        const pool = [];
+        ELEM_DATA.exercises.forEach(ex => ex.items.forEach(it => pool.push(prepareItem(it, ex.title))));
+        activeItems = shuffleCopy(pool).slice(0, 30);
+      } else {
+        const ex = ELEM_DATA.exercises[Number(val)];
+        activeItems = ex.items.map(it => prepareItem(it, ex.title));
+      }
+      currentQIdx = 0;
+      forceChoicesInWrite = false;
+      orderDictMode = false;
+      renderQ(true);
+    }
+
+    // ---------- TTS ENGINE (NEURAL MP3 + BROWSER FALLBACK) ----------
+    let activeAudio = null;
+
+    function stopAllAudio() {
+      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function playMp3(relPath, rate, fallbackText) {
+      stopAllAudio();
+      const a = new Audio(relPath);
+      a.playbackRate = rate;
+      activeAudio = a;
+      a.onerror = () => { activeAudio = null; speakBrowser(fallbackText, rate); };
+      a.play().catch(() => { activeAudio = null; speakBrowser(fallbackText, rate); });
+    }
+
+    function speakBrowser(text, rateOverride = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = currentLang;
+      u.rate = rateOverride || currentRate;
+      const voices = window.speechSynthesis.getVoices();
+      const exact = voices.filter(v => v.lang.replace('_', '-').startsWith(currentLang));
+      const preferred = exact.find(v => /Natural|Online|Google|Sonia|Ryan|Aria|Libby/i.test(v.name)) || exact[0] || voices.find(v => v.lang.startsWith('en'));
+      if (preferred) u.voice = preferred;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakText(text, rateOverride = null) {
+      const rate = rateOverride || currentRate;
+      const key = String(text || '').trim().toLowerCase();
+      if (currentLang === 'en-GB' && ELEM_DATA.audio) {
+        const wSlug = ELEM_DATA.audio.words && ELEM_DATA.audio.words[key];
+        if (wSlug) { playMp3(`audio_elem/words/${wSlug}.mp3`, rate, text); return; }
+        const sSlug = ELEM_DATA.audio.sents && ELEM_DATA.audio.sents[text];
+        if (sSlug) { playMp3(`audio_elem/sents/${sSlug}.mp3`, rate, text); return; }
+      }
+      stopAllAudio();
+      speakBrowser(text, rate);
+    }
+
+    function getCompletedSentence(item) {
+      if (item.kind === 'listen' || item.kind === 'order') return item.answer;
+      if (item.prompt.includes('___')) {
+        return item.prompt.replace(/___+/g, item.answer).replace(/\s*[-—]\s*/g, '. ').trim();
+      }
+      return `${item.prompt} ${item.answer}`.replace(/\s*[-—]\s*/g, '. ').trim();
+    }
+
+    function speakCurrentSentence(rateOverride = null) {
+      const item = activeItems[currentQIdx];
+      if (!item) return;
+      if (item.kind === 'listen') {
+        speakText(item.answer, rateOverride);
+        return;
+      }
+      if (item.kind === 'order') {
+        speakText(item.userAns !== null ? item.answer : item.tokens.join(' '), rateOverride);
+        return;
+      }
+      if (item.userAns === null) {
+        if (!item.prompt.includes('___')) {
+          speakText(item.prompt.trim(), rateOverride);
+        } else {
+          speakText(item.prompt.replace(/___+/g, '...').replace(/\s*[-—]\s*/g, '. ').trim(), rateOverride);
+        }
+      } else {
+        speakText(getCompletedSentence(item), rateOverride);
+      }
+    }
+
+    // ---------- ANH-VIỆT DICTIONARY ----------
+    function lookupWord(rawWord, el = null) {
+      const clean = String(rawWord || '').trim().replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, '');
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      currentDictWord = clean;
+
+      document.querySelectorAll('.w-tok.active-dict').forEach(x => x.classList.remove('active-dict'));
+      if (el && el.classList && el.classList.contains('w-tok')) el.classList.add('active-dict');
+
+      const entry = ELEM_DATA.dict[key];
+      document.getElementById('dictWord').textContent = clean;
+      document.getElementById('dictIpa').textContent = entry ? entry.ipa : `/${key}/`;
+      document.getElementById('dictPos').textContent = entry ? entry.type : 'từ vựng';
+      document.getElementById('dictMean').textContent = entry ? entry.mean : 'Đã phát âm TTS.';
+      document.getElementById('dictCard').classList.add('open');
+
+      speakText(clean);
+    }
+
+    function speakDict(rate) {
+      if (currentDictWord) speakText(currentDictWord, rate);
+    }
+
+    function closeDict() {
+      document.getElementById('dictCard').classList.remove('open');
+      document.querySelectorAll('.w-tok.active-dict').forEach(x => x.classList.remove('active-dict'));
+    }
+
+    // ---------- TOKENIZER ----------
+    function tokenizeClickableText(txt) {
+      return String(txt).split(/(\s+)/).map(seg => {
+        if (/^\s+$/.test(seg) || !seg) return '';
+        const m = seg.match(/^([^A-Za-z']*)([A-Za-z]+(?:['’.-][A-Za-z]+)*)([^A-Za-z']*)$/);
+        if (!m) return `<span>${esc(seg)}</span>`;
+        const [, pre, word, post] = m;
+        const safe = word.replace(/’/g, "'").replace(/'/g, "\\'");
+        return `${pre ? `<span>${esc(pre)}</span>` : ''}<span class="w-tok" onclick="lookupWord('${safe}', this)" title="Click để nghe &amp; xem từ điển">${esc(word)}</span>${post ? `<span>${esc(post)}</span>` : ''}`;
+      }).join('');
+    }
+
+    function renderClickablePrompt(item) {
+      const parts = item.prompt.split(/(___+)/g);
+      return parts.map(part => {
+        if (/^___+$/.test(part)) {
+          if (item.userAns === null) return `<span class="blank-slot">___</span>`;
+          const cls = item.isOk ? 'ok' : 'bad';
+          const disp = item.isOk ? item.answer : `${item.userAns} → ${item.answer}`;
+          return `<span class="blank-slot ${cls}">${tokenizeClickableText(disp)}</span>`;
+        }
+        return tokenizeClickableText(part);
+      }).join('');
+    }
+
+    function updateStats() {
+      const ok = activeItems.filter(x => x.isOk === true).length;
+      const bad = activeItems.filter(x => x.isOk === false).length;
+      document.getElementById('scorePill').textContent = `✓ ${ok} | ✕ ${bad}`;
+    }
+
+    function renderDots() {
+      document.getElementById('dotsBar').innerHTML = activeItems.map((it, i) => {
+        let cls = '';
+        if (it.isOk === true) cls = 'ok';
+        else if (it.isOk === false) cls = 'bad';
+        else if (i === currentQIdx) cls = 'cur';
+        return `<button class="dot-btn ${cls}" onclick="jumpQ(${i})">${i + 1}</button>`;
+      }).join('');
+    }
+
+    function renderQ(isTransition = false) {
+      const item = activeItems[currentQIdx];
+      if (!item) return;
+      const card = document.getElementById('qCard');
+      const answered = item.userAns !== null;
+      const useChoices = item.kind === 'choice' || item.kind === 'listen' || (item.kind === 'write' && forceChoicesInWrite);
+
+      let bodyHtml = '';
+
+      if (item.kind === 'order') {
+        const trayTokens = item.pickedOrder.map(id => item.shuffledTokens.find(t => t.id === id)).filter(Boolean);
+        bodyHtml = `
+          <div class="sentence-panel">
+            <div style="display:flex; justify-content:flex-end; align-items:center;">
+              <button class="tts-btn" style="padding:5px 12px; font-size:0.8rem;" onclick="orderDictMode = !orderDictMode; renderQ(false);">
+                ${orderDictMode ? '🧩 Xếp từ' : '📖 Tra từ'}
+              </button>
+            </div>
+            <div class="order-tray">
+              ${trayTokens.length ? trayTokens.map((t, pos) =>
+                `<button class="order-chip placed" onclick="${orderDictMode ? `lookupWord('${t.text.replace(/'/g, "\\'")}', this)` : `removeOrderToken(${pos})`}">${esc(t.text)}</button>`
+              ).join('') : '<span style="color:#94a3b8; font-size:1rem; font-weight:600;">...</span>'}
+              <span style="font-size:1.5rem; font-weight:800; margin-left:4px;">${esc(item.punct)}</span>
+            </div>
+            <div class="tts-row">
+              <button class="tts-btn primary" onclick="speakCurrentSentence()">🔊 Nghe</button>
+              <button class="tts-btn" onclick="speakCurrentSentence(0.65)">🐢 Chậm</button>
+              ${!answered ? `<button class="tts-btn" onclick="resetOrder()">↺ Xếp lại</button>` : ''}
+              ${!answered ? `<button class="tts-btn" onclick="checkOrder()">Kiểm tra ✓</button>` : ''}
+            </div>
+          </div>
+          <div class="order-bank">
+            ${item.shuffledTokens.map(t => {
+              const used = item.pickedOrder.includes(t.id);
+              return `<button class="order-chip ${used && !orderDictMode ? 'used' : ''}" onclick="${orderDictMode ? `lookupWord('${t.text.replace(/'/g, "\\'")}', this)` : `pickOrderToken(${t.id})`}">${esc(t.text)}</button>`;
+            }).join('')}
+          </div>
+          ${answered ? `
+            <div class="sentence-panel" style="padding:14px 18px;">
+              <div class="sentence-tokens">${tokenizeClickableText(item.answer)}</div>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        bodyHtml = `
+          <div class="sentence-panel">
+            <div class="sentence-tokens">
+              ${item.kind === 'listen'
+                ? (answered ? tokenizeClickableText(item.answer) : '<span style="color:var(--primary); font-weight:800;">🎧 ...</span>')
+                : renderClickablePrompt(item)}
+            </div>
+            <div class="tts-row">
+              <button class="tts-btn primary" onclick="speakCurrentSentence()">🔊 Nghe</button>
+              <button class="tts-btn" onclick="speakCurrentSentence(0.65)">🐢 Chậm</button>
+            </div>
+          </div>
+
+          ${useChoices ? `
+            <div class="options-grid">
+              ${item.options.map((opt, oi) => {
+                let cls = '';
+                const isRightOpt = item.answers.some(a => a.toLowerCase() === opt.toLowerCase());
+                if (answered) {
+                  if (isRightOpt) cls = 'ok';
+                  else if (item.userAns && opt.toLowerCase() === item.userAns.toLowerCase()) cls = 'bad';
+                }
+                return `
+                  <div style="display:flex; gap:6px; align-items:stretch;">
+                    <button class="opt-btn ${cls}" style="flex:1;" onclick="submitAnswer('${opt.replace(/'/g, "\\'")}')">
+                      ${esc(opt)}
+                    </button>
+                    <button type="button" class="tts-btn" style="padding:0 12px;" title="Từ điển" onclick="lookupWord('${opt.split(' ')[0].replace(/'/g, "\\'")}')">📖</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="write-box">
+              <input id="writeInput" class="write-input" type="text" placeholder="Nhập đáp án..." value="${answered ? esc(item.userAns) : ''}" ${answered ? 'disabled' : ''} onkeydown="if(event.key==='Enter') submitWrite()" />
+              <button class="nav-btn primary" onclick="submitWrite()" ${answered ? 'disabled' : ''}>Kiểm tra ✓</button>
+            </div>
+          `}
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="q-top">
+          <span class="q-badge">${esc(item.exTitle)}</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            ${item.kind === 'write' ? `<button class="tts-btn" style="padding:4px 10px; font-size:0.78rem;" onclick="forceChoicesInWrite = !forceChoicesInWrite; renderQ(false);">${forceChoicesInWrite ? '⌨️ Gõ' : '💡 Gợi ý'}</button>` : ''}
+            <span class="q-num">${currentQIdx + 1} / ${activeItems.length}</span>
+          </div>
+        </div>
+
+        ${bodyHtml}
+
+        <div class="feedback-banner ${answered ? (item.isOk ? 'show ok' : 'show bad') : ''}">
+          <span>${answered ? (item.isOk ? `✅ Chính xác! Đáp án: "${esc(item.answer)}"` : `❌ Chưa đúng — đáp án đúng là "${esc(item.answer)}"`) : ''}</span>
+          <button class="nav-btn primary" style="padding:5px 12px; font-size:0.8rem;" onclick="nextQ()">Câu tiếp →</button>
+        </div>
+      `;
+
+      document.getElementById('prevBtn').disabled = currentQIdx === 0;
+      document.getElementById('nextBtn').disabled = currentQIdx === activeItems.length - 1;
+      updateStats();
+      renderDots();
+
+      if (isTransition && item.kind === 'listen' && autoReadOnComplete) {
+        speakCurrentSentence();
+      }
+      if (!answered && item.kind === 'write' && !forceChoicesInWrite) {
+        setTimeout(() => { const inp = document.getElementById('writeInput'); if (inp) inp.focus(); }, 40);
+      }
+    }
+
+    function normalizeAns(s) {
+      return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function submitAnswer(val) {
+      const item = activeItems[currentQIdx];
+      if (!item || item.userAns !== null) return;
+      item.userAns = val.trim();
+      item.isOk = item.answers.some(a => normalizeAns(a) === normalizeAns(item.userAns));
+      renderQ(false);
+      if (autoReadOnComplete) speakCurrentSentence();
+    }
+
+    function submitWrite() {
+      const inp = document.getElementById('writeInput');
+      if (!inp) return;
+      const v = inp.value.trim();
+      if (!v) return;
+      submitAnswer(v);
+    }
+
+    function pickOrderToken(id) {
+      const item = activeItems[currentQIdx];
+      if (!item || item.userAns !== null || item.pickedOrder.includes(id)) return;
+      item.pickedOrder.push(id);
+      renderQ(false);
+    }
+    function removeOrderToken(pos) {
+      const item = activeItems[currentQIdx];
+      if (!item || item.userAns !== null) return;
+      item.pickedOrder.splice(pos, 1);
+      renderQ(false);
+    }
+    function resetOrder() {
+      const item = activeItems[currentQIdx];
+      if (!item || item.userAns !== null) return;
+      item.pickedOrder = [];
+      renderQ(false);
+    }
+    function checkOrder() {
+      const item = activeItems[currentQIdx];
+      if (!item || item.userAns !== null || item.pickedOrder.length === 0) return;
+      const built = item.pickedOrder.map(id => item.shuffledTokens.find(t => t.id === id).text).join(' ') + item.punct;
+      item.userAns = built;
+      item.isOk = normalizeAns(built) === normalizeAns(item.answer);
+      renderQ(false);
+      if (autoReadOnComplete) speakCurrentSentence();
+    }
+
+    function nextQ() {
+      if (currentQIdx < activeItems.length - 1) {
+        currentQIdx++;
+        renderQ(true);
+      }
+    }
+    function prevQ() {
+      if (currentQIdx > 0) {
+        currentQIdx--;
+        renderQ(true);
+      }
+    }
+    function jumpQ(i) {
+      currentQIdx = i;
+      renderQ(true);
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.seg-btn[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    }
+    function setRate(r) {
+      currentRate = r;
+      document.querySelectorAll('.seg-btn[data-rate]').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.rate) === r));
+    }
+    function toggleAutoRead() {
+      autoReadOnComplete = !autoReadOnComplete;
+      document.getElementById('autoReadBtn').textContent = autoReadOnComplete ? '🔊 Tự đọc: Bật' : '🔇 Tự đọc: Tắt';
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') nextQ();
+      else if (e.key === 'ArrowLeft') prevQ();
+      else if (e.key === ' ') {
+        e.preventDefault();
+        speakCurrentSentence();
+      } else if (/^[1-8]$/.test(e.key)) {
+        const item = activeItems[currentQIdx];
+        const idx = Number(e.key) - 1;
+        if (item && (item.kind === 'choice' || item.kind === 'listen' || (item.kind === 'write' && forceChoicesInWrite)) && item.options[idx]) {
+          submitAnswer(item.options[idx]);
+        }
+      } else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key === 'Escape') closeDict();
+    });
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    initSelect();
+  </script>
+
+  <script>
+    (function() {
+      // Prime mobile speechSynthesis voices
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.getVoices();
+          if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+          }
+        } catch (_) {}
+      }
+      // Hide fullscreen button cleanly on iOS/browsers lacking Fullscreen API
+      if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
+        document.querySelectorAll('button[onclick*="toggleFullscreen"]').forEach(b => { b.style.display = 'none'; });
+      }
+      // Synchronous mobile speechSynthesis fallback once local MP3 folder is detected absent
+      let mp3Unavailable = false;
+      let fallbackAudio = null;
+      if (typeof window.stopAllAudio === 'function') {
+        const origStopAll = window.stopAllAudio;
+        window.stopAllAudio = function() {
+          if (fallbackAudio) { try { fallbackAudio.pause(); } catch (_) {} fallbackAudio = null; }
+          origStopAll();
+        };
+      }
+      if (typeof window.playMp3 === 'function') {
+        window.playMp3 = function(relPath, rate, fallbackText) {
+          if (mp3Unavailable) {
+            if (typeof stopAllAudio === 'function') stopAllAudio();
+            if (typeof speakBrowser === 'function') speakBrowser(fallbackText, rate);
+            return;
+          }
+          if (typeof stopAllAudio === 'function') stopAllAudio();
+          const a = new Audio(relPath);
+          a.playbackRate = rate;
+          fallbackAudio = a;
+          a.onended = () => { if (fallbackAudio === a) fallbackAudio = null; };
+          a.onerror = () => {
+            mp3Unavailable = true;
+            if (fallbackAudio === a) fallbackAudio = null;
+            if (typeof speakBrowser === 'function') speakBrowser(fallbackText, rate);
+          };
+          a.play().catch(() => {
+            if (fallbackAudio === a) fallbackAudio = null;
+            if (typeof speakBrowser === 'function') speakBrowser(fallbackText, rate);
+          });
+        };
+      }
+    })();
+  </script>
+
+</body>
+</html>

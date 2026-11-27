@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quy Tắc Phát Âm Tiếng Anh</title>
+<style>
+    :root {
+        --primary: #1e3a8a;
+        --secondary: #3b82f6;
+        --accent: #2563eb;
+        --danger: #ef4444;
+        --danger-hover: #dc2828;
+        --bg-light: #f8fafc;
+        --border: #e2e8f0;
+        --text-dark: #0f172a;
+        --text-muted: #475569;
+        --common-color: #047857;
+        --exception-color: #b91c1c;
+    }
+    body {
+        font-family: 'Aptos', 'Segoe UI', 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #ffffff;
+        color: var(--text-dark);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+    }
+    header {
+        background-color: var(--primary);
+        color: white;
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        flex-wrap: nowrap; 
+        gap: 15px;
+        overflow-x: auto;
+    }
+    h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+    .controls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+    .controls > button {
+        background-color: var(--secondary);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        font-size: 15px;
+        font-weight: bold;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+        white-space: nowrap;
+    }
+    .controls > button:hover { background-color: var(--accent); }
+    .controls > button:active { transform: scale(0.96); }
+    .controls > button.danger { background-color: var(--danger); }
+    .controls > button.danger:hover { background-color: var(--danger-hover); }
+    
+    .search-box {
+        display: flex;
+        background: white;
+        border-radius: 6px;
+        overflow: hidden;
+        border: 2px solid var(--secondary);
+        height: 36px;
+    }
+    .search-box input {
+        border: none;
+        padding: 0 10px;
+        font-size: 15px;
+        outline: none;
+        width: 140px;
+        color: var(--text-dark);
+    }
+    .search-box button {
+        background: #f1f5f9;
+        color: var(--text-dark);
+        border: none;
+        border-left: 1px solid var(--border);
+        padding: 0 12px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .search-box button:hover { background: #e2e8f0; }
+    
+    #main-container {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+    }
+    #sound-panel {
+        background-color: var(--bg-light);
+        padding: 15px 24px;
+        border-bottom: 2px solid var(--border);
+        transition: max-height 0.3s ease-in-out, padding 0.3s;
+        overflow-y: auto;
+        max-height: 45vh;
+    }
+    #sound-panel.hidden {
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+        overflow: hidden;
+    }
+    .sound-group { margin-bottom: 15px; }
+    .sound-group h2 {
+        font-size: 18px;
+        color: var(--text-muted);
+        margin-top: 0;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        border-left: 4px solid var(--secondary);
+        padding-left: 10px;
+    }
+    .sound-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sound-btn {
+        background-color: white;
+        border: 2px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 22px;
+        font-weight: bold;
+        color: #1e293b;
+        cursor: pointer;
+        min-width: 60px;
+        text-align: center;
+        transition: all 0.1s;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .sound-btn:hover { border-color: var(--secondary); background-color: #eff6ff; transform: translateY(-2px); }
+    .sound-btn.selected { background-color: var(--secondary); color: white; border-color: var(--accent); }
+    
+    #board-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0 24px 80px 24px; 
+        background-color: white;
+        scroll-behavior: smooth;
+    }
+    .board-header {
+        display: grid;
+        grid-template-columns: 110px 1.15fr 1fr 340px;
+        gap: 18px;
+        padding: 15px 0 10px 0;
+        border-bottom: 4px solid #cbd5e1;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text-dark);
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 5;
+    }
+    .board-row {
+        display: grid;
+        grid-template-columns: 110px 1.15fr 1fr 340px;
+        gap: 18px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--border);
+        animation: fadeIn 0.3s ease-out;
+        align-items: center;
+    }
+    .col-sound {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #f1f5f9;
+        border-radius: 12px;
+        padding: 12px;
+    }
+    .ipa-text {
+        font-size: 40px;
+        font-weight: bold;
+        color: var(--accent);
+        margin-bottom: 10px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .play-btn {
+        background-color: #e0e7ff;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4338ca;
+        transition: background-color 0.2s, transform 0.1s;
+    }
+    .play-btn:hover { background-color: #c7d2fe; transform: scale(1.1); }
+    .col-content {
+        font-size: 28px;
+        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .col-common { color: var(--text-dark); }
+    .col-exception { color: var(--text-dark); }
+
+    /* --- CỘT VIDEO KHẨU HÌNH BÊN PHẢI --- */
+    .col-video {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .video-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .video-ctrl-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+    .v-btn {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: var(--text-dark);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .v-btn:hover { border-color: var(--secondary); color: var(--accent); }
+    .v-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .v-btn.play-toggle { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .v-btn.play-toggle:hover { background: #1d4ed8; color: #fff; }
+    .video-pair-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .video-pair-grid.single {
+        grid-template-columns: 1fr;
+        max-width: 190px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    .video-slot {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 5px;
+    }
+    .video-tag {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 1px 6px;
+        border-radius: 4px;
+        width: fit-content;
+    }
+    .video-tag.front { background: #eff6ff; color: #1d4ed8; }
+    .video-tag.side { background: #ecfdf5; color: #047857; }
+    .video-slot video {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #0f172a;
+        border-radius: 6px;
+        object-fit: contain;
+        display: block;
+    }
+    .video-note {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.35;
+    }
+
+    /* --- MODAL PHÓNG TO VIDEO --- */
+    .vzoom-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 300;
+        padding: 16px;
+    }
+    .vzoom-overlay.open { display: flex; }
+    .vzoom-box {
+        background: #ffffff;
+        border-radius: 16px;
+        width: min(860px, 96vw);
+        padding: 18px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .vzoom-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    .vzoom-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .vzoom-close {
+        border: none;
+        background: var(--danger);
+        color: #fff;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .vzoom-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    .vzoom-grid.single {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    .pattern-block { margin-bottom: 8px; }
+    .pattern { font-weight: 800; color: var(--common-color); }
+    .ex-pattern { font-weight: 800; color: var(--exception-color); }
+    .example { font-style: italic; color: var(--text-muted); }
+    
+    .word-link {
+        cursor: pointer;
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-style: dotted;
+        transition: all 0.2s;
+    }
+    .word-link:hover {
+        color: var(--primary);
+        background-color: #e0e7ff;
+        border-radius: 4px;
+    }
+    
+    #info-toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: white;
+        border-left: 6px solid var(--accent);
+        padding: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border-radius: 8px;
+        transform: translateX(150%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 100;
+        min-width: 250px;
+    }
+    #info-toast.show { transform: translateX(0); }
+    .toast-word { font-size: 24px; font-weight: bold; color: var(--primary); margin: 0 0 5px 0;}
+    .toast-ipa { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; color: #64748b; margin-bottom: 10px;}
+    .toast-meaning { font-size: 18px; color: var(--text-dark); margin: 5px 0; }
+    .toast-type { font-style: italic; color: var(--common-color); font-weight: 600; }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        font-size: 24px;
+        color: #94a3b8;
+        font-weight: bold;
+    }
+
+    #virtual-keyboard {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #cbd5e1;
+        padding: 15px 10px;
+        box-shadow: 0 -4px 15px rgba(0,0,0,0.15);
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-sizing: border-box;
+    }
+    #virtual-keyboard.show { transform: translateY(0); }
+    .vk-header {
+        width: 100%;
+        max-width: 800px;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        align-items: center;
+        font-weight: bold;
+        color: var(--text-muted);
+    }
+    .vk-close {
+        background: var(--danger);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 4px 12px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .vk-row {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        width: 100%;
+        max-width: 800px;
+    }
+    .vk-key {
+        background: white;
+        border: 1px solid #94a3b8;
+        border-radius: 6px;
+        padding: 12px 0;
+        min-width: 30px;
+        flex: 1;
+        max-width: 60px;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        color: var(--text-dark);
+        box-shadow: 0 3px 0 #94a3b8;
+        text-transform: lowercase;
+        user-select: none;
+    }
+    .vk-key:active { transform: translateY(3px); box-shadow: none; }
+    .vk-key.action { background: #e2e8f0; flex: 1.5; max-width: 80px; }
+    .vk-key.space { flex: 4; max-width: 350px; }
+    .vk-key.enter {
+        background: var(--secondary);
+        color: white;
+        border-color: var(--accent);
+        box-shadow: 0 3px 0 var(--accent);
+        flex: 2.5;
+        max-width: 120px;
+    }
+    .vk-key.enter:active { box-shadow: none; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 1024px) {
+        h1 { font-size: 18px; }
+        .col-content { font-size: 20px; }
+        .ipa-text { font-size: 32px; }
+        .search-box input { width: 100px; }
+        .vk-key { padding: 15px 0; font-size: 18px; }
+        .board-header, .board-row { grid-template-columns: 90px 1fr 1fr 270px; gap: 12px; }
+    }
+    @media (max-width: 768px) {
+        .board-header { display: none; }
+        .board-row { grid-template-columns: 1fr; gap: 10px; }
+        .vzoom-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>ENGLISH PRONUNCIATION RULES</h1>
+    <div class="controls">
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Nhập từ..." autocomplete="off"/>
+            <button onclick="toggleKeyboard()" title="Bàn phím ảo">⌨️</button>
+            <button onclick="searchWordFromInput()" title="Tìm kiếm & Đọc">🔍</button>
+        </div>
+
+        <button id="btn-toggle" onclick="togglePanel()">ẨN/HIỆN ÂM</button>
+        <button id="btn-undo" onclick="undoRow()">HOÀN TÁC</button>
+        <button id="btn-clear" class="danger" onclick="clearAll()">XÓA TẤT CẢ</button>
+    </div>
+</header>
+
+<div id="main-container">
+    <div id="sound-panel">
+        <div class="sound-group">
+            <h2>Nguyên âm đơn (Monophthongs)</h2>
+            <div class="sound-grid" id="grid-monophthongs"></div>
+        </div>
+        <div class="sound-group">
+            <h2>Nguyên âm đôi (Diphthongs)</h2>
+            <div class="sound-grid" id="grid-diphthongs"></div>
+        </div>
+        <div class="sound-group">
+            <h2>Phụ âm (Consonants)</h2>
+            <div class="sound-grid" id="grid-consonants"></div>
+        </div>
+        <div class="sound-group">
+            <h2>Cụm âm &amp; Âm -r bổ sung (Video 41_am_don_MP4)</h2>
+            <div class="sound-grid" id="grid-extras"></div>
+        </div>
+    </div>
+
+    <div id="board-container">
+        <div class="board-header">
+            <div style="text-align: center;">ÂM</div>
+            <div>PHỔ BIẾN</div>
+            <div>NGOẠI LỆ</div>
+            <div style="text-align: center;">VIDEO KHẨU HÌNH</div>
+        </div>
+        <div id="board">
+            <div class="empty-state" id="empty-msg">Nhấp vào một âm ở danh sách trên để hiển thị quy tắc.</div>
+        </div>
+    </div>
+</div>
+
+<div class="vzoom-overlay" id="video-zoom-modal" onclick="if(event.target===this) closeZoomVideo()">
+    <div class="vzoom-box">
+        <div class="vzoom-head">
+            <div class="vzoom-title" id="vzoom-title">🎬 Video khẩu hình</div>
+            <div class="video-ctrl-group">
+                <button type="button" class="v-btn active" id="vzoom-loop-btn" onclick="toggleZoomLoop()">🔁 Lặp: Bật</button>
+                <button type="button" class="v-btn" data-zrate="0.5" onclick="setZoomSpeed(0.5)">0.5x</button>
+                <button type="button" class="v-btn" data-zrate="0.75" onclick="setZoomSpeed(0.75)">0.75x</button>
+                <button type="button" class="v-btn active" data-zrate="1" onclick="setZoomSpeed(1)">1.0x</button>
+                <button type="button" class="vzoom-close" onclick="closeZoomVideo()">Đóng ✕</button>
+            </div>
+        </div>
+        <div class="video-note" id="vzoom-note"></div>
+        <div class="vzoom-grid" id="vzoom-grid">
+            <div class="video-slot">
+                <span class="video-tag front">👀 Góc chính diện (Front)</span>
+                <video id="vzoom-front" controls playsinline loop preload="metadata"></video>
+            </div>
+            <div class="video-slot" id="vzoom-side-slot">
+                <span class="video-tag side">📐 Góc nghiêng (Side)</span>
+                <video id="vzoom-side" controls playsinline loop muted preload="metadata"></video>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="info-toast">
+    <h3 class="toast-word" id="toast-word-text">word</h3>
+    <div class="toast-ipa" id="toast-ipa-text">/wɜːd/</div>
+    <div class="toast-meaning">
+        <span class="toast-type" id="toast-type-text">n.</span> 
+        <span id="toast-meaning-text">ý nghĩa</span>
+    </div>
+</div>
+
+<div id="virtual-keyboard">
+    <div class="vk-header">
+        <span>BÀN PHÍM ẢO</span>
+        <button class="vk-close" onclick="toggleKeyboard()">ĐÓNG ▼</button>
+    </div>
+    <div class="vk-row">
+        <button class="vk-key" onclick="typeChar('q')">q</button>
+        <button class="vk-key" onclick="typeChar('w')">w</button>
+        <button class="vk-key" onclick="typeChar('e')">e</button>
+        <button class="vk-key" onclick="typeChar('r')">r</button>
+        <button class="vk-key" onclick="typeChar('t')">t</button>
+        <button class="vk-key" onclick="typeChar('y')">y</button>
+        <button class="vk-key" onclick="typeChar('u')">u</button>
+        <button class="vk-key" onclick="typeChar('i')">i</button>
+        <button class="vk-key" onclick="typeChar('o')">o</button>
+        <button class="vk-key" onclick="typeChar('p')">p</button>
+    </div>
+    <div class="vk-row">
+        <button class="vk-key" onclick="typeChar('a')">a</button>
+        <button class="vk-key" onclick="typeChar('s')">s</button>
+        <button class="vk-key" onclick="typeChar('d')">d</button>
+        <button class="vk-key" onclick="typeChar('f')">f</button>
+        <button class="vk-key" onclick="typeChar('g')">g</button>
+        <button class="vk-key" onclick="typeChar('h')">h</button>
+        <button class="vk-key" onclick="typeChar('j')">j</button>
+        <button class="vk-key" onclick="typeChar('k')">k</button>
+        <button class="vk-key" onclick="typeChar('l')">l</button>
+    </div>
+    <div class="vk-row">
+        <button class="vk-key action" onclick="clearInput()">Xóa hết</button>
+        <button class="vk-key" onclick="typeChar('z')">z</button>
+        <button class="vk-key" onclick="typeChar('x')">x</button>
+        <button class="vk-key" onclick="typeChar('c')">c</button>
+        <button class="vk-key" onclick="typeChar('v')">v</button>
+        <button class="vk-key" onclick="typeChar('b')">b</button>
+        <button class="vk-key" onclick="typeChar('n')">n</button>
+        <button class="vk-key" onclick="typeChar('m')">m</button>
+        <button class="vk-key action" onclick="backspace()">⌫</button>
+    </div>
+    <div class="vk-row">
+        <button class="vk-key space" onclick="typeChar(' ')">Space</button>
+        <button class="vk-key enter" onclick="searchWordFromInput()">Tìm/Đọc 🔊</button>
+    </div>
+</div>
+
+<script>
+// --- TỪ ĐIỂN ĐÃ CẬP NHẬT FULL TỪ TRONG DATA ---
+const wordDictionary = {
+    "see": { ipa: "/siː/", type: "v.", mean: "nhìn, thấy" },
+    "meat": { ipa: "/miːt/", type: "n.", mean: "thịt" },
+    "piece": { ipa: "/piːs/", type: "n.", mean: "mẩu, miếng" },
+    "receive": { ipa: "/rɪˈsiːv/", type: "v.", mean: "nhận được" },
+    "me": { ipa: "/miː/", type: "pro.", mean: "tôi" },
+    "people": { ipa: "/ˈpiːpl/", type: "n.", mean: "mọi người" },
+    "key": { ipa: "/kiː/", type: "n.", mean: "chìa khóa" },
+    "quay": { ipa: "/kiː/", type: "n.", mean: "bến tàu" },
+    "sit": { ipa: "/sɪt/", type: "v.", mean: "ngồi" },
+    "gym": { ipa: "/dʒɪm/", type: "n.", mean: "phòng tập thể dục" },
+    "english": { ipa: "/ˈɪŋɡlɪʃ/", type: "n.", mean: "tiếng Anh" },
+    "busy": { ipa: "/ˈbɪzi/", type: "adj.", mean: "bận rộn" },
+    "build": { ipa: "/bɪld/", type: "v.", mean: "xây dựng" },
+    "women": { ipa: "/ˈwɪmɪn/", type: "n.", mean: "phụ nữ (số nhiều)" },
+    "pen": { ipa: "/pen/", type: "n.", mean: "cái bút" },
+    "head": { ipa: "/hed/", type: "n.", mean: "cái đầu" },
+    "many": { ipa: "/ˈmeni/", type: "adj.", mean: "nhiều" },
+    "said": { ipa: "/sed/", type: "v.", mean: "đã nói (quá khứ của say)" },
+    "friend": { ipa: "/frend/", type: "n.", mean: "người bạn" },
+    "cat": { ipa: "/kæt/", type: "n.", mean: "con mèo" },
+    "bad": { ipa: "/bæd/", type: "adj.", mean: "tồi tệ, xấu" },
+    "map": { ipa: "/mæp/", type: "n.", mean: "bản đồ" },
+    "plaid": { ipa: "/plæd/", type: "n.", mean: "vải sọc caro" },
+    "father": { ipa: "/ˈfɑːðə/", type: "n.", mean: "người cha" },
+    "car": { ipa: "/kɑː/", type: "n.", mean: "xe hơi" },
+    "calm": { ipa: "/kɑːm/", type: "adj.", mean: "bình tĩnh" },
+    "heart": { ipa: "/hɑːt/", type: "n.", mean: "trái tim" },
+    "laugh": { ipa: "/lɑːf/", type: "v.", mean: "cười" },
+    "hot": { ipa: "/hɒt/", type: "adj.", mean: "nóng" },
+    "watch": { ipa: "/wɒtʃ/", type: "v./n.", mean: "xem / đồng hồ" },
+    "cough": { ipa: "/kɒf/", type: "v./n.", mean: "ho" },
+    "sausage": { ipa: "/ˈsɒsɪdʒ/", type: "n.", mean: "xúc xích" },
+    "door": { ipa: "/dɔː/", type: "n.", mean: "cánh cửa" },
+    "saw": { ipa: "/sɔː/", type: "v./n.", mean: "đã thấy / cái cưa" },
+    "more": { ipa: "/mɔː/", type: "adv.", mean: "nhiều hơn" },
+    "autumn": { ipa: "/ˈɔːtəm/", type: "n.", mean: "mùa thu" },
+    "walk": { ipa: "/wɔːk/", type: "v.", mean: "đi bộ" },
+    "call": { ipa: "/kɔːl/", type: "v.", mean: "gọi" },
+    "bought": { ipa: "/bɔːt/", type: "v.", mean: "đã mua (quá khứ của buy)" },
+    "book": { ipa: "/bʊk/", type: "n.", mean: "quyển sách" },
+    "put": { ipa: "/pʊt/", type: "v.", mean: "đặt, để" },
+    "should": { ipa: "/ʃʊd/", type: "modal v.", mean: "nên" },
+    "wolf": { ipa: "/wʊlf/", type: "n.", mean: "chó sói" },
+    "woman": { ipa: "/ˈwʊmən/", type: "n.", mean: "người phụ nữ" },
+    "food": { ipa: "/fuːd/", type: "n.", mean: "thức ăn" },
+    "rule": { ipa: "/ruːl/", type: "n.", mean: "quy tắc, luật" },
+    "new": { ipa: "/njuː/", type: "adj.", mean: "mới" },
+    "group": { ipa: "/ɡruːp/", type: "n.", mean: "nhóm" },
+    "fruit": { ipa: "/fruːt/", type: "n.", mean: "trái cây" },
+    "shoe": { ipa: "/ʃuː/", type: "n.", mean: "chiếc giày" },
+    "cup": { ipa: "/kʌp/", type: "n.", mean: "cái cốc" },
+    "love": { ipa: "/lʌv/", type: "v./n.", mean: "yêu / tình yêu" },
+    "money": { ipa: "/ˈmʌni/", type: "n.", mean: "tiền bạc" },
+    "cousin": { ipa: "/ˈkʌzn/", type: "n.", mean: "anh họ, em họ" },
+    "blood": { ipa: "/blʌd/", type: "n.", mean: "máu" },
+    "flood": { ipa: "/flʌd/", type: "n.", mean: "lũ lụt" },
+    "does": { ipa: "/dʌz/", type: "v.", mean: "làm (ngôi thứ 3 số ít)" },
+    "bird": { ipa: "/bɜːd/", type: "n.", mean: "con chim" },
+    "turn": { ipa: "/tɜːn/", type: "v.", mean: "xoay, rẽ" },
+    "her": { ipa: "/hɜː/", type: "pro.", mean: "cô ấy" },
+    "work": { ipa: "/wɜːk/", type: "v./n.", mean: "làm việc / công việc" },
+    "learn": { ipa: "/lɜːn/", type: "v.", mean: "học" },
+    "earth": { ipa: "/ɜːθ/", type: "n.", mean: "Trái Đất" },
+    "about": { ipa: "/əˈbaʊt/", type: "prep.", mean: "về (cái gì đó)" },
+    "teacher": { ipa: "/ˈtiːtʃə/", type: "n.", mean: "giáo viên" },
+    "late": { ipa: "/leɪt/", type: "adj.", mean: "muộn, trễ" },
+    "rain": { ipa: "/reɪn/", type: "n./v.", mean: "mưa" },
+    "day": { ipa: "/deɪ/", type: "n.", mean: "ngày" },
+    "eight": { ipa: "/eɪt/", type: "num.", mean: "số tám" },
+    "great": { ipa: "/ɡreɪt/", type: "adj.", mean: "tuyệt vời" },
+    "time": { ipa: "/taɪm/", type: "n.", mean: "thời gian" },
+    "fly": { ipa: "/flaɪ/", type: "v.", mean: "bay" },
+    "die": { ipa: "/daɪ/", type: "v.", mean: "chết" },
+    "high": { ipa: "/haɪ/", type: "adj.", mean: "cao" },
+    "buy": { ipa: "/baɪ/", type: "v.", mean: "mua" },
+    "eye": { ipa: "/aɪ/", type: "n.", mean: "con mắt" },
+    "coin": { ipa: "/kɔɪn/", type: "n.", mean: "đồng xu" },
+    "boy": { ipa: "/bɔɪ/", type: "n.", mean: "cậu bé" },
+    "mouse": { ipa: "/maʊs/", type: "n.", mean: "con chuột" },
+    "cow": { ipa: "/kaʊ/", type: "n.", mean: "con bò" },
+    "drought": { ipa: "/draʊt/", type: "n.", mean: "hạn hán" },
+    "go": { ipa: "/ɡəʊ/", type: "v.", mean: "đi" },
+    "boat": { ipa: "/bəʊt/", type: "n.", mean: "chiếc thuyền" },
+    "know": { ipa: "/nəʊ/", type: "v.", mean: "biết" },
+    "bone": { ipa: "/bəʊn/", type: "n.", mean: "xương" },
+    "toe": { ipa: "/təʊ/", type: "n.", mean: "ngón chân" },
+    "although": { ipa: "/ɔːlˈðəʊ/", type: "conj.", mean: "mặc dù" },
+    "hear": { ipa: "/hɪə/", type: "v.", mean: "nghe" },
+    "beer": { ipa: "/bɪə/", type: "n.", mean: "bia" },
+    "here": { ipa: "/hɪə/", type: "adv.", mean: "ở đây" },
+    "idea": { ipa: "/aɪˈdɪə/", type: "n.", mean: "ý tưởng" },
+    "hair": { ipa: "/heə/", type: "n.", mean: "tóc" },
+    "bear": { ipa: "/beə/", type: "n.", mean: "con gấu" },
+    "care": { ipa: "/keə/", type: "v./n.", mean: "quan tâm, chăm sóc" },
+    "there": { ipa: "/ðeə/", type: "adv.", mean: "ở đó" },
+    "where": { ipa: "/weə/", type: "adv.", mean: "ở đâu" },
+    "tour": { ipa: "/tʊə/", type: "n.", mean: "chuyến du lịch" },
+    "sure": { ipa: "/ʃɔː/", type: "adj.", mean: "chắc chắn" },
+    "poor": { ipa: "/pɔː/", type: "adj.", mean: "nghèo" },
+    "pneumonia": { ipa: "/njuːˈməʊniə/", type: "n.", mean: "bệnh viêm phổi" },
+    "psychology": { ipa: "/saɪˈkɒlədʒi/", type: "n.", mean: "tâm lý học" },
+    "bed": { ipa: "/bed/", type: "n.", mean: "cái giường" },
+    "climb": { ipa: "/klaɪm/", type: "v.", mean: "leo trèo" },
+    "debt": { ipa: "/det/", type: "n.", mean: "khoản nợ" },
+    "tea": { ipa: "/tiː/", type: "n.", mean: "trà" },
+    "castle": { ipa: "/ˈkɑːsl/", type: "n.", mean: "lâu đài" },
+    "listen": { ipa: "/ˈlɪsn/", type: "v.", mean: "lắng nghe" },
+    "dog": { ipa: "/dɒɡ/", type: "n.", mean: "con chó" },
+    "dogs": { ipa: "/dɒɡz/", type: "n.", mean: "những con chó" },
+    "school": { ipa: "/skuːl/", type: "n.", mean: "trường học" },
+    "black": { ipa: "/blæk/", type: "adj.", mean: "màu đen" },
+    "quick": { ipa: "/kwɪk/", type: "adj.", mean: "nhanh chóng" },
+    "six": { ipa: "/sɪks/", type: "num.", mean: "số sáu" },
+    "egg": { ipa: "/eɡ/", type: "n.", mean: "quả trứng" },
+    "sign": { ipa: "/saɪn/", type: "n./v.", mean: "biển báo / ký tên" },
+    "fall": { ipa: "/fɔːl/", type: "v.", mean: "rơi, ngã" },
+    "phone": { ipa: "/fəʊn/", type: "n.", mean: "điện thoại" },
+    "off": { ipa: "/ɒf/", type: "prep.", mean: "tắt, rời đi" },
+    "rough": { ipa: "/rʌf/", type: "adj.", mean: "thô ráp" },
+    "enough": { ipa: "/ɪˈnʌf/", type: "adv.", mean: "đủ" },
+    "van": { ipa: "/væn/", type: "n.", mean: "xe tải nhỏ" },
+    "of": { ipa: "/əv/", type: "prep.", mean: "của" },
+    "think": { ipa: "/θɪŋk/", type: "v.", mean: "suy nghĩ" },
+    "bath": { ipa: "/bɑːθ/", type: "n.", mean: "bồn tắm" },
+    "thomas": { ipa: "/ˈtɒməs/", type: "n.", mean: "Thomas (tên riêng)" },
+    "thailand": { ipa: "/ˈtaɪlænd/", type: "n.", mean: "Thái Lan" },
+    "this": { ipa: "/ðɪs/", type: "pro.", mean: "cái này" },
+    "sun": { ipa: "/sʌn/", type: "n.", mean: "mặt trời" },
+    "city": { ipa: "/ˈsɪti/", type: "n.", mean: "thành phố" },
+    "class": { ipa: "/klɑːs/", type: "n.", mean: "lớp học" },
+    "island": { ipa: "/ˈaɪlənd/", type: "n.", mean: "hòn đảo" },
+    "box": { ipa: "/bɒks/", type: "n.", mean: "cái hộp" },
+    "zoo": { ipa: "/zuː/", type: "n.", mean: "sở thú" },
+    "buzz": { ipa: "/bʌz/", type: "v.", mean: "kêu vo vo" },
+    "xylophone": { ipa: "/ˈzaɪləfəʊn/", type: "n.", mean: "đàn phiến gỗ" },
+    "nation": { ipa: "/ˈneɪʃn/", type: "n.", mean: "quốc gia" },
+    "special": { ipa: "/ˈspeʃl/", type: "adj.", mean: "đặc biệt" },
+    "tension": { ipa: "/ˈtenʃn/", type: "n.", mean: "sự căng thẳng" },
+    "machine": { ipa: "/məˈʃiːn/", type: "n.", mean: "máy móc" },
+    "chef": { ipa: "/ʃef/", type: "n.", mean: "đầu bếp" },
+    "sugar": { ipa: "/ˈʃʊɡə/", type: "n.", mean: "đường" },
+    "ocean": { ipa: "/ˈəʊʃn/", type: "n.", mean: "đại dương" },
+    "vision": { ipa: "/ˈvɪʒn/", type: "n.", mean: "tầm nhìn" },
+    "pleasure": { ipa: "/ˈpleʒə/", type: "n.", mean: "niềm vui" },
+    "massage": { ipa: "/ˈmæsɑːʒ/", type: "n.", mean: "mát xa" },
+    "hat": { ipa: "/hæt/", type: "n.", mean: "cái mũ" },
+    "house": { ipa: "/haʊs/", type: "n.", mean: "ngôi nhà" },
+    "hour": { ipa: "/ˈaʊə/", type: "n.", mean: "giờ" },
+    "honest": { ipa: "/ˈɒnɪst/", type: "adj.", mean: "trung thực" },
+    "ghost": { ipa: "/ɡəʊst/", type: "n.", mean: "con ma" },
+    "man": { ipa: "/mæn/", type: "n.", mean: "người đàn ông" },
+    "now": { ipa: "/naʊ/", type: "adv.", mean: "bây giờ" },
+    "sing": { ipa: "/sɪŋ/", type: "v.", mean: "hát" },
+    "leg": { ipa: "/leɡ/", type: "n.", mean: "cái chân" },
+    "tall": { ipa: "/tɔːl/", type: "adj.", mean: "cao" },
+    "could": { ipa: "/kʊd/", type: "modal v.", mean: "có thể (quá khứ)" },
+    "half": { ipa: "/hɑːf/", type: "n.", mean: "một nửa" },
+    "red": { ipa: "/red/", type: "adj.", mean: "màu đỏ" },
+    "carrot": { ipa: "/ˈkærət/", type: "n.", mean: "củ cà rốt" },
+    "write": { ipa: "/raɪt/", type: "v.", mean: "viết" },
+    "yes": { ipa: "/jes/", type: "adv.", mean: "vâng, đúng" },
+    "you": { ipa: "/juː/", type: "pro.", mean: "bạn" },
+    "music": { ipa: "/ˈmjuːzɪk/", type: "n.", mean: "âm nhạc" },
+    "wet": { ipa: "/wet/", type: "adj.", mean: "ướt" },
+    "win": { ipa: "/wɪn/", type: "v.", mean: "chiến thắng" },
+    "queen": { ipa: "/kwiːn/", type: "n.", mean: "nữ hoàng" },
+    "one": { ipa: "/wʌn/", type: "num.", mean: "số một" },
+    "once": { ipa: "/wʌns/", type: "adv.", mean: "một lần" },
+    "answer": { ipa: "/ˈɑːnsə/", type: "v./n.", mean: "trả lời / câu trả lời" },
+    "two": { ipa: "/tuː/", type: "num.", mean: "số hai" },
+    "chair": { ipa: "/tʃeə/", type: "n.", mean: "cái ghế" },
+    "picture": { ipa: "/ˈpɪktʃə/", type: "n.", mean: "bức tranh" },
+    "nature": { ipa: "/ˈneɪtʃə/", type: "n.", mean: "thiên nhiên" },
+    "jam": { ipa: "/dʒæm/", type: "n.", mean: "mứt" },
+    "gem": { ipa: "/dʒem/", type: "n.", mean: "viên ngọc" },
+    "edge": { ipa: "/edʒ/", type: "n.", mean: "rìa, mép" },
+    "education": { ipa: "/ˌedʒuˈkeɪʃn/", type: "n.", mean: "giáo dục" }
+};
+
+const pronunciationData = [
+    { ipa: "/iː/", group: "monophthongs", word: "see, meat, piece", common: ["ee (see)", "ea (meat)", "ie (piece)", "ei (receive)", "e (me)"], exceptions: ["eo (people)", "ey (key)", "uay (quay)"] },
+    { ipa: "/ɪ/", group: "monophthongs", word: "sit, gym, English", common: ["i (sit)", "y (gym)", "e (English)"], exceptions: ["u (busy)", "ui (build)", "o (women)"] },
+    { ipa: "/e/", group: "monophthongs", word: "pen, head", common: ["e (pen)", "ea (head)"], exceptions: ["a (many)", "ai (said)", "ie (friend)"] },
+    { ipa: "/æ/", group: "monophthongs", word: "cat, map", common: ["a (cat, bad, map)"], exceptions: ["ai (plaid)"] },
+    { ipa: "/ɑː/", group: "monophthongs", word: "father, car", common: ["a (father)", "ar (car)", "al (calm)"], exceptions: ["ear (heart)", "au (laugh)"] },
+    { ipa: "/ɒ/", group: "monophthongs", word: "hot, watch", common: ["o (hot)", "a sau w (watch)"], exceptions: ["ou (cough)", "au (sausage)"] },
+    { ipa: "/ɔː/", group: "monophthongs", word: "door, saw", common: ["or (more)", "oor (door)", "aw (saw)", "au (autumn)"], exceptions: ["a trước l (walk, call)", "ough (bought)"] },
+    { ipa: "/ʊ/", group: "monophthongs", word: "book, put", common: ["oo (book)", "u (put)", "ou (should)"], exceptions: ["o (wolf, woman)"] },
+    { ipa: "/uː/", group: "monophthongs", word: "food, rule", common: ["oo (food)", "u_e (rule)", "ew (new)", "ou (group)"], exceptions: ["ui (fruit)", "oe (shoe)"] },
+    { ipa: "/ʌ/", group: "monophthongs", word: "cup, love", common: ["u (cup)", "o (money)", "ou (cousin)"], exceptions: ["oo (blood, flood)", "oe (does)"] },
+    { ipa: "/ɜː/", group: "monophthongs", word: "bird, turn", common: ["ir (bird)", "ur (turn)", "er (her)", "or sau w (work)"], exceptions: ["ear (learn, earth)"] },
+    { ipa: "/ə/", group: "monophthongs", word: "about, teacher", common: ["Nguyên âm không nhấn trọng âm: a (about), er (teacher)"], exceptions: ["Không có"] },
+
+    { ipa: "/eɪ/", group: "diphthongs", word: "late, rain, day", common: ["a_e (late)", "ai (rain)", "ay (day)"], exceptions: ["eigh (eight)", "ea (great)"] },
+    { ipa: "/aɪ/", group: "diphthongs", word: "time, fly, die", common: ["i_e (time)", "y (fly)", "ie (die)", "igh (high)"], exceptions: ["uy (buy)", "eye (eye)"] },
+    { ipa: "/ɔɪ/", group: "diphthongs", word: "coin, boy", common: ["oi (coin)", "oy (boy)"], exceptions: ["Hầu như không có"] },
+    { ipa: "/aʊ/", group: "diphthongs", word: "mouse, cow", common: ["ou (mouse)", "ow (cow)"], exceptions: ["ough (drought)"] },
+    { ipa: "/əʊ/", group: "diphthongs", word: "go, boat, know", common: ["o (go)", "o_e (bone)", "oa (boat)", "ow (know)"], exceptions: ["oe (toe)", "ough (although)"] },
+    { ipa: "/ɪə/", group: "diphthongs", word: "hear, beer", common: ["ear (hear)", "eer (beer)", "ere (here)"], exceptions: ["ea (idea)"] },
+    { ipa: "/eə/", group: "diphthongs", word: "hair, bear", common: ["air (hair)", "are (care)", "ear (bear)"], exceptions: ["ere (there, where)"] },
+    { ipa: "/ʊə/", group: "diphthongs", word: "tour, sure", common: ["oor (poor)", "our (tour)", "ure (sure)"], exceptions: ["-"] },
+
+    { ipa: "/p/", group: "consonants", word: "pen", common: ["p (pen)"], exceptions: ["p câm: pn (pneumonia), ps (psychology)"] },
+    { ipa: "/b/", group: "consonants", word: "bed", common: ["b (bed)"], exceptions: ["b câm: mb (climb), bt (debt)"] },
+    { ipa: "/t/", group: "consonants", word: "tea", common: ["t (tea)"], exceptions: ["t câm: stle (castle), sten (listen)"] },
+    { ipa: "/d/", group: "consonants", word: "dog", common: ["d (dog)"], exceptions: ["-"] },
+    { ipa: "/k/", group: "consonants", word: "cat, school", common: ["k (key)", "c (cat)", "ck (black)", "ch (school)"], exceptions: ["q đọc là /kw/ (quick)", "x đọc là /ks/ (six)", "k câm (know)"] },
+    { ipa: "/g/", group: "consonants", word: "go, egg", common: ["g (go)", "gg (egg)"], exceptions: ["g câm trước n (sign)", "gh câm (high) hoặc đọc /f/ (laugh)"] },
+    { ipa: "/f/", group: "consonants", word: "fall, phone", common: ["f (fall)", "ff (off)", "ph (phone)"], exceptions: ["gh (rough, enough)"] },
+    { ipa: "/v/", group: "consonants", word: "van", common: ["v (van)"], exceptions: ["f (of)"] },
+    { ipa: "/θ/", group: "consonants", word: "think, bath", common: ["th (thường ở đầu từ thực từ, cuối từ)"], exceptions: ["th đọc là /t/ (Thomas, Thailand)"] },
+    { ipa: "/ð/", group: "consonants", word: "this, father", common: ["th (thường ở đầu từ hư từ, giữa 2 nguyên âm)"], exceptions: ["-"] },
+    { ipa: "/s/", group: "consonants", word: "sun, city", common: ["s (sun)", "ss (class)", "c trước e/i/y (city)"], exceptions: ["s câm (island)", "x đọc là /ks/ (box)"] },
+    { ipa: "/z/", group: "consonants", word: "zoo, dogs", common: ["z (zoo)", "zz (buzz)", "s sau nguyên âm/âm hữu thanh (dogs)"], exceptions: ["x đầu từ (xylophone)"] },
+    { ipa: "/ʃ/", group: "consonants", word: "shoe, nation", common: ["sh (shoe)", "ti (nation)", "ci (special)", "si (tension)"], exceptions: ["ch (machine, chef)", "s (sugar, sure)", "ce (ocean)"] },
+    { ipa: "/ʒ/", group: "consonants", word: "vision", common: ["si (vision)", "su (pleasure)"], exceptions: ["g từ gốc Pháp (massage)"] },
+    { ipa: "/h/", group: "consonants", word: "hat", common: ["h (hat, house)"], exceptions: ["h câm (hour, honest, ghost)"] },
+    { ipa: "/m/", group: "consonants", word: "man", common: ["m (man)"], exceptions: ["-"] },
+    { ipa: "/n/", group: "consonants", word: "now", common: ["n (now)"], exceptions: ["n câm sau m (autumn)"] },
+    { ipa: "/ŋ/", group: "consonants", word: "sing, think", common: ["ng (sing)", "n trước k/g (think)"], exceptions: ["-"] },
+    { ipa: "/l/", group: "consonants", word: "leg", common: ["l (leg)", "ll (tall)"], exceptions: ["l câm trước k/d/f/m (walk, could, half)"] },
+    { ipa: "/r/", group: "consonants", word: "red", common: ["r (red)", "rr (carrot)", "wr (write - w câm)"], exceptions: ["-"] },
+    { ipa: "/j/", group: "consonants", word: "yes", common: ["y (yes, you)", "u (music = /'mju:zɪk/)"], exceptions: ["-"] },
+    { ipa: "/w/", group: "consonants", word: "wet", common: ["w (wet, win)", "qu (queen)"], exceptions: ["o (one, once)", "w câm (answer, two)"] },
+    { ipa: "/tʃ/", group: "consonants", word: "chair", common: ["ch (chair)", "tch (watch)"], exceptions: ["t trong đuôi -ture (picture, nature)"] },
+    { ipa: "/dʒ/", group: "consonants", word: "jam", common: ["j (jam)", "g trước e/i/y (gem)", "dge (edge)"], exceptions: ["d trong đuôi -du (education)"] },
+
+    { ipa: "/ɑr/", group: "extras", word: "car", common: ["ar (car)", "ear (heart)"], exceptions: ["Clip âm ghép /ɑ/ + /r/ (giọng Mỹ)"] },
+    { ipa: "/ɔr/", group: "extras", word: "more", common: ["or (more)", "oor (door)"], exceptions: ["Clip âm ghép /ɔ/ + /r/ (giọng Mỹ)"] },
+    { ipa: "/kw/", group: "extras", word: "queen, quick", common: ["qu (queen, quick)"], exceptions: ["Chữ q hầu như luôn đi với u thành /kw/"] },
+    { ipa: "/sp/", group: "extras", word: "special", common: ["sp (special)"], exceptions: ["Tổ hợp phụ âm đầu /s/ + /p/ (p đọc nhẹ không bật mạnh)"] },
+    { ipa: "/θr/", group: "extras", word: "three", common: ["thr (three)"], exceptions: ["Đặt lưỡi giữa răng đọc /θ/ rồi lướt sang /r/"] },
+    { ipa: "/ɹ/", group: "extras", word: "red", common: ["r (red)", "rr (carrot)"], exceptions: ["Ký hiệu IPA chính xác cho âm /r/ tiếng Anh"] }
+];
+
+const PRONUNCIATION_VIDEOS = {
+    "/iː/": { file: "iː.mp4", sideFile: "iː-side.mp4" },
+    "/ɪ/": { file: "ɪ.mp4", sideFile: "ɪ-side.mp4" },
+    "/e/": { file: "ɛ.mp4", sideFile: "ɛ-side.mp4", note: "Clip tương ứng giọng Mỹ (/ɛ/)." },
+    "/æ/": { file: "æ.mp4", sideFile: "æ-side.mp4" },
+    "/ɑː/": { file: "ɑ.mp4", sideFile: "ɑ-side.mp4", note: "Clip tương ứng giọng Mỹ (/ɑ/)." },
+    "/ɒ/": { file: "ɑ.mp4", sideFile: "ɑ-side.mp4", note: "Trong giọng Mỹ, âm /ɒ/ đọc tương ứng /ɑ/." },
+    "/ɔː/": { file: "ɔ.mp4", note: "Clip góc chính diện âm /ɔ/ (giọng Mỹ)." },
+    "/ʊ/": { file: "ʊ.mp4", sideFile: "ʊ-side.mp4" },
+    "/uː/": { file: "uː.mp4", sideFile: "uː-side.mp4" },
+    "/ʌ/": { file: "ʌ.mp4", sideFile: "ʌ-side.mp4" },
+    "/ɜː/": { file: "ɝ.mp4", sideFile: "ɝ-side.mp4", note: "Clip tương ứng giọng Mỹ có /r/ (/ɝ/)." },
+    "/ə/": { file: "ʌ.mp4", sideFile: "ʌ-side.mp4", note: "Clip khẩu hình âm thả lỏng trung tính gần tương ứng (/ʌ/)." },
+
+    "/eɪ/": { file: "eɪ.mp4", sideFile: "eɪ-side.mp4" },
+    "/aɪ/": { file: "aɪ.mp4", sideFile: "aɪ-side.mp4" },
+    "/ɔɪ/": { file: "ɔɪ.mp4", sideFile: "ɔɪ-side.mp4" },
+    "/aʊ/": { file: "aʊ.mp4", sideFile: "aʊ-side.mp4" },
+    "/əʊ/": { file: "oʊ.mp4", sideFile: "oʊ-side.mp4", note: "Clip tương ứng giọng Mỹ (/oʊ/)." },
+    "/ɪə/": { file: "ɪr.mp4", sideFile: "ɪr-side.mp4", note: "Clip tương ứng giọng Mỹ có /r/ (/ɪr/)." },
+    "/eə/": { file: "ɛ.mp4", sideFile: "ɛ-side.mp4", note: "Clip tương ứng nguyên âm /ɛ/ trong giọng Mỹ." },
+    "/ʊə/": { file: "ʊ.mp4", sideFile: "ʊ-side.mp4", note: "Clip tương ứng nguyên âm /ʊ/ trong giọng Mỹ." },
+
+    "/p/": { file: "p.mp4", sideFile: "p-side.mp4" },
+    "/b/": { file: "b.mp4", sideFile: "b-side.mp4" },
+    "/t/": { file: "t.mp4", sideFile: "t-side.mp4" },
+    "/d/": { file: "d.mp4", sideFile: "d-side.mp4" },
+    "/k/": { file: "k.mp4", sideFile: "k-side.mp4" },
+    "/g/": { file: "g.mp4", sideFile: "g-side.mp4" },
+    "/f/": { file: "f.mp4", sideFile: "f-side.mp4" },
+    "/v/": { file: "v.mp4", sideFile: "v-side.mp4" },
+    "/θ/": { file: "θ.mp4", sideFile: "θ-side.mp4" },
+    "/ð/": { file: "ð.mp4", sideFile: "ð-side.mp4" },
+    "/s/": { file: "s.mp4", sideFile: "s-side.mp4" },
+    "/z/": { file: "z.mp4", sideFile: "z-side.mp4" },
+    "/ʃ/": { file: "ʃ.mp4", sideFile: "ʃ-side.mp4" },
+    "/ʒ/": { file: "ʒ.mp4", sideFile: "ʒ-side.mp4" },
+    "/h/": { file: "h.mp4", sideFile: "h-side.mp4" },
+    "/m/": { file: "m.mp4", sideFile: "m-side.mp4" },
+    "/n/": { file: "n.mp4", sideFile: "n-side.mp4" },
+    "/ŋ/": { file: "ŋ.mp4", sideFile: "ŋ-side.mp4" },
+    "/l/": { file: "l.mp4", sideFile: "l-side.mp4" },
+    "/r/": { file: "r.mp4", sideFile: "r-side.mp4" },
+    "/j/": { file: "j.mp4", sideFile: "j-side.mp4" },
+    "/w/": { file: "w.mp4", sideFile: "w-side.mp4" },
+    "/tʃ/": { file: "tʃ.mp4", sideFile: "tʃ-side.mp4" },
+    "/dʒ/": { file: "dʒ.mp4", sideFile: "dʒ-side.mp4" },
+
+    "/ɑr/": { file: "ɑr.mp4", sideFile: "ɑr-side.mp4" },
+    "/ɔr/": { file: "ɔr.mp4", sideFile: "ɔr-side.mp4" },
+    "/kw/": { file: "kw.mp4", sideFile: "kw-side.mp4" },
+    "/sp/": { file: "sp.mp4", sideFile: "sp-side.mp4" },
+    "/θr/": { file: "θr.mp4", sideFile: "θr-side.mp4" },
+    "/ɹ/": { file: "ɹ.mp4", sideFile: "r-side.mp4", note: "Clip /ɹ/ góc chính diện kết hợp góc nghiêng /r/." }
+};
+
+function getVideoUrl(filename) {
+    return filename ? '41_am_don_MP4/' + encodeURIComponent(filename) : '';
+}
+
+let selectedHistory = [];
+let toastTimeout;
+const searchInput = document.getElementById('search-input');
+
+window.onload = () => {
+    const grids = {
+        'monophthongs': document.getElementById('grid-monophthongs'),
+        'diphthongs': document.getElementById('grid-diphthongs'),
+        'consonants': document.getElementById('grid-consonants'),
+        'extras': document.getElementById('grid-extras')
+    };
+
+    pronunciationData.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'sound-btn';
+        btn.textContent = item.ipa;
+        btn.id = `btn-${index}`;
+        btn.onclick = () => addRow(index);
+        grids[item.group].appendChild(btn);
+    });
+};
+
+searchInput.addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        searchWordFromInput();
+    }
+});
+
+function toggleKeyboard() {
+    const kb = document.getElementById('virtual-keyboard');
+    kb.classList.toggle('show');
+    if (kb.classList.contains('show')) {
+        searchInput.focus();
+    }
+}
+
+function typeChar(char) {
+    searchInput.value += char;
+    searchInput.focus();
+}
+
+function backspace() {
+    searchInput.value = searchInput.value.slice(0, -1);
+    searchInput.focus();
+}
+
+function clearInput() {
+    searchInput.value = '';
+    searchInput.focus();
+}
+
+function searchWordFromInput() {
+    const word = searchInput.value.trim();
+    if (word) {
+        handleWordClick(word);
+    }
+}
+
+function formatPatterns(patterns, isCommon) {
+    if (patterns.length === 1 && (patterns[0] === "-" || patterns[0] === "Không có" || patterns[0] === "Hầu như không có")) {
+        return `<div class="pattern-block"><span class="example">${patterns[0]}</span></div>`;
+    }
+    
+    return patterns.map(p => {
+        const match = p.match(/^(.*?)(?:\s*\((.*?)\))?$/);
+        if (match) {
+            const letter = match[1].trim();
+            let wordHtml = '';
+            
+            if (match[2]) {
+                const words = match[2].split(',').map(w => w.trim());
+                const clickableWords = words.map(w => {
+                    const cleanWord = w.replace(/'/g, "\\'");
+                    return `<span class="word-link" onclick="handleWordClick('${cleanWord}')">${w}</span>`;
+                }).join(', ');
+                wordHtml = `(${clickableWords})`;
+            }
+            
+            const className = isCommon ? 'pattern' : 'ex-pattern';
+            return `<div class="pattern-block"><span class="${className}">${letter}</span> <span class="example">${wordHtml}</span></div>`;
+        }
+        return `<div class="pattern-block"><span class="${isCommon ? 'pattern' : 'ex-pattern'}">${p}</span></div>`;
+    }).join('');
+}
+
+function handleWordClick(word) {
+    playSound(word);
+    
+    const toast = document.getElementById('info-toast');
+    document.getElementById('toast-word-text').textContent = word;
+    
+    const dictInfo = wordDictionary[word.toLowerCase()];
+    if (dictInfo) {
+        document.getElementById('toast-ipa-text').textContent = dictInfo.ipa;
+        document.getElementById('toast-type-text').textContent = dictInfo.type;
+        document.getElementById('toast-meaning-text').textContent = dictInfo.mean;
+    } else {
+        document.getElementById('toast-ipa-text').textContent = "/.../";
+        document.getElementById('toast-type-text').textContent = "";
+        document.getElementById('toast-meaning-text').textContent = "Bấm Đọc/Gõ từ mới để nghe";
+    }
+    
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 4500);
+}
+
+function attachPairSync(frontVideo, sideVideo, playBtn) {
+    if (!frontVideo) return;
+    const syncStateBtn = () => {
+        if (playBtn) playBtn.textContent = frontVideo.paused ? '▶ Phát' : '⏸ Dừng';
+    };
+    frontVideo.addEventListener('play', () => {
+        syncStateBtn();
+        if (sideVideo && sideVideo.src && sideVideo.paused) {
+            sideVideo.currentTime = frontVideo.currentTime;
+            sideVideo.playbackRate = frontVideo.playbackRate;
+            sideVideo.play().catch(() => {});
+        }
+    });
+    frontVideo.addEventListener('pause', () => {
+        syncStateBtn();
+        if (sideVideo && sideVideo.src && !sideVideo.paused) sideVideo.pause();
+    });
+    frontVideo.addEventListener('seeked', () => {
+        if (sideVideo && sideVideo.src && Math.abs(sideVideo.currentTime - frontVideo.currentTime) > 0.08) {
+            sideVideo.currentTime = frontVideo.currentTime;
+        }
+    });
+    frontVideo.addEventListener('ratechange', () => {
+        if (sideVideo && sideVideo.src && sideVideo.playbackRate !== frontVideo.playbackRate) {
+            sideVideo.playbackRate = frontVideo.playbackRate;
+        }
+    });
+    if (sideVideo) {
+        sideVideo.addEventListener('play', () => {
+            if (frontVideo.src && frontVideo.paused) {
+                frontVideo.currentTime = sideVideo.currentTime;
+                frontVideo.playbackRate = sideVideo.playbackRate;
+                frontVideo.play().catch(() => {});
+            }
+        });
+        sideVideo.addEventListener('pause', () => {
+            if (frontVideo.src && !frontVideo.paused) frontVideo.pause();
+        });
+        sideVideo.addEventListener('seeked', () => {
+            if (frontVideo.src && Math.abs(frontVideo.currentTime - sideVideo.currentTime) > 0.08) {
+                frontVideo.currentTime = sideVideo.currentTime;
+            }
+        });
+    }
+}
+
+function buildVideoColumnHTML(item) {
+    const vInfo = PRONUNCIATION_VIDEOS[item.ipa];
+    if (!vInfo) {
+        return `<div class="col-video"><span class="video-note">Chưa có video khẩu hình cho ${item.ipa}</span></div>`;
+    }
+    const frontSrc = getVideoUrl(vInfo.file);
+    const sideSrc = vInfo.sideFile ? getVideoUrl(vInfo.sideFile) : '';
+    return `
+        <div class="col-video">
+            <div class="video-toolbar">
+                <div class="video-ctrl-group">
+                    <button type="button" class="v-btn play-toggle">▶ Phát</button>
+                    <button type="button" class="v-btn loop-toggle active" title="Lặp lại liên tục">🔁 Lặp</button>
+                </div>
+                <div class="video-ctrl-group">
+                    <button type="button" class="v-btn rate-btn" data-rate="0.5">0.5x</button>
+                    <button type="button" class="v-btn rate-btn" data-rate="0.75">0.75x</button>
+                    <button type="button" class="v-btn rate-btn active" data-rate="1">1.0x</button>
+                    <button type="button" class="v-btn zoom-btn" title="Phóng to video">🔍</button>
+                </div>
+            </div>
+            <div class="video-pair-grid ${sideSrc ? '' : 'single'}">
+                <div class="video-slot">
+                    <span class="video-tag front">👀 Chính diện</span>
+                    <video class="rv-front" src="${frontSrc}" controls playsinline loop preload="metadata"></video>
+                </div>
+                ${sideSrc ? `
+                <div class="video-slot">
+                    <span class="video-tag side">📐 Góc nghiêng</span>
+                    <video class="rv-side" src="${sideSrc}" controls playsinline loop muted preload="metadata"></video>
+                </div>` : ''}
+            </div>
+            ${vInfo.note ? `<div class="video-note">💡 ${vInfo.note}</div>` : ''}
+        </div>
+    `;
+}
+
+let zoomLoopEnabled = true;
+let zoomSpeedRate = 1.0;
+
+function openZoomVideo(ipa) {
+    const vInfo = PRONUNCIATION_VIDEOS[ipa];
+    if (!vInfo) return;
+    const modal = document.getElementById('video-zoom-modal');
+    const front = document.getElementById('vzoom-front');
+    const side = document.getElementById('vzoom-side');
+    const sideSlot = document.getElementById('vzoom-side-slot');
+    const grid = document.getElementById('vzoom-grid');
+
+    document.getElementById('vzoom-title').textContent = `🎬 Video khẩu hình âm ${ipa}`;
+    document.getElementById('vzoom-note').textContent = vInfo.note || (vInfo.sideFile ? 'Góc chính diện & góc nghiêng đồng bộ.' : 'Clip góc chính diện.');
+
+    front.loop = zoomLoopEnabled;
+    front.src = getVideoUrl(vInfo.file);
+    front.load();
+    front.playbackRate = zoomSpeedRate;
+
+    if (vInfo.sideFile) {
+        side.loop = zoomLoopEnabled;
+        side.src = getVideoUrl(vInfo.sideFile);
+        side.muted = true;
+        side.load();
+        side.playbackRate = zoomSpeedRate;
+        sideSlot.style.display = 'flex';
+        grid.classList.remove('single');
+    } else {
+        side.pause();
+        side.removeAttribute('src');
+        side.load();
+        sideSlot.style.display = 'none';
+        grid.classList.add('single');
+    }
+
+    modal.classList.add('open');
+    front.play().catch(() => {});
+    if (vInfo.sideFile) side.play().catch(() => {});
+}
+
+function closeZoomVideo() {
+    const modal = document.getElementById('video-zoom-modal');
+    modal.classList.remove('open');
+    ['vzoom-front', 'vzoom-side'].forEach(id => {
+        const v = document.getElementById(id);
+        if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    });
+}
+
+function toggleZoomLoop() {
+    zoomLoopEnabled = !zoomLoopEnabled;
+    const btn = document.getElementById('vzoom-loop-btn');
+    btn.classList.toggle('active', zoomLoopEnabled);
+    btn.textContent = zoomLoopEnabled ? '🔁 Lặp: Bật' : '🔁 Lặp: Tắt';
+    document.getElementById('vzoom-front').loop = zoomLoopEnabled;
+    document.getElementById('vzoom-side').loop = zoomLoopEnabled;
+}
+
+function setZoomSpeed(rate) {
+    zoomSpeedRate = rate;
+    document.querySelectorAll('#video-zoom-modal .v-btn[data-zrate]').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.dataset.zrate) === rate);
+    });
+    document.getElementById('vzoom-front').playbackRate = rate;
+    document.getElementById('vzoom-side').playbackRate = rate;
+}
+
+attachPairSync(document.getElementById('vzoom-front'), document.getElementById('vzoom-side'), null);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoomVideo(); });
+
+function addRow(index) {
+    const item = pronunciationData[index];
+    if (selectedHistory.includes(index)) return;
+
+    selectedHistory.push(index);
+    document.getElementById(`btn-${index}`).classList.add('selected');
+    
+    const board = document.getElementById('board');
+    const emptyMsg = document.getElementById('empty-msg');
+    if (emptyMsg) emptyMsg.style.display = 'none';
+
+    const row = document.createElement('div');
+    row.className = 'board-row';
+    row.id = `row-${index}`;
+    
+    row.innerHTML = `
+        <div class="col-sound">
+            <div class="ipa-text">${item.ipa}</div>
+            <button class="play-btn" onclick="playSound('${item.word}')" title="Nghe ví dụ">🔊</button>
+        </div>
+        <div class="col-content col-common">
+            ${formatPatterns(item.common, true)}
+        </div>
+        <div class="col-content col-exception">
+            ${formatPatterns(item.exceptions, false)}
+        </div>
+        ${buildVideoColumnHTML(item)}
+    `;
+
+    const frontVideo = row.querySelector('.rv-front');
+    const sideVideo = row.querySelector('.rv-side');
+    const playToggle = row.querySelector('.play-toggle');
+    const loopToggle = row.querySelector('.loop-toggle');
+    const rateBtns = row.querySelectorAll('.rate-btn');
+    const zoomBtn = row.querySelector('.zoom-btn');
+
+    attachPairSync(frontVideo, sideVideo, playToggle);
+
+    if (playToggle && frontVideo) {
+        playToggle.addEventListener('click', () => {
+            if (frontVideo.paused) {
+                frontVideo.play().catch(() => {});
+            } else {
+                frontVideo.pause();
+            }
+        });
+    }
+    if (loopToggle && frontVideo) {
+        loopToggle.addEventListener('click', () => {
+            const on = !loopToggle.classList.contains('active');
+            loopToggle.classList.toggle('active', on);
+            frontVideo.loop = on;
+            if (sideVideo) sideVideo.loop = on;
+        });
+    }
+    rateBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            rateBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const r = parseFloat(btn.dataset.rate) || 1;
+            if (frontVideo) frontVideo.playbackRate = r;
+            if (sideVideo) sideVideo.playbackRate = r;
+        });
+    });
+    if (zoomBtn) {
+        zoomBtn.addEventListener('click', () => {
+            if (frontVideo && !frontVideo.paused) frontVideo.pause();
+            openZoomVideo(item.ipa);
+        });
+    }
+
+    board.appendChild(row);
+    const container = document.getElementById('board-container');
+    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+}
+
+function undoRow() {
+    if (selectedHistory.length === 0) return;
+    const lastIndex = selectedHistory.pop();
+    document.getElementById(`btn-${lastIndex}`).classList.remove('selected');
+    
+    const row = document.getElementById(`row-${lastIndex}`);
+    if (row) row.remove();
+    
+    if (selectedHistory.length === 0) {
+        const emptyMsg = document.getElementById('empty-msg');
+        if (emptyMsg) emptyMsg.style.display = 'block';
+    }
+}
+
+function clearAll() {
+    selectedHistory.forEach(index => {
+        document.getElementById(`btn-${index}`).classList.remove('selected');
+    });
+    selectedHistory = [];
+    
+    const board = document.getElementById('board');
+    const rows = board.querySelectorAll('.board-row');
+    rows.forEach(r => r.remove());
+    
+    const emptyMsg = document.getElementById('empty-msg');
+    if (emptyMsg) emptyMsg.style.display = 'block';
+}
+
+function togglePanel() {
+    const panel = document.getElementById('sound-panel');
+    panel.classList.toggle('hidden');
+}
+
+function playSound(text) {
+    if (!window.speechSynthesis) {
+        alert("Trình duyệt không hỗ trợ phát âm thanh offline.");
+        return;
+    }
+    
+    window.speechSynthesis.cancel();
+    const wordToPlay = text.split(',')[0].trim();
+    
+    const utterance = new SpeechSynthesisUtterance(wordToPlay);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.9;
+    
+    const voices = window.speechSynthesis.getVoices();
+    const enVoices = voices.filter(v => v.lang.startsWith('en'));
+    if (enVoices.length > 0) {
+        const preferred = enVoices.find(v => v.name.includes('Google US English')) || enVoices[0];
+        utterance.voice = preferred;
+    }
+    
+    window.speechSynthesis.speak(utterance);
+}
+
+if (speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
